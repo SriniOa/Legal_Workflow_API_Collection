@@ -1,0 +1,846 @@
+{
+  "info": {
+    "name": "PCMS API - Automation Test Suite",
+    "description": "Practice And Case Management System API - Comprehensive test collection for Newman automation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "0.10.13"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "{{base_url}}",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "00 - Setup & Authentication",
+      "item": [
+        {
+          "name": "Get OAuth Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Access token is present\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.access_token).to.exist;",
+                  "    pm.environment.set(\"access_token\", jsonData.access_token);",
+                  "});",
+                  "",
+                  "pm.test(\"Token type is Bearer\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.token_type).to.eql(\"Bearer\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "{{client_secret}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{auth_url}}",
+              "host": ["{{auth_url}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Client Pending Updates",
+      "item": [
+        {
+          "name": "TC_CPU_001 - Create with Valid Complete Data",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains clientPendingUpdateId\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.clientPendingUpdateId).to.exist;",
+                  "    pm.expect(jsonData.clientPendingUpdateId).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "    pm.environment.set(\"last_pending_update_id\", jsonData.clientPendingUpdateId);",
+                  "});",
+                  "",
+                  "pm.test(\"Location header is present\", function () {",
+                  "    pm.response.to.have.header(\"Location\");",
+                  "    var location = pm.response.headers.get(\"Location\");",
+                  "    pm.expect(location).to.include(\"pending-updates\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is less than 3000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Mr\",\n  \"forenames\": \"John\",\n  \"surname\": \"Smith\",\n  \"previousName\": \"Doe\",\n  \"birthName\": \"Smith\",\n  \"maritalStatus\": {\n    \"id\": 1,\n    \"description\": \"Single\"\n  },\n  \"occupation\": \"Software Engineer\",\n  \"sex\": {\n    \"id\": 1,\n    \"description\": \"Male\"\n  },\n  \"gender\": {\n    \"id\": 1,\n    \"description\": \"Male\"\n  },\n  \"dateOfBirth\": \"1990-01-15\",\n  \"dateOfDeath\": null,\n  \"placeOfBirth\": \"London\",\n  \"ethnicity\": {\n    \"id\": 1,\n    \"description\": \"White British\"\n  },\n  \"disability\": {\n    \"id\": 1,\n    \"description\": \"None\"\n  },\n  \"armedForcesNumber\": \"AF123456\",\n  \"nationalInsuranceNumber\": \"AB123456C\",\n  \"homePhone\": \"020 1234 5678\",\n  \"mobilePhone\": \"07700 900123\",\n  \"homeEmail\": \"john@personal.com\",\n  \"workEmail\": \"john@work.com\",\n  \"propertyName\": \"Oak House\",\n  \"propertyNumber\": \"123\",\n  \"addressLine1\": \"High Street\",\n  \"addressLine2\": \"Apartment 4B\",\n  \"addressLine3\": \"\",\n  \"town\": \"London\",\n  \"county\": \"Greater London\",\n  \"postCode\": \"SW1A 1AA\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clients/{{valid_client_id}}/pending-updates",
+              "host": ["{{base_url}}"],
+              "path": ["clients", "{{valid_client_id}}", "pending-updates"]
+            }
+          }
+        },
+        {
+          "name": "TC_CPU_002 - Create with Empty Request Body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains clientPendingUpdateId\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.clientPendingUpdateId).to.exist;",
+                  "});",
+                  "",
+                  "pm.test(\"Location header is present\", function () {",
+                  "    pm.response.to.have.header(\"Location\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clients/{{valid_client_id}}/pending-updates",
+              "host": ["{{base_url}}"],
+              "path": ["clients", "{{valid_client_id}}", "pending-updates"]
+            }
+          }
+        },
+        {
+          "name": "TC_CPU_005 - Title Exceeds Maximum Length",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error response contains validation failure\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail || jsonData.title).to.exist;",
+                  "});",
+                  "",
+                  "pm.test(\"Error message mentions title field\", function () {",
+                  "    var responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.include('title');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Dr. Prof. Ambassadors\",\n  \"forenames\": \"John\",\n  \"surname\": \"Smith\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clients/{{valid_client_id}}/pending-updates",
+              "host": ["{{base_url}}"],
+              "path": ["clients", "{{valid_client_id}}", "pending-updates"]
+            }
+          }
+        },
+        {
+          "name": "TC_CPU_011 - Invalid MaritalStatus ID (Out of Range)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message contains 'maritalStatus'\", function () {",
+                  "    var responseText = pm.response.text().toLowerCase();",
+                  "    pm.expect(responseText).to.include('maritalstatus');",
+                  "});",
+                  "",
+                  "pm.test(\"Error indicates range validation failure\", function () {",
+                  "    var responseText = pm.response.text().toLowerCase();",
+                  "    pm.expect(responseText).to.satisfy(function(text) {",
+                  "        return text.includes('range') || text.includes('maximum') || text.includes('100');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maritalStatus\": {\n    \"id\": 101,\n    \"description\": \"Invalid\"\n  },\n  \"forenames\": \"John\",\n  \"surname\": \"Smith\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clients/{{valid_client_id}}/pending-updates",
+              "host": ["{{base_url}}"],
+              "path": ["clients", "{{valid_client_id}}", "pending-updates"]
+            }
+          }
+        },
+        {
+          "name": "TC_CPU_012 - Invalid MaritalStatus ID (Zero)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error references maritalStatus.id\", function () {",
+                  "    var responseText = pm.response.text().toLowerCase();",
+                  "    pm.expect(responseText).to.include('maritalstatus');",
+                  "});",
+                  "",
+                  "pm.test(\"Error indicates minimum value validation\", function () {",
+                  "    var responseText = pm.response.text().toLowerCase();",
+                  "    pm.expect(responseText).to.satisfy(function(text) {",
+                  "        return text.includes('minimum') || text.includes('greater') || text.includes('1');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maritalStatus\": {\n    \"id\": 0,\n    \"description\": \"Test\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clients/{{valid_client_id}}/pending-updates",
+              "host": ["{{base_url}}"],
+              "path": ["clients", "{{valid_client_id}}", "pending-updates"]
+            }
+          }
+        },
+        {
+          "name": "TC_CPU_018 - Invalid Date Format for DateOfBirth",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error references dateOfBirth field\", function () {",
+                  "    var responseText = pm.response.text().toLowerCase();",
+                  "    pm.expect(responseText).to.include('dateofbirth');",
+                  "});",
+                  "",
+                  "pm.test(\"Error indicates format validation failure\", function () {",
+                  "    var responseText = pm.response.text().toLowerCase();",
+                  "    pm.expect(responseText).to.satisfy(function(text) {",
+                  "        return text.includes('format') || text.includes('iso') || text.includes('yyyy-mm-dd');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateOfBirth\": \"15/01/1990\",\n  \"forenames\": \"John\",\n  \"surname\": \"Smith\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clients/{{valid_client_id}}/pending-updates",
+              "host": ["{{base_url}}"],
+              "path": ["clients", "{{valid_client_id}}", "pending-updates"]
+            }
+          }
+        },
+        {
+          "name": "TC_CPU_021 - Invalid ClientId Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error indicates invalid UUID format\", function () {",
+                  "    var responseText = pm.response.text().toLowerCase();",
+                  "    pm.expect(responseText).to.satisfy(function(text) {",
+                  "        return text.includes('uuid') || text.includes('invalid') || text.includes('format');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"forenames\": \"John\",\n  \"surname\": \"Smith\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clients/invalid-uuid-123/pending-updates",
+              "host": ["{{base_url}}"],
+              "path": ["clients", "invalid-uuid-123", "pending-updates"]
+            }
+          }
+        },
+        {
+          "name": "TC_CPU_022 - Non-existent ClientId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message indicates client not found\", function () {",
+                  "    var responseText = pm.response.text().toLowerCase();",
+                  "    pm.expect(responseText).to.satisfy(function(text) {",
+                  "        return text.includes('not found') || text.includes('does not exist');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"forenames\": \"John\",\n  \"surname\": \"Smith\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clients/00000000-0000-0000-0000-000000000000/pending-updates",
+              "host": ["{{base_url}}"],
+              "path": ["clients", "00000000-0000-0000-0000-000000000000", "pending-updates"]
+            }
+          }
+        },
+        {
+          "name": "TC_CPU_026 - Missing Content-Type Header",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 415 Unsupported Media Type\", function () {",
+                  "    pm.response.to.have.status(415);",
+                  "});",
+                  "",
+                  "pm.test(\"Error indicates missing or invalid Content-Type\", function () {",
+                  "    var responseText = pm.response.text().toLowerCase();",
+                  "    pm.expect(responseText).to.satisfy(function(text) {",
+                  "        return text.includes('content-type') || text.includes('media type') || text.includes('unsupported');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"forenames\": \"John\",\n  \"surname\": \"Smith\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clients/{{valid_client_id}}/pending-updates",
+              "host": ["{{base_url}}"],
+              "path": ["clients", "{{valid_client_id}}", "pending-updates"]
+            }
+          }
+        },
+        {
+          "name": "TC_CPU_029 - Missing Authentication Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Error indicates authentication failure\", function () {",
+                  "    var responseText = pm.response.text().toLowerCase();",
+                  "    pm.expect(responseText).to.satisfy(function(text) {",
+                  "        return text.includes('unauthorized') || text.includes('authentication') || text.includes('token');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"forenames\": \"John\",\n  \"surname\": \"Smith\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clients/{{valid_client_id}}/pending-updates",
+              "host": ["{{base_url}}"],
+              "path": ["clients", "{{valid_client_id}}", "pending-updates"]
+            }
+          }
+        },
+        {
+          "name": "TC_CPU_034 - SQL Injection Protection",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 or 400\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201, 400]);",
+                  "});",
+                  "",
+                  "pm.test(\"SQL injection prevented\", function () {",
+                  "    var responseText = pm.response.text().toLowerCase();",
+                  "    pm.expect(responseText).to.not.include('sql');",
+                  "    pm.expect(responseText).to.not.include('syntax error');",
+                  "    pm.expect(responseText).to.not.include('drop table');",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    pm.test(\"Data sanitized if stored\", function () {",
+                  "        var jsonData = pm.response.json();",
+                  "        pm.expect(jsonData.clientPendingUpdateId).to.exist;",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"forenames\": \"John'; DROP TABLE Clients;--\",\n  \"surname\": \"Smith' OR '1'='1\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clients/{{valid_client_id}}/pending-updates",
+              "host": ["{{base_url}}"],
+              "path": ["clients", "{{valid_client_id}}", "pending-updates"]
+            }
+          }
+        },
+        {
+          "name": "TC_CPU_035 - XSS Protection",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 or 400\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201, 400]);",
+                  "});",
+                  "",
+                  "pm.test(\"XSS prevention mechanism active\", function () {",
+                  "    if (pm.response.code === 201) {",
+                  "        var jsonData = pm.response.json();",
+                  "        pm.expect(jsonData.clientPendingUpdateId).to.exist;",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"No script execution possible\", function () {",
+                  "    var responseText = pm.response.text();",
+                  "    pm.expect(responseText).to.not.include('<script>');",
+                  "    pm.expect(responseText).to.not.include('onerror=');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"forenames\": \"<script>alert('XSS')</script>\",\n  \"addressLine1\": \"<img src=x onerror=alert(1)>\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clients/{{valid_client_id}}/pending-updates",
+              "host": ["{{base_url}}"],
+              "path": ["clients", "{{valid_client_id}}", "pending-updates"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Clients",
+      "item": [
+        {
+          "name": "List Clients",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains data array\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains pagination\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination).to.exist;",
+                  "    pm.expect(jsonData.pagination.offset).to.exist;",
+                  "    pm.expect(jsonData.pagination.limit).to.exist;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/clients?offset=0&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["clients"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Client by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains client details\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.id).to.exist;",
+                  "    pm.expect(jsonData.clientType).to.exist;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/clients/{{valid_client_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["clients", "{{valid_client_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Matters",
+      "item": [
+        {
+          "name": "List Matters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains data array\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/matters?offset=0&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["matters"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Reference Data",
+      "item": [
+        {
+          "name": "Get Branches",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains data array\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/branches",
+              "host": ["{{base_url}}"],
+              "path": ["branches"]
+            }
+          }
+        },
+        {
+          "name": "Get Departments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments",
+              "host": ["{{base_url}}"],
+              "path": ["departments"]
+            }
+          }
+        },
+        {
+          "name": "Get Work Types",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1684 @@
+{
+  "info": {
+    "name": "Client Documents API - POST Endpoint Tests",
+    "description": "Comprehensive test suite for POST /api/v1/clients/{clientId}/documents endpoint including positive, validation, security, boundary, and performance tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "cd-post-api-tests-001",
+    "version": "1.0.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{valid_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "documentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "uploadedDocumentIds",
+      "value": "[]",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Positive Tests",
+      "item": [
+        {
+          "name": "TC_POST_CD_001 - Upload with all valid fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function() {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response has Content-Type application/json', function() {",
+                  "    pm.response.to.have.header('Content-Type');",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "",
+                  "pm.test('Response contains valid documentId', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('documentId');",
+                  "    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;",
+                  "    pm.expect(jsonData.documentId).to.match(uuidRegex);",
+                  "    pm.collectionVariables.set('documentId', jsonData.documentId);",
+                  "    ",
+                  "    let uploadedDocs = JSON.parse(pm.collectionVariables.get('uploadedDocumentIds') || '[]');",
+                  "    uploadedDocs.push(jsonData.documentId);",
+                  "    pm.collectionVariables.set('uploadedDocumentIds', JSON.stringify(uploadedDocs));",
+                  "});",
+                  "",
+                  "pm.test('Response time is under 2000ms', function() {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/sample.pdf"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".pdf",
+                  "type": "text"
+                },
+                {
+                  "key": "fileName",
+                  "value": "Test Document",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Test document description",
+                  "type": "text"
+                },
+                {
+                  "key": "folderPath",
+                  "value": "/Documents/2024",
+                  "type": "text"
+                },
+                {
+                  "key": "createdByUsername",
+                  "value": "test.user@example.com",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_002 - Upload with only required fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function() {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response contains valid documentId', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('documentId');",
+                  "    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;",
+                  "    pm.expect(jsonData.documentId).to.match(uuidRegex);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/sample.pdf"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".pdf",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_003 - Upload PDF file",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function() {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response contains valid documentId', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('documentId');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/document.pdf"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".pdf",
+                  "type": "text"
+                },
+                {
+                  "key": "fileName",
+                  "value": "PDF Document",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_004 - Upload DOCX file",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function() {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response contains valid documentId', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('documentId');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/document.docx"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".docx",
+                  "type": "text"
+                },
+                {
+                  "key": "fileName",
+                  "value": "Word Document",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_005 - Upload XLSX file",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function() {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response contains valid documentId', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('documentId');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/spreadsheet.xlsx"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".xlsx",
+                  "type": "text"
+                },
+                {
+                  "key": "fileName",
+                  "value": "Excel Spreadsheet",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation Tests - Required Fields",
+      "item": [
+        {
+          "name": "TC_POST_CD_007 - Missing fileStream",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response follows RFC 7807 Problem JSON format', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('detail');",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "});",
+                  "",
+                  "pm.test('Error detail mentions fileStream', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail.toLowerCase()).to.include('filestream');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileExtension",
+                  "value": ".pdf",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_008 - Missing fileExtension",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response follows RFC 7807 Problem JSON format', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('detail');",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "});",
+                  "",
+                  "pm.test('Error detail mentions fileExtension', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail.toLowerCase()).to.include('fileextension');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/sample.pdf"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation Tests - Field Length",
+      "item": [
+        {
+          "name": "TC_POST_CD_006A - File size 4MB-1 byte (boundary)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// This test requires a file of exactly 4194303 bytes (4MB - 1 byte)",
+                  "// File should be pre-generated and placed in test-files directory"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function() {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response contains valid documentId', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('documentId');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/file_4MB_minus_1.bin"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".bin",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_006B - File size exactly 4MB (boundary)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// This test requires a file of exactly 4194304 bytes (4MB)",
+                  "// File should be pre-generated and placed in test-files directory"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function() {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response contains valid documentId', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('documentId');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/file_4MB_exact.bin"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".bin",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_006C - File size 4MB+1 byte (CRITICAL)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// This test requires a file of exactly 4194305 bytes (4MB + 1 byte)",
+                  "// File should be pre-generated and placed in test-files directory"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 413 Payload Too Large', function() {",
+                  "    pm.response.to.have.status(413);",
+                  "});",
+                  "",
+                  "pm.test('Response follows RFC 7807 Problem JSON format', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('detail');",
+                  "    pm.expect(jsonData.status).to.eql(413);",
+                  "});",
+                  "",
+                  "pm.test('Error detail mentions file size limit', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail.toLowerCase()).to.match(/4\\s*mb|4194304|file.*too.*large/);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/file_4MB_plus_1.bin"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".bin",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_010 - fileExtension exceeds 10 chars",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response follows RFC 7807 Problem JSON format', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('detail');",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "});",
+                  "",
+                  "pm.test('Error detail mentions fileExtension length', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail.toLowerCase()).to.include('fileextension');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/sample.pdf"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".verylongextension",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_061 - fileExtension dot only",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response follows RFC 7807 Problem JSON format', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('detail');",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "});",
+                  "",
+                  "pm.test('Error detail mentions invalid fileExtension', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail.toLowerCase()).to.include('fileextension');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/sample.pdf"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_012 - fileName exceeds 255 chars",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response follows RFC 7807 Problem JSON format', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('detail');",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "});",
+                  "",
+                  "pm.test('Error detail mentions fileName length', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail.toLowerCase()).to.include('filename');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/sample.pdf"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".pdf",
+                  "type": "text"
+                },
+                {
+                  "key": "fileName",
+                  "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_014 - description exceeds 500 chars",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response follows RFC 7807 Problem JSON format', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('detail');",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "});",
+                  "",
+                  "pm.test('Error detail mentions description length', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail.toLowerCase()).to.include('description');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/sample.pdf"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".pdf",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_016 - folderPath exceeds 100 chars",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response follows RFC 7807 Problem JSON format', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('detail');",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "});",
+                  "",
+                  "pm.test('Error detail mentions folderPath length', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail.toLowerCase()).to.include('folderpath');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/sample.pdf"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".pdf",
+                  "type": "text"
+                },
+                {
+                  "key": "folderPath",
+                  "value": "/////////////////////////////////////////////////////////////////////////////////////////////////////",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_018 - createdByUsername exceeds 255 chars",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response follows RFC 7807 Problem JSON format', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('detail');",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "});",
+                  "",
+                  "pm.test('Error detail mentions createdByUsername length', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail.toLowerCase()).to.include('createdbyusername');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/sample.pdf"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".pdf",
+                  "type": "text"
+                },
+                {
+                  "key": "createdByUsername",
+                  "value": "useruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruser@example.com",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication & Authorization Tests",
+      "item": [
+        {
+          "name": "TC_POST_CD_021 - Missing Authorization header",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 401 Unauthorized', function() {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('Response has WWW-Authenticate header', function() {",
+                  "    pm.expect(pm.response.headers.has('WWW-Authenticate')).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Response follows RFC 7807 Problem JSON format', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('detail');",
+                  "    pm.expect(jsonData.status).to.eql(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/sample.pdf"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".pdf",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_022 - Invalid Bearer token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 401 Unauthorized', function() {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('Response has WWW-Authenticate header', function() {",
+                  "    pm.expect(pm.response.headers.has('WWW-Authenticate')).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Response follows RFC 7807 Problem JSON format', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('detail');",
+                  "    pm.expect(jsonData.status).to.eql(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{invalid_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/sample.pdf"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".pdf",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_023 - Expired Bearer token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 401 Unauthorized', function() {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('Response has WWW-Authenticate header', function() {",
+                  "    pm.expect(pm.response.headers.has('WWW-Authenticate')).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Response follows RFC 7807 Problem JSON format', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('detail');",
+                  "    pm.expect(jsonData.status).to.eql(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{expired_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/sample.pdf"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".pdf",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_024 - User lacks permission",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', function() {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test('Response follows RFC 7807 Problem JSON format', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('detail');",
+                  "    pm.expect(jsonData.status).to.eql(403);",
+                  "});",
+                  "",
+                  "pm.test('Error indicates insufficient permissions', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.title.toLowerCase()).to.include('forbidden');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{readonly_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/sample.pdf"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".pdf",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_026 - Non-existent clientId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function() {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Response follows RFC 7807 Problem JSON format', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('detail');",
+                  "    pm.expect(jsonData.status).to.eql(404);",
+                  "});",
+                  "",
+                  "pm.test('Error detail mentions client not found', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail.toLowerCase()).to.include('not found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/sample.pdf"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".pdf",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/99999999/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "99999999", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_066 - Suspended client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', function() {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test('Response follows RFC 7807 Problem JSON format', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('detail');",
+                  "    pm.expect(jsonData.status).to.eql(403);",
+                  "});",
+                  "",
+                  "pm.test('Error indicates client is suspended', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail.toLowerCase()).to.match(/suspend|inactive/);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/sample.pdf"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".pdf",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{suspended_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{suspended_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_067 - Soft-deleted client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function() {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Response follows RFC 7807 Problem JSON format', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('detail');",
+                  "    pm.expect(jsonData.status).to.eql(404);",
+                  "});",
+                  "",
+                  "pm.test('Error detail mentions client not found', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail.toLowerCase()).to.include('not found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/sample.pdf"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".pdf",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{deleted_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{deleted_client_id}}", "documents"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Security Tests",
+      "item": [
+        {
+          "name": "TC_POST_CD_031 - SQL injection in fileName",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created (sanitized) or 400 Bad Request (rejected)', function() {",
+                  "    pm.expect([201, 400]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    pm.test('Response contains valid documentId', function() {",
+                  "        const jsonData = pm.response.json();",
+                  "        pm.expect(jsonData).to.have.property('documentId');",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/sample.pdf"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".pdf",
+                  "type": "text"
+                },
+                {
+                  "key": "fileName",
+                  "value": "test' OR '1'='1",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_032 - XSS in description",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created (sanitized) or 400 Bad Request (rejected)', function() {",
+                  "    pm.expect([201, 400]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    pm.test('Response contains valid documentId', function() {",
+                  "        const jsonData = pm.response.json();",
+                  "        pm.expect(jsonData).to.have.property('documentId');",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/sample.pdf"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".pdf",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "<script>alert('XSS')</script>",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_033 - Path traversal in folderPath",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request (rejected) or 201 (sanitized)', function() {",
+                  "    pm.expect([400, 201]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 400) {",
+                  "    pm.test('Response follows RFC 7807 Problem JSON format', function() {",
+                  "        const jsonData = pm.response.json();",
+                  "        pm.expect(jsonData).to.have.property('type');",
+                  "        pm.expect(jsonData).to.have.property('title');",
+                  "        pm.expect(jsonData).to.have.property('status');",
+                  "        pm.expect(jsonData).to.have.property('detail');",
+                  "        pm.expect(jsonData.status).to.eql(400);",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/sample.pdf"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".pdf",
+                  "type": "text"
+                },
+                {
+                  "key": "folderPath",
+                  "value": "../../etc/passwd",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CD_034 - Executable file upload (.exe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request (rejected) or 201 (allowed)', function() {",
+                  "    pm.expect([400, 201]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 400) {",
+                  "    pm.test('Response follows RFC 7807 Problem JSON format', function() {",
+                  "        const jsonData = pm.response.json();",
+                  "        pm.expect(jsonData).to.have.property('type');",
+                  "        pm.expect(jsonData).to.have.property('title');",
+                  "        pm.expect(jsonData).to.have.property('status');",
+                  "        pm.expect(jsonData).to.have.property('detail');",
+                  "        pm.expect(jsonData.status).to.eql(400);",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/malicious.exe"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".exe",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Performance Tests",
+      "item": [
+        {
+          "name": "PERF_POST_CD_001 - Baseline response time",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function() {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response time is under ' + pm.environment.get('sla_response_time_ms') + 'ms', function() {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('sla_response_time_ms')));",
+                  "});",
+                  "",
+                  "pm.test('Response contains valid documentId', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('documentId');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/sample-1mb.pdf"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".pdf",
+                  "type": "text"
+                },
+                {
+                  "key": "fileName",
+                  "value": "Performance Test Document",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "PERF_POST_CD_002 - Large file (near 4MB)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function() {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response time is under ' + pm.environment.get('sla_large_file_response_time_ms') + 'ms', function() {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('sla_large_file_response_time_ms')));",
+                  "});",
+                  "",
+                  "pm.test('Response contains valid documentId', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('documentId');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileStream",
+                  "type": "file",
+                  "src": "test-files/file_4MB_exact.bin"
+                },
+                {
+                  "key": "fileExtension",
+                  "value": ".bin",
+                  "type": "text"
+                },
+                {
+                  "key": "fileName",
+                  "value": "Large File Performance Test",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{valid_client_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{valid_client_id}}", "documents"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
