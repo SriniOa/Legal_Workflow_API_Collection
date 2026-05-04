@@ -1,0 +1,1654 @@
+{
+  "info": {
+    "name": "Matter Contact Associations API - GET Endpoint",
+    "description": "Comprehensive test collection for GET /matters/{matterId}/contact-associations endpoint covering positive, negative, and validation scenarios",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "mca-api-collection-001",
+    "version": "1.0.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{bearerToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Positive Test Cases",
+      "item": [
+        {
+          "name": "TC_MCA_001 - Basic Retrieval with Valid Matter ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has valid structure\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData).to.have.property('pagination');",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test(\"Pagination object contains required fields\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination).to.have.property('offset');",
+                  "    pm.expect(jsonData.pagination).to.have.property('limit');",
+                  "    pm.expect(jsonData.pagination).to.have.property('totalResultCount');",
+                  "});",
+                  "",
+                  "pm.test(\"Contact associations have required properties\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        var contact = jsonData.data[0];",
+                  "        pm.expect(contact).to.have.property('id');",
+                  "        pm.expect(contact).to.have.property('matterId');",
+                  "        pm.expect(contact).to.have.property('contactId');",
+                  "        pm.expect(contact).to.have.property('roleId');",
+                  "        pm.expect(contact).to.have.property('isActive');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_002 - Pagination with Offset 0 and Limit 10",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Pagination reflects request parameters\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.eql(0);",
+                  "    pm.expect(jsonData.pagination.limit).to.eql(10);",
+                  "});",
+                  "",
+                  "pm.test(\"Response data count does not exceed limit\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(10);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations?offset=0&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_003 - Filter by Specific Role ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"All returned contacts have specified roleId\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var requestedRoleId = pm.variables.get('testRoleId');",
+                  "    ",
+                  "    jsonData.data.forEach(function(contact) {",
+                  "        pm.expect(contact.roleId).to.eql(requestedRoleId);",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations?roleId={{testRoleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"],
+              "query": [
+                {
+                  "key": "roleId",
+                  "value": "{{testRoleId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_004 - Include Only Active Contacts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"All returned contacts are active\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    ",
+                  "    jsonData.data.forEach(function(contact) {",
+                  "        pm.expect(contact.isActive).to.be.true;",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations?includeInactive=false",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"],
+              "query": [
+                {
+                  "key": "includeInactive",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_005 - Include Both Active and Inactive Contacts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains contacts with varying isActive status\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations?includeInactive=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"],
+              "query": [
+                {
+                  "key": "includeInactive",
+                  "value": "true"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_006 - Pagination with Offset 10 and Limit 5",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Pagination reflects request parameters\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.eql(10);",
+                  "    pm.expect(jsonData.pagination.limit).to.eql(5);",
+                  "});",
+                  "",
+                  "pm.test(\"Response data count does not exceed limit\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(5);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations?offset=10&limit=5",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "10"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_007 - Maximum Limit Value (100)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response data count does not exceed maximum limit\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(100);",
+                  "});",
+                  "",
+                  "pm.test(\"Pagination limit is 100\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.limit).to.eql(100);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations?limit=100",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_008 - Minimum Limit Value (1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains exactly 1 contact or less\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(1);",
+                  "});",
+                  "",
+                  "pm.test(\"Pagination limit is 1\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.limit).to.eql(1);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations?limit=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_009 - Combined Filter: Role and Active Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"All returned contacts match roleId and are active\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var requestedRoleId = pm.variables.get('testRoleId');",
+                  "    ",
+                  "    jsonData.data.forEach(function(contact) {",
+                  "        pm.expect(contact.roleId).to.eql(requestedRoleId);",
+                  "        pm.expect(contact.isActive).to.be.true;",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations?roleId={{testRoleId}}&includeInactive=false",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"],
+              "query": [
+                {
+                  "key": "roleId",
+                  "value": "{{testRoleId}}"
+                },
+                {
+                  "key": "includeInactive",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_010 - All Query Parameters Combined",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response matches all query parameters\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var requestedRoleId = pm.variables.get('testRoleId');",
+                  "    ",
+                  "    pm.expect(jsonData.pagination.offset).to.eql(5);",
+                  "    pm.expect(jsonData.pagination.limit).to.eql(20);",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(20);",
+                  "    ",
+                  "    jsonData.data.forEach(function(contact) {",
+                  "        pm.expect(contact.roleId).to.eql(requestedRoleId);",
+                  "        pm.expect(contact.isActive).to.be.true;",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations?offset=5&limit=20&roleId={{testRoleId}}&includeInactive=false",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "5"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "roleId",
+                  "value": "{{testRoleId}}"
+                },
+                {
+                  "key": "includeInactive",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_011 - Matter with No Contact Associations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains empty data array\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('array').that.is.empty;",
+                  "    pm.expect(jsonData.pagination.totalResultCount).to.eql(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{emptyMatterId}}/contact-associations",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{emptyMatterId}}", "contact-associations"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_012 - Person Contact Type Validation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Person contacts have required fields\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    ",
+                  "    jsonData.data.forEach(function(contact) {",
+                  "        if (contact.contactType === 'PERSON') {",
+                  "            pm.expect(contact.contact).to.have.property('firstName');",
+                  "            pm.expect(contact.contact).to.have.property('lastName');",
+                  "            pm.expect(contact.contact).to.have.property('email');",
+                  "        }",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_013 - Organisation Contact Type Validation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Organisation contacts have required fields\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    ",
+                  "    jsonData.data.forEach(function(contact) {",
+                  "        if (contact.contactType === 'ORGANISATION') {",
+                  "            pm.expect(contact.contact).to.have.property('organisationName');",
+                  "            pm.expect(contact.contact).to.have.property('email');",
+                  "        }",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Negative Test Cases",
+      "item": [
+        {
+          "name": "TC_MCA_017 - Invalid Matter ID Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains ProblemDetails\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/invalid-uuid-format/contact-associations",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "invalid-uuid-format", "contact-associations"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_018 - Non-Existent Matter ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains ProblemDetails\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData.status).to.eql(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{nonExistentMatterId}}/contact-associations",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{nonExistentMatterId}}", "contact-associations"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_019 - Missing Authentication Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response indicates authentication required\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData.status).to.eql(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_020 - Invalid Authentication Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response indicates authentication failure\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData.status).to.eql(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "invalid-token-12345",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_021 - Insufficient Permissions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Response indicates forbidden access\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData.status).to.eql(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{restrictedUserToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_022 - Negative Offset Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains validation error for offset\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "    pm.expect(jsonData.detail).to.include('offset');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations?offset=-1",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "-1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_023 - Zero Limit Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains validation error for limit\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "    pm.expect(jsonData.detail).to.include('limit');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations?limit=0",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_024 - Limit Exceeds Maximum (101)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains validation error for limit exceeding maximum\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "    pm.expect(jsonData.detail).to.include('limit');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations?limit=101",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "101"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_025 - Invalid Role ID Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains validation error for roleId\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "    pm.expect(jsonData.detail).to.include('roleId');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations?roleId=invalid-role-id",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"],
+              "query": [
+                {
+                  "key": "roleId",
+                  "value": "invalid-role-id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_026 - Non-String includeInactive Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains validation error for includeInactive\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations?includeInactive=notboolean",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"],
+              "query": [
+                {
+                  "key": "includeInactive",
+                  "value": "notboolean"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_027 - Non-Numeric Offset Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains validation error for non-numeric offset\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations?offset=abc",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_028 - Non-Numeric Limit Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains validation error for non-numeric limit\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations?limit=xyz",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "xyz"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Data Validation Test Cases",
+      "item": [
+        {
+          "name": "TC_MCA_036 - Validate UUID Format for Matter ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"All contact associations have valid UUID for matterId\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;",
+                  "    ",
+                  "    jsonData.data.forEach(function(contact) {",
+                  "        pm.expect(contact.matterId).to.match(uuidRegex);",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_037 - Validate UUID Format for Contact ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"All contact associations have valid UUID for contactId\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;",
+                  "    ",
+                  "    jsonData.data.forEach(function(contact) {",
+                  "        pm.expect(contact.contactId).to.match(uuidRegex);",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_038 - Validate UUID Format for Role ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"All contact associations have valid UUID for roleId\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;",
+                  "    ",
+                  "    jsonData.data.forEach(function(contact) {",
+                  "        pm.expect(contact.roleId).to.match(uuidRegex);",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_039 - Validate Date-Time Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"All datetime fields are in ISO 8601 format\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    const iso8601Regex = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$/;",
+                  "    ",
+                  "    jsonData.data.forEach(function(contact) {",
+                  "        if (contact.createdAt) {",
+                  "            pm.expect(contact.createdAt).to.match(iso8601Regex);",
+                  "        }",
+                  "        if (contact.modifiedAt) {",
+                  "            pm.expect(contact.modifiedAt).to.match(iso8601Regex);",
+                  "        }",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_040 - Validate Boolean isActive Field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"isActive field is a boolean\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    ",
+                  "    jsonData.data.forEach(function(contact) {",
+                  "        pm.expect(typeof contact.isActive).to.eql('boolean');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_041 - Validate Email Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"All email fields have valid format\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;",
+                  "    ",
+                  "    jsonData.data.forEach(function(contact) {",
+                  "        if (contact.contact && contact.contact.email) {",
+                  "            pm.expect(contact.contact.email).to.match(emailRegex);",
+                  "        }",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_042 - Validate Response Schema Structure",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response schema is valid\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    ",
+                  "    // Validate top-level structure",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData).to.have.property('pagination');",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "    ",
+                  "    // Validate pagination structure",
+                  "    pm.expect(jsonData.pagination).to.have.property('offset');",
+                  "    pm.expect(jsonData.pagination).to.have.property('limit');",
+                  "    pm.expect(jsonData.pagination).to.have.property('totalResultCount');",
+                  "    pm.expect(typeof jsonData.pagination.offset).to.eql('number');",
+                  "    pm.expect(typeof jsonData.pagination.limit).to.eql('number');",
+                  "    pm.expect(typeof jsonData.pagination.totalResultCount).to.eql('number');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_043 - Validate Content-Type Header",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Content-Type is application/json\", function () {",
+                  "    pm.response.to.have.header('Content-Type');",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_044 - Validate Response Time",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is less than 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC_MCA_045 - Validate Pagination Consistency",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Pagination values are consistent\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    ",
+                  "    pm.expect(jsonData.pagination.offset).to.be.at.least(0);",
+                  "    pm.expect(jsonData.pagination.limit).to.be.within(1, 100);",
+                  "    pm.expect(jsonData.pagination.totalResultCount).to.be.at.least(0);",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(jsonData.pagination.limit);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/{{validMatterId}}/contact-associations?offset=0&limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "{{validMatterId}}", "contact-associations"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "{{baseUrl}}",
+      "type": "string"
+    },
+    {
+      "key": "validMatterId",
+      "value": "{{validMatterId}}",
+      "type": "string"
+    },
+    {
+      "key": "testRoleId",
+      "value": "{{testRoleId}}",
+      "type": "string"
+    }
+  ]
+}

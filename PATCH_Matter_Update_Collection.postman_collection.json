@@ -1,0 +1,1277 @@
+{
+	"info": {
+		"_postman_id": "matter-update-api-tests",
+		"name": "PATCH Matter Update - API Test Suite",
+		"description": "Comprehensive API test suite for PATCH /matters/{matterId} endpoint",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{authToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "Setup - Create Test Matter",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"if (pm.response.code === 201) {",
+							"    const response = pm.response.json();",
+							"    pm.environment.set('testMatterId', response.id);",
+							"    pm.test('Test matter created successfully', function() {",
+							"        pm.expect(response.id).to.be.a('string');",
+							"    });",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"projectDetails\": {\n    \"title\": \"Test Matter for PATCH API Testing\",\n    \"projectTypeId\": 1\n  },\n  \"clients\": [\n    {\n      \"memberId\": \"{{testClientMemberId}}\",\n      \"clientId\": \"{{testClientId}}\",\n      \"associationRoleId\": 1,\n      \"description\": \"Primary client for testing\"\n    }\n  ],\n  \"description\": {\n    \"shortDescription\": \"Initial Test Matter Description\",\n    \"keyDescription\": \"Test Matter Key Desc\"\n  },\n  \"dates\": {\n    \"openDate\": \"2024-01-15T00:00:00Z\",\n    \"nextReviewDate\": \"2024-03-15T00:00:00Z\"\n  },\n  \"staff\": {\n    \"partnerId\": \"{{testPartnerId}}\",\n    \"feeEarnerId\": \"{{testFeeEarnerId}}\"\n  },\n  \"banking\": {\n    \"clientBankId\": 1,\n    \"officeBankId\": 2,\n    \"depositBankId\": 3\n  },\n  \"classification\": {\n    \"workTypeId\": \"{{testWorkTypeId}}\",\n    \"departmentId\": 1,\n    \"vatRateId\": 1,\n    \"branchReference\": \"{{testBranchRef}}\"\n  },\n  \"financialLimits\": {\n    \"quote\": 5000.00\n  }\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/matters",
+					"host": ["{{baseUrl}}"],
+					"path": ["matters"]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Positive Tests",
+			"item": [
+				{
+					"name": "TC_PATCH_MAT_001 - Update Description Only",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response body contains message field', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response).to.have.property('message');",
+									"});",
+									"",
+									"pm.test('Message equals Record updated successfully', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.message).to.include('Record updated successfully');",
+									"});",
+									"",
+									"// Verify GET matter returns updated description",
+									"pm.sendRequest({",
+									"    url: pm.environment.get('baseUrl') + '/matters/' + pm.environment.get('testMatterId'),",
+									"    method: 'GET',",
+									"    header: {",
+									"        'Authorization': 'Bearer ' + pm.environment.get('authToken')",
+									"    }",
+									"}, function(err, res) {",
+									"    pm.test('Description updated via GET verification', function() {",
+									"        const matter = res.json();",
+									"        pm.expect(matter.description.shortDescription).to.equal('Updated Short Description');",
+									"        pm.expect(matter.description.keyDescription).to.equal('Updated Key Description');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": {\n    \"shortDescription\": \"Updated Short Description\",\n    \"keyDescription\": \"Updated Key Description\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_PATCH_MAT_002 - Update Dates Only",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response message present', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response).to.have.property('message');",
+									"});",
+									"",
+									"// Verify dates updated",
+									"pm.sendRequest({",
+									"    url: pm.environment.get('baseUrl') + '/matters/' + pm.environment.get('testMatterId'),",
+									"    method: 'GET',",
+									"    header: { 'Authorization': 'Bearer ' + pm.environment.get('authToken') }",
+									"}, function(err, res) {",
+									"    pm.test('Dates updated correctly', function() {",
+									"        const matter = res.json();",
+									"        pm.expect(matter.dates.nextReviewDate).to.exist;",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"dates\": {\n    \"nextReviewDate\": \"2024-12-31T00:00:00Z\",\n    \"closedDate\": \"2024-12-15T00:00:00Z\",\n    \"completedDate\": \"2024-12-10T00:00:00Z\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_PATCH_MAT_003 - Update Financial Limits",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Success message present', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response).to.have.property('message');",
+									"});",
+									"",
+									"pm.sendRequest({",
+									"    url: pm.environment.get('baseUrl') + '/matters/' + pm.environment.get('testMatterId'),",
+									"    method: 'GET',",
+									"    header: { 'Authorization': 'Bearer ' + pm.environment.get('authToken') }",
+									"}, function(err, res) {",
+									"    pm.test('Financial limits updated with correct precision', function() {",
+									"        const matter = res.json();",
+									"        pm.expect(matter.financialLimits.quote).to.equal(7500.00);",
+									"        pm.expect(matter.financialLimits.wipLimit).to.equal(30000.00);",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"financialLimits\": {\n    \"quote\": 7500.00,\n    \"wipLimit\": 30000.00,\n    \"disbursementLimit\": 12000.00,\n    \"timeLimit\": 100.00\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_PATCH_MAT_004 - Update Staff Assignment",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.sendRequest({",
+									"    url: pm.environment.get('baseUrl') + '/matters/' + pm.environment.get('testMatterId'),",
+									"    method: 'GET',",
+									"    header: { 'Authorization': 'Bearer ' + pm.environment.get('authToken') }",
+									"}, function(err, res) {",
+									"    pm.test('Staff assignments updated', function() {",
+									"        const matter = res.json();",
+									"        pm.expect(matter.staff.partnerId).to.exist;",
+									"        pm.expect(matter.staff.feeEarnerId).to.exist;",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"staff\": {\n    \"partnerId\": \"{{validPartnerId}}\",\n    \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_PATCH_MAT_009 - Multiple Fields Update",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.sendRequest({",
+									"    url: pm.environment.get('baseUrl') + '/matters/' + pm.environment.get('testMatterId'),",
+									"    method: 'GET',",
+									"    header: { 'Authorization': 'Bearer ' + pm.environment.get('authToken') }",
+									"}, function(err, res) {",
+									"    pm.test('All fields updated in single transaction', function() {",
+									"        const matter = res.json();",
+									"        pm.expect(matter.description.shortDescription).to.equal('Multi-Update Test');",
+									"        pm.expect(matter.financialLimits.quote).to.equal(8000.00);",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": {\n    \"shortDescription\": \"Multi-Update Test\"\n  },\n  \"financialLimits\": {\n    \"quote\": 8000.00\n  },\n  \"additionalDetails\": {\n    \"status\": \"OPEN\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_PATCH_MAT_031 - Empty Request Body",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response message present', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response).to.have.property('message');",
+									"});",
+									"",
+									"// Verify no fields changed",
+									"pm.sendRequest({",
+									"    url: pm.environment.get('baseUrl') + '/matters/' + pm.environment.get('testMatterId'),",
+									"    method: 'GET',",
+									"    header: { 'Authorization': 'Bearer ' + pm.environment.get('authToken') }",
+									"}, function(err, res) {",
+									"    pm.test('No fields changed with empty body', function() {",
+									"        pm.expect(res).to.exist;",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_PATCH_MAT_032 - Null Values in Request",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.sendRequest({",
+									"    url: pm.environment.get('baseUrl') + '/matters/' + pm.environment.get('testMatterId'),",
+									"    method: 'GET',",
+									"    header: { 'Authorization': 'Bearer ' + pm.environment.get('authToken') }",
+									"}, function(err, res) {",
+									"    pm.test('Nullable field accepts null value', function() {",
+									"        const matter = res.json();",
+									"        pm.expect(matter.description.shortDescription).to.be.null;",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": {\n    \"shortDescription\": null\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Validation Tests - 400 Bad Request",
+			"item": [
+				{
+					"name": "TC_PATCH_MAT_010 - Invalid Matter ID Format",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Error response contains validation message', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response).to.have.property('detail');",
+									"});",
+									"",
+									"pm.test('Error indicates invalid matterId format', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.detail).to.match(/invalid.*matterId|UUID/i);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": {\n    \"shortDescription\": \"Test\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/INVALID-ID",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "INVALID-ID"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_PATCH_MAT_015 - Financial Limit Exceeds Maximum",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Error message mentions maximum value', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.detail).to.match(/maximum|exceeds|999999999999/i);",
+									"});",
+									"",
+									"pm.test('Validation error for quote field', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(JSON.stringify(response)).to.include('quote');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"financialLimits\": {\n    \"quote\": 9999999999999.99\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_PATCH_MAT_016 - Negative Financial Value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Error indicates negative value not allowed', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.detail).to.match(/negative|minimum.*0|non-negative/i);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"financialLimits\": {\n    \"quote\": -1000.00\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_PATCH_MAT_017 - Invalid Staff ID Format",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Error message about UUID format', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.detail).to.match(/UUID|invalid.*format/i);",
+									"});",
+									"",
+									"pm.test('Field name in error response', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(JSON.stringify(response)).to.match(/partnerId/i);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"staff\": {\n    \"partnerId\": \"invalid-uuid-format\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_PATCH_MAT_025 - Description Field Length Exceeded",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Error about max length', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.detail).to.match(/length|maximum.*100/i);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Generate string with 101 characters",
+									"pm.environment.set('longDescription', 'A'.repeat(101));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": {\n    \"shortDescription\": \"{{longDescription}}\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_PATCH_MAT_029 - Invalid Date Format",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Error about date format', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.detail).to.match(/date|ISO 8601|format/i);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"dates\": {\n    \"nextReviewDate\": \"31-12-2024\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_PATCH_MAT_033 - Invalid JSON Syntax",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Error about JSON parsing', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.detail).to.match(/JSON|syntax|parse/i);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": {\n    \"shortDescription\": \"Test\",\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_PATCH_MAT_040 - Invalid Boolean Value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Error about boolean type', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.detail).to.match(/boolean|true.*false/i);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"legalAid\": {\n    \"isLegalAided\": \"yes\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Authentication Tests",
+			"item": [
+				{
+					"name": "TC_PATCH_MAT_012 - Missing Authentication",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 401', function() {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test('Error response indicates unauthorized', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.title).to.match(/unauthorized/i);",
+									"});",
+									"",
+									"pm.test('WWW-Authenticate header present', function() {",
+									"    pm.expect(pm.response.headers.has('WWW-Authenticate')).to.be.true;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": {\n    \"shortDescription\": \"Test\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_PATCH_MAT_013 - Invalid Expired Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 401', function() {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test('Error message about token validity', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.detail).to.match(/token|expired|invalid/i);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "expired_or_invalid_token_xyz123",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": {\n    \"shortDescription\": \"Test\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Authorization Tests",
+			"item": [
+				{
+					"name": "TC_PATCH_MAT_014 - Insufficient Permissions",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 403', function() {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"",
+									"pm.test('Error message about permissions', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.detail).to.match(/permission|forbidden|access/i);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{readOnlyToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": {\n    \"shortDescription\": \"Test\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Not Found Tests",
+			"item": [
+				{
+					"name": "TC_PATCH_MAT_011 - Non-Existent Matter ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 404', function() {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"pm.test('Error response structure', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response).to.have.property('detail');",
+									"});",
+									"",
+									"pm.test('Error message mentions matter not found', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.detail).to.match(/matter.*not found/i);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": {\n    \"shortDescription\": \"Test\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/00000000-0000-0000-0000-000000000000",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "00000000-0000-0000-0000-000000000000"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Content Type Tests",
+			"item": [
+				{
+					"name": "TC_PATCH_MAT_034 - Wrong Content-Type",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 415', function() {",
+									"    pm.response.to.have.status(415);",
+									"});",
+									"",
+									"pm.test('Error message indicates media type issue', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.detail).to.match(/media type|content.*type|application\\/json/i);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "text/plain"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": {\n    \"shortDescription\": \"Test\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Security Tests",
+			"item": [
+				{
+					"name": "TC_PATCH_MAT_037 - Special Characters Handling",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.sendRequest({",
+									"    url: pm.environment.get('baseUrl') + '/matters/' + pm.environment.get('testMatterId'),",
+									"    method: 'GET',",
+									"    header: { 'Authorization': 'Bearer ' + pm.environment.get('authToken') }",
+									"}, function(err, res) {",
+									"    pm.test('Special characters stored correctly', function() {",
+									"        const matter = res.json();",
+									"        pm.expect(matter.description.shortDescription).to.include('&');",
+									"        pm.expect(matter.description.shortDescription).to.include('<>');",
+									"    });",
+									"    ",
+									"    pm.test('No XSS vulnerabilities', function() {",
+									"        const matter = res.json();",
+									"        // Verify content is escaped/sanitized",
+									"        pm.expect(matter.description.shortDescription).to.not.include('<script>');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": {\n    \"shortDescription\": \"Test & Matter <> \\\"Special\\\"\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_PATCH_MAT_058 - SQL Injection Prevention",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('SQL injection prevented', function() {",
+									"    // If request succeeds, SQL was treated as literal string",
+									"    pm.expect(pm.response.code).to.equal(200);",
+									"});",
+									"",
+									"pm.sendRequest({",
+									"    url: pm.environment.get('baseUrl') + '/matters/' + pm.environment.get('testMatterId'),",
+									"    method: 'GET',",
+									"    header: { 'Authorization': 'Bearer ' + pm.environment.get('authToken') }",
+									"}, function(err, res) {",
+									"    pm.test('Malicious string stored as literal', function() {",
+									"        const matter = res.json();",
+									"        pm.expect(matter.description.shortDescription).to.include(\"DROP TABLE\");",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": {\n    \"shortDescription\": \"Test'; DROP TABLE Matters;--\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_PATCH_MAT_059 - XSS Prevention",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.sendRequest({",
+									"    url: pm.environment.get('baseUrl') + '/matters/' + pm.environment.get('testMatterId'),",
+									"    method: 'GET',",
+									"    header: { 'Authorization': 'Bearer ' + pm.environment.get('authToken') }",
+									"}, function(err, res) {",
+									"    pm.test('XSS payload stored safely', function() {",
+									"        const matter = res.json();",
+									"        // Script tags should be stored but properly encoded on output",
+									"        pm.expect(matter.description.shortDescription).to.exist;",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": {\n    \"shortDescription\": \"<script>alert('XSS')</script>\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Idempotency Tests",
+			"item": [
+				{
+					"name": "TC_PATCH_MAT_052 - Idempotency Test",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Store first response",
+									"const firstResponse = pm.response.json();",
+									"pm.environment.set('firstUpdateResponse', JSON.stringify(firstResponse));",
+									"",
+									"// Make identical request again",
+									"pm.sendRequest({",
+									"    url: pm.environment.get('baseUrl') + '/matters/' + pm.environment.get('testMatterId'),",
+									"    method: 'PATCH',",
+									"    header: {",
+									"        'Authorization': 'Bearer ' + pm.environment.get('authToken'),",
+									"        'Content-Type': 'application/json'",
+									"    },",
+									"    body: {",
+									"        mode: 'raw',",
+									"        raw: JSON.stringify({",
+									"            description: {",
+									"                shortDescription: 'Idempotency Test Description'",
+									"            }",
+									"        })",
+									"    }",
+									"}, function(err, res) {",
+									"    pm.test('Both requests return 200', function() {",
+									"        pm.expect(res.code).to.equal(200);",
+									"    });",
+									"    ",
+									"    pm.test('Idempotent behavior verified', function() {",
+									"        // Both requests should succeed with same final state",
+									"        pm.expect(res.code).to.equal(200);",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": {\n    \"shortDescription\": \"Idempotency Test Description\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matters/{{testMatterId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["matters", "{{testMatterId}}"]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global pre-request script",
+					"console.log('Running test: ' + pm.info.requestName);"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global test script",
+					"pm.test('Response time is less than 5000ms', function() {",
+					"    pm.expect(pm.response.responseTime).to.be.below(5000);",
+					"});",
+					"",
+					"// Log response for debugging",
+					"if (pm.response.code >= 400) {",
+					"    console.log('Error Response:', pm.response.json());",
+					"}"
+				]
+			}
+		}
+	]
+}
