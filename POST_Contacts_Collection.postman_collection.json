@@ -1,0 +1,1485 @@
+{
+  "info": {
+    "name": "PCMS API - POST Contacts Test Suite",
+    "description": "Comprehensive test suite for POST /contacts endpoint covering all validation scenarios",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "12345678"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Generate test data helpers",
+          "pm.globals.set('timestamp', new Date().getTime());",
+          "",
+          "// Function to generate random UUID",
+          "function generateUUID() {",
+          "    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {",
+          "        var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);",
+          "        return v.toString(16);",
+          "    });",
+          "}",
+          "",
+          "pm.globals.set('randomUUID', generateUUID());"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Common helper functions",
+          "function validateUUID(uuid) {",
+          "    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;",
+          "    return uuidPattern.test(uuid);",
+          "}",
+          "",
+          "function validateISO8601(dateString) {",
+          "    const iso8601Pattern = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$/;",
+          "    return iso8601Pattern.test(dateString);",
+          "}",
+          "",
+          "function validateProblemJson(response) {",
+          "    pm.expect(response).to.have.property('title');",
+          "    pm.expect(response).to.have.property('status');",
+          "    pm.expect(response).to.have.property('detail');",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Setup - Get Access Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const response = pm.response.json();",
+              "pm.environment.set('access_token', response.access_token);",
+              "console.log('Access token obtained and stored');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "client_credentials"
+            },
+            {
+              "key": "client_id",
+              "value": "{{client_id}}"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{auth_url}}/auth/realms/{{realm}}/protocol/openid-connect/token",
+          "host": ["{{auth_url}}"],
+          "path": ["auth", "realms", "{{realm}}", "protocol", "openid-connect", "token"]
+        }
+      }
+    },
+    {
+      "name": "Positive Tests",
+      "item": [
+        {
+          "name": "TC_POST_CONTACTS_001 - Create Individual General Contact - Valid Minimum Fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Response contains contactId in UUID format', function () {",
+                  "    pm.expect(response).to.have.property('contactId');",
+                  "    pm.expect(validateUUID(response.contactId)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Response contains displayName', function () {",
+                  "    pm.expect(response).to.have.property('displayName');",
+                  "    pm.expect(response.displayName).to.equal('Mr John Doe');",
+                  "});",
+                  "",
+                  "pm.test('Response contactType is general contact', function () {",
+                  "    pm.expect(response.contactType).to.equal('general contact');",
+                  "});",
+                  "",
+                  "pm.test('Response contains createdAt timestamp', function () {",
+                  "    pm.expect(response).to.have.property('createdAt');",
+                  "    pm.expect(validateISO8601(response.createdAt)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Response contains sharePointFoldersCreated boolean', function () {",
+                  "    pm.expect(response).to.have.property('sharePointFoldersCreated');",
+                  "    pm.expect(response.sharePointFoldersCreated).to.be.a('boolean');",
+                  "});",
+                  "",
+                  "pm.test('Location header is present', function () {",
+                  "    pm.response.to.have.header('Location');",
+                  "    const location = pm.response.headers.get('Location');",
+                  "    pm.expect(location).to.include(response.contactId);",
+                  "});",
+                  "",
+                  "// Store contactId for cleanup",
+                  "pm.environment.set('lastCreatedContactId', response.contactId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"categoryType\": \"individual\",\n  \"personDetails\": {\n    \"title\": \"Mr\",\n    \"forename\": \"John\",\n    \"surname\": \"Doe\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_002 - Create Individual General Contact - Valid with All Fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Response contains contactId', function () {",
+                  "    pm.expect(validateUUID(response.contactId)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('DisplayName matches expected', function () {",
+                  "    pm.expect(response.displayName).to.equal('Dr Jane Smith');",
+                  "});",
+                  "",
+                  "pm.test('SharePoint folders created successfully', function () {",
+                  "    pm.expect(response.sharePointFoldersCreated).to.be.true;",
+                  "});",
+                  "",
+                  "pm.environment.set('lastCreatedContactId', response.contactId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"categoryType\": \"individual\",\n  \"personDetails\": {\n    \"title\": \"Dr\",\n    \"forename\": \"Jane\",\n    \"surname\": \"Smith\"\n  },\n  \"address\": {\n    \"addressTypeId\": 1,\n    \"line1\": \"123 High Street\",\n    \"line2\": \"Apt 4B\",\n    \"town\": \"London\",\n    \"county\": \"Greater London\",\n    \"postCode\": \"SW1A 1AA\",\n    \"country\": \"United Kingdom\",\n    \"isMailingAddress\": true,\n    \"isBillingAddress\": false\n  },\n  \"additionalContactInfo\": {\n    \"homeTelephone\": \"020 7123 4567\",\n    \"mobileTelephone1\": \"07700 900123\",\n    \"homeEmailAddress\": \"jane.smith@email.com\",\n    \"workEmailAddress\": \"j.smith@company.com\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_003 - Create Organisation General Contact - Valid Minimum Fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Contact created successfully', function () {",
+                  "    pm.expect(validateUUID(response.contactId)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('DisplayName matches organisationName', function () {",
+                  "    pm.expect(response.displayName).to.equal('Acme Corporation Ltd');",
+                  "});",
+                  "",
+                  "pm.test('ContactType is general contact', function () {",
+                  "    pm.expect(response.contactType).to.equal('general contact');",
+                  "});",
+                  "",
+                  "pm.test('CreatedAt is valid', function () {",
+                  "    pm.expect(validateISO8601(response.createdAt)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.environment.set('lastCreatedContactId', response.contactId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"categoryType\": \"organisation\",\n  \"organisationDetails\": {\n    \"organisationName\": \"Acme Corporation Ltd\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_004 - Create Service Contact - Valid with Service Organisation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Service contact created successfully', function () {",
+                  "    pm.expect(validateUUID(response.contactId)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('ContactType is service contact', function () {",
+                  "    pm.expect(response.contactType).to.equal('service contact');",
+                  "});",
+                  "",
+                  "pm.test('DisplayName contains person name', function () {",
+                  "    pm.expect(response.displayName).to.include('Sarah');",
+                  "    pm.expect(response.displayName).to.include('Johnson');",
+                  "});",
+                  "",
+                  "pm.environment.set('lastCreatedContactId', response.contactId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"service contact\",\n  \"categoryType\": \"individual\",\n  \"serviceOrganisationId\": \"{{service_organisation_id}}\",\n  \"personDetails\": {\n    \"title\": \"Ms\",\n    \"forename\": \"Sarah\",\n    \"surname\": \"Johnson\"\n  },\n  \"position\": \"Senior Partner\",\n  \"description\": \"Handles complex commercial litigation matters\",\n  \"associationReference\": \"ASSOC-2026-001\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_051 - Create Client Contact - Valid Minimum Fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Client contact created', function () {",
+                  "    pm.expect(validateUUID(response.contactId)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('ContactType is client', function () {",
+                  "    pm.expect(response.contactType).to.equal('client');",
+                  "});",
+                  "",
+                  "pm.test('DisplayName matches', function () {",
+                  "    pm.expect(response.displayName).to.equal('Mr Client TestUser');",
+                  "});",
+                  "",
+                  "pm.environment.set('lastCreatedContactId', response.contactId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"client\",\n  \"categoryType\": \"individual\",\n  \"personDetails\": {\n    \"title\": \"Mr\",\n    \"forename\": \"Client\",\n    \"surname\": \"TestUser\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_052 - Create Client Organisation Contact - Valid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Organisation client created', function () {",
+                  "    pm.expect(validateUUID(response.contactId)).to.be.true;",
+                  "    pm.expect(response.contactType).to.equal('client');",
+                  "});",
+                  "",
+                  "pm.test('DisplayName matches organisation name', function () {",
+                  "    pm.expect(response.displayName).to.equal('Client Corp Ltd');",
+                  "});",
+                  "",
+                  "pm.environment.set('lastCreatedContactId', response.contactId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"client\",\n  \"categoryType\": \"organisation\",\n  \"organisationDetails\": {\n    \"organisationName\": \"Client Corp Ltd\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation Tests - Missing Required Fields",
+      "item": [
+        {
+          "name": "TC_POST_CONTACTS_005 - Missing Required Field contactType",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error response indicates contactType is required', function () {",
+                  "    pm.expect(response.title).to.equal('Bad Request');",
+                  "    pm.expect(response.detail).to.include('contactType');",
+                  "});",
+                  "",
+                  "pm.test('Response follows Problem+JSON format', function () {",
+                  "    validateProblemJson(response);",
+                  "    pm.expect(response).to.have.property('errors');",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is application/problem+json', function () {",
+                  "    pm.response.to.have.header('Content-Type');",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryType\": \"individual\",\n  \"personDetails\": {\n    \"title\": \"Mr\",\n    \"forename\": \"Test\",\n    \"surname\": \"User\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_006 - Missing Required Field categoryType",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error indicates categoryType is required', function () {",
+                  "    pm.expect(response.title).to.equal('Bad Request');",
+                  "    pm.expect(response.detail).to.include('categoryType');",
+                  "    pm.expect(response.errors.categoryType).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"personDetails\": {\n    \"title\": \"Mr\",\n    \"forename\": \"Test\",\n    \"surname\": \"User\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_007 - Missing personDetails for individual",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error indicates personDetails is required', function () {",
+                  "    pm.expect(response.detail).to.include('personDetails');",
+                  "    pm.expect(response.errors.personDetails).to.include('required');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"categoryType\": \"individual\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_008 - Missing title in personDetails",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error indicates title is required', function () {",
+                  "    pm.expect(response.errors).to.exist;",
+                  "    const errorMessage = JSON.stringify(response);",
+                  "    pm.expect(errorMessage).to.include('title');",
+                  "    pm.expect(errorMessage).to.include('required');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"categoryType\": \"individual\",\n  \"personDetails\": {\n    \"forename\": \"John\",\n    \"surname\": \"Doe\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_009 - Missing forename in personDetails",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error indicates forename is required', function () {",
+                  "    pm.expect(response.errors.forename).to.include('required');",
+                  "    pm.expect(response.status).to.equal(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"categoryType\": \"individual\",\n  \"personDetails\": {\n    \"title\": \"Mr\",\n    \"surname\": \"Doe\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_010 - Missing surname in personDetails",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error indicates surname is required', function () {",
+                  "    pm.expect(response.errors.surname).to.include('required');",
+                  "});",
+                  "",
+                  "pm.test('Response follows Problem+JSON format', function () {",
+                  "    validateProblemJson(response);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"categoryType\": \"individual\",\n  \"personDetails\": {\n    \"title\": \"Mr\",\n    \"forename\": \"John\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_011 - Missing organisationDetails for organisation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error indicates organisationDetails is required', function () {",
+                  "    pm.expect(response.errors.organisationDetails).to.exist;",
+                  "    const errorMessage = JSON.stringify(response.errors.organisationDetails);",
+                  "    pm.expect(errorMessage).to.include('required');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"categoryType\": \"organisation\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_012 - Missing organisationName",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error indicates organisationName is required', function () {",
+                  "    pm.expect(response.errors).to.exist;",
+                  "    const errorString = JSON.stringify(response);",
+                  "    pm.expect(errorString).to.include('organisationName');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"categoryType\": \"organisation\",\n  \"organisationDetails\": {}\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_013 - Service Contact Missing serviceOrganisationId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error indicates serviceOrganisationId is required', function () {",
+                  "    const errorMessage = JSON.stringify(response);",
+                  "    pm.expect(errorMessage).to.include('serviceOrganisationId');",
+                  "    pm.expect(response.status).to.equal(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"service contact\",\n  \"categoryType\": \"individual\",\n  \"personDetails\": {\n    \"title\": \"Mr\",\n    \"forename\": \"Test\",\n    \"surname\": \"User\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation Tests - Invalid Values",
+      "item": [
+        {
+          "name": "TC_POST_CONTACTS_014 - Invalid serviceOrganisationId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error indicates service organisation not found', function () {",
+                  "    pm.expect(response.title).to.equal('Not Found');",
+                  "    pm.expect(response.detail).to.include('serviceOrganisationId');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"service contact\",\n  \"categoryType\": \"individual\",\n  \"serviceOrganisationId\": \"99999999-9999-9999-9999-999999999999\",\n  \"personDetails\": {\n    \"title\": \"Mr\",\n    \"forename\": \"Test\",\n    \"surname\": \"User\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_015 - Invalid contactType Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error indicates invalid enum value', function () {",
+                  "    const errorMessage = JSON.stringify(response);",
+                  "    pm.expect(errorMessage).to.include('enum');",
+                  "    pm.expect(response.errors.contactType).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"invalid contact type\",\n  \"categoryType\": \"individual\",\n  \"personDetails\": {\n    \"title\": \"Mr\",\n    \"forename\": \"Test\",\n    \"surname\": \"User\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_016 - Invalid categoryType Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error shows valid enum options', function () {",
+                  "    const errorMessage = JSON.stringify(response);",
+                  "    pm.expect(errorMessage).to.include('individual');",
+                  "    pm.expect(errorMessage).to.include('organisation');",
+                  "    pm.expect(response.errors.categoryType).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"categoryType\": \"invalid category\",\n  \"personDetails\": {\n    \"title\": \"Mr\",\n    \"forename\": \"Test\",\n    \"surname\": \"User\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_053 - Invalid contactType Case Sensitivity",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Enum validation is case-sensitive', function () {",
+                  "    pm.expect(response.errors.contactType).to.exist;",
+                  "    const errorMessage = JSON.stringify(response);",
+                  "    pm.expect(errorMessage).to.include('client');",
+                  "    pm.expect(errorMessage).to.include('service contact');",
+                  "    pm.expect(errorMessage).to.include('general contact');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"Client\",\n  \"categoryType\": \"Individual\",\n  \"personDetails\": {\n    \"title\": \"Mr\",\n    \"forename\": \"Test\",\n    \"surname\": \"User\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation Tests - Length Constraints",
+      "item": [
+        {
+          "name": "TC_POST_CONTACTS_017 - forename Exceeds Maximum Length",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error indicates maxLength constraint', function () {",
+                  "    const errorMessage = JSON.stringify(response);",
+                  "    pm.expect(errorMessage).to.include('maxLength');",
+                  "    pm.expect(errorMessage).to.include('100');",
+                  "    pm.expect(response.errors.forename).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"categoryType\": \"individual\",\n  \"personDetails\": {\n    \"title\": \"Mr\",\n    \"forename\": \"ThisIsAVeryLongForenameStringThatExceedsTheMaximumAllowedLengthOf100CharactersAndShouldFailValidation123456789\",\n    \"surname\": \"Test\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_018 - surname Exceeds Maximum Length",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error references surname field', function () {",
+                  "    const errorMessage = JSON.stringify(response);",
+                  "    pm.expect(errorMessage).to.include('surname');",
+                  "    pm.expect(errorMessage).to.include('maxLength');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"categoryType\": \"individual\",\n  \"personDetails\": {\n    \"title\": \"Mr\",\n    \"forename\": \"Test\",\n    \"surname\": \"ThisIsAVeryLongSurnameStringThatExceedsTheMaximumAllowedLengthOf100CharactersAndShouldFailValidationTest12345\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_019 - title Exceeds Maximum Length",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error contains title and maxLength', function () {",
+                  "    const errorMessage = JSON.stringify(response);",
+                  "    pm.expect(errorMessage).to.include('title');",
+                  "    pm.expect(errorMessage).to.include('maxLength');",
+                  "    pm.expect(response.status).to.equal(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"categoryType\": \"individual\",\n  \"personDetails\": {\n    \"title\": \"VeryLongTitleExceedingLimit\",\n    \"forename\": \"Test\",\n    \"surname\": \"User\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_020 - organisationName Exceeds Maximum Length",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error indicates 150 character limit', function () {",
+                  "    const errorMessage = JSON.stringify(response);",
+                  "    pm.expect(errorMessage).to.include('organisationName');",
+                  "    pm.expect(errorMessage).to.include('150');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"categoryType\": \"organisation\",\n  \"organisationDetails\": {\n    \"organisationName\": \"ThisIsAnExtremelyLongOrganisationNameThatExceedsTheMaximumAllowedLengthOf150CharactersAndShouldTriggerAValidationErrorWhenSubmittedToTheAPIEndpoint12345\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_021 - Empty String for Required Field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error indicates minLength constraint violated', function () {",
+                  "    const errorMessage = JSON.stringify(response);",
+                  "    pm.expect(errorMessage).to.include('minLength');",
+                  "    pm.expect(response.errors.forename).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"categoryType\": \"individual\",\n  \"personDetails\": {\n    \"title\": \"Mr\",\n    \"forename\": \"\",\n    \"surname\": \"Test\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication & Authorization Tests",
+      "item": [
+        {
+          "name": "TC_POST_CONTACTS_024 - No Authentication Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error indicates authentication required', function () {",
+                  "    pm.expect(response.title).to.equal('Unauthorized');",
+                  "    pm.expect(response.detail).to.include('authentication');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"categoryType\": \"individual\",\n  \"personDetails\": {\n    \"title\": \"Mr\",\n    \"forename\": \"Test\",\n    \"surname\": \"User\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_025 - Invalid Authentication Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error indicates invalid token', function () {",
+                  "    pm.expect(response.title).to.equal('Unauthorized');",
+                  "});",
+                  "",
+                  "pm.test('Response follows Problem+JSON format', function () {",
+                  "    validateProblemJson(response);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "invalid_token_xyz123",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"categoryType\": \"individual\",\n  \"personDetails\": {\n    \"title\": \"Mr\",\n    \"forename\": \"Test\",\n    \"surname\": \"User\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_027 - Missing Content-Type Header",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 415', function () {",
+                  "    pm.response.to.have.status(415);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error indicates unsupported media type', function () {",
+                  "    pm.expect(response.title).to.include('Unsupported Media Type');",
+                  "    const errorMessage = JSON.stringify(response);",
+                  "    pm.expect(errorMessage).to.include('Content-Type');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"categoryType\": \"individual\",\n  \"personDetails\": {\n    \"title\": \"Mr\",\n    \"forename\": \"Test\",\n    \"surname\": \"User\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_028 - Malformed JSON Body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Error indicates JSON parsing error', function () {",
+                  "    pm.expect(response.title).to.equal('Bad Request');",
+                  "    const errorMessage = JSON.stringify(response);",
+                  "    pm.expect(errorMessage.toLowerCase()).to.include('json');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{contactType: \"general contact\", \"categoryType\": \"individual\""
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Special Character Tests",
+      "item": [
+        {
+          "name": "TC_POST_CONTACTS_033 - Special Characters in Name Fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Special characters preserved in names', function () {",
+                  "    pm.expect(response.displayName).to.equal(\"Mr Jean-Paul O'Connor-Smith\");",
+                  "});",
+                  "",
+                  "pm.test('DisplayName formatted correctly', function () {",
+                  "    pm.expect(response.displayName).to.include('-');",
+                  "    pm.expect(response.displayName).to.include(\"'\");",
+                  "});",
+                  "",
+                  "pm.environment.set('lastCreatedContactId', response.contactId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"categoryType\": \"individual\",\n  \"personDetails\": {\n    \"title\": \"Mr\",\n    \"forename\": \"Jean-Paul\",\n    \"surname\": \"O'Connor-Smith\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "TC_POST_CONTACTS_034 - Unicode Characters in Name Fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Unicode characters stored correctly', function () {",
+                  "    pm.expect(response.displayName).to.include('José');",
+                  "    pm.expect(response.displayName).to.include('Müller');",
+                  "});",
+                  "",
+                  "pm.test('No encoding issues', function () {",
+                  "    pm.expect(validateUUID(response.contactId)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.environment.set('lastCreatedContactId', response.contactId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactType\": \"general contact\",\n  \"categoryType\": \"individual\",\n  \"personDetails\": {\n    \"title\": \"Mr\",\n    \"forename\": \"José\",\n    \"surname\": \"Müller\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "{{base_url}}",
+      "type": "string"
+    }
+  ]
+}

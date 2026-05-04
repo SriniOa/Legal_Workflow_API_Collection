@@ -1,0 +1,1270 @@
+{
+  "info": {
+    "name": "GET Contacts/{contactId}/Matters - API Test Suite",
+    "description": "Comprehensive test suite for GET /contacts/{contactId}/matters endpoint",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{bearerToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Positive Test Cases",
+      "item": [
+        {
+          "name": "TC_GCIM_001 - Valid contact with default pagination",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is less than 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body contains data array\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test(\"Response body contains pagination object\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('pagination');",
+                  "});",
+                  "",
+                  "pm.test(\"Default pagination applied: offset=0, limit=20\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.eql(0);",
+                  "    pm.expect(jsonData.pagination.limit).to.eql(20);",
+                  "});",
+                  "",
+                  "pm.test(\"Data length is less than or equal to 20\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(20);",
+                  "});",
+                  "",
+                  "pm.test(\"Each matter has 'id' field in UUID format\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        jsonData.data.forEach(matter => {",
+                  "            pm.expect(matter).to.have.property('id');",
+                  "            pm.expect(matter.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "        });",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactId}}/matters",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactId}}", "matters"]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_002 - Custom offset and limit (offset=5, limit=10)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response returns maximum 10 matter records\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(10);",
+                  "});",
+                  "",
+                  "pm.test(\"Pagination shows offset=5, limit=10\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.eql(5);",
+                  "    pm.expect(jsonData.pagination.limit).to.eql(10);",
+                  "});",
+                  "",
+                  "pm.test(\"TotalResultCount is greater than or equal to 0\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.totalResultCount).to.be.at.least(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactIdWithMatters}}/matters?offset=5&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactIdWithMatters}}", "matters"],
+              "query": [
+                {"key": "offset", "value": "5"},
+                {"key": "limit", "value": "10"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_003 - Minimum limit value (offset=0, limit=1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response returns exactly 1 matter record\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.length).to.eql(1);",
+                  "});",
+                  "",
+                  "pm.test(\"Pagination shows offset=0, limit=1\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.eql(0);",
+                  "    pm.expect(jsonData.pagination.limit).to.eql(1);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactIdWithMatters}}/matters?offset=0&limit=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactIdWithMatters}}", "matters"],
+              "query": [
+                {"key": "offset", "value": "0"},
+                {"key": "limit", "value": "1"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_004 - Maximum limit value (offset=0, limit=100)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response returns maximum 100 matter records\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(100);",
+                  "});",
+                  "",
+                  "pm.test(\"Pagination shows limit=100\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.limit).to.eql(100);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactIdWithMatters}}/matters?offset=0&limit=100",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactIdWithMatters}}", "matters"],
+              "query": [
+                {"key": "offset", "value": "0"},
+                {"key": "limit", "value": "100"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_005 - Offset exceeding total results",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response returns empty data array\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.length).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Pagination shows offset=1000\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.eql(1000);",
+                  "});",
+                  "",
+                  "pm.test(\"TotalResultCount shows actual count\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination).to.have.property('totalResultCount');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactId}}/matters?offset=1000&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactId}}", "matters"],
+              "query": [
+                {"key": "offset", "value": "1000"},
+                {"key": "limit", "value": "20"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_006 - Contact with no matters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response returns empty data array\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "    pm.expect(jsonData.data.length).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Pagination shows totalResultCount=0\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.totalResultCount).to.eql(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactIdNoMatters}}/matters",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactIdNoMatters}}", "matters"]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_007 - Verify matter object structure",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Matter object contains required field: id (UUID)\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        const matter = jsonData.data[0];",
+                  "        pm.expect(matter).to.have.property('id');",
+                  "        pm.expect(matter.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"Optional fields validation when present\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        const matter = jsonData.data[0];",
+                  "        ",
+                  "        if (matter.reference) {",
+                  "            pm.expect(matter.reference).to.be.a('string');",
+                  "            pm.expect(matter.reference.length).to.be.at.most(10);",
+                  "        }",
+                  "        ",
+                  "        if (matter.description) {",
+                  "            pm.expect(matter.description).to.be.a('string');",
+                  "            pm.expect(matter.description.length).to.be.at.most(100);",
+                  "        }",
+                  "        ",
+                  "        if (matter.workType) {",
+                  "            pm.expect(matter.workType).to.be.an('object');",
+                  "            pm.expect(matter.workType).to.have.property('id');",
+                  "            pm.expect(matter.workType).to.have.property('description');",
+                  "        }",
+                  "        ",
+                  "        if (matter.lastUpdated) {",
+                  "            pm.expect(matter.lastUpdated).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/);",
+                  "        }",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactIdWithMatters}}/matters",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactIdWithMatters}}", "matters"]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_026 - Response content-type validation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Content-Type header contains 'application/json'\", function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "",
+                  "pm.test(\"Response body is valid JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactId}}/matters",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactId}}", "matters"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation Tests - Invalid ContactId",
+      "item": [
+        {
+          "name": "TC_GCIM_008 - Invalid contact ID format (not UUID)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body contains error details\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "});",
+                  "",
+                  "pm.test(\"Error message indicates UUID validation failure\", function () {",
+                  "    const responseText = pm.response.text().toLowerCase();",
+                  "    const hasUuidError = responseText.includes('contactid') || responseText.includes('uuid') || responseText.includes('invalid');",
+                  "    pm.expect(hasUuidError).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/INVALID-ID/matters",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "INVALID-ID", "matters"]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_009 - Empty contactId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Error response indicates invalid path\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts//matters",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "", "matters"]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_010 - UUID with incorrect length",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error indicates contactId must be 36 characters\", function () {",
+                  "    const responseText = pm.response.text().toLowerCase();",
+                  "    const hasLengthError = responseText.includes('36') || responseText.includes('length') || responseText.includes('invalid');",
+                  "    pm.expect(hasLengthError).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/550e8400-e29b-41d4-a716/matters",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "550e8400-e29b-41d4-a716", "matters"]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_011 - Valid UUID but non-existent contact",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message indicates contact not found\", function () {",
+                  "    const responseText = pm.response.text().toLowerCase();",
+                  "    pm.expect(responseText).to.include('not found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{nonExistentContactId}}/matters",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{nonExistentContactId}}", "matters"]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_036 - SQL injection attempt in contactId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message mentions UUID validation failure (not SQL error)\", function () {",
+                  "    const responseText = pm.response.text().toLowerCase();",
+                  "    const hasSqlError = responseText.includes('sql') || responseText.includes('syntax') || responseText.includes('query');",
+                  "    pm.expect(hasSqlError).to.be.false;",
+                  "});",
+                  "",
+                  "pm.test(\"No SQL error details exposed\", function () {",
+                  "    const responseText = pm.response.text().toLowerCase();",
+                  "    pm.expect(responseText).to.not.include('drop table');",
+                  "    pm.expect(responseText).to.not.include('database');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/'; DROP TABLE matters;--/matters",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "'; DROP TABLE matters;--", "matters"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation Tests - Pagination Parameters",
+      "item": [
+        {
+          "name": "TC_GCIM_012 - Negative offset value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error indicates offset must be >= 0\", function () {",
+                  "    const responseText = pm.response.text().toLowerCase();",
+                  "    const hasOffsetError = responseText.includes('offset') && (responseText.includes('minimum') || responseText.includes('greater'));",
+                  "    pm.expect(hasOffsetError).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactId}}/matters?offset=-1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactId}}", "matters"],
+              "query": [
+                {"key": "offset", "value": "-1"},
+                {"key": "limit", "value": "20"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_013 - Offset exceeds maximum allowed value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error indicates offset exceeds maximum\", function () {",
+                  "    const responseText = pm.response.text().toLowerCase();",
+                  "    const hasMaxError = responseText.includes('offset') && (responseText.includes('maximum') || responseText.includes('exceed'));",
+                  "    pm.expect(hasMaxError).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactId}}/matters?offset=1000000001&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactId}}", "matters"],
+              "query": [
+                {"key": "offset", "value": "1000000001"},
+                {"key": "limit", "value": "20"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_014 - Limit value less than minimum (0)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error indicates limit must be >= 1\", function () {",
+                  "    const responseText = pm.response.text().toLowerCase();",
+                  "    const hasLimitError = responseText.includes('limit') && responseText.includes('minimum');",
+                  "    pm.expect(hasLimitError).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactId}}/matters?offset=0&limit=0",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactId}}", "matters"],
+              "query": [
+                {"key": "offset", "value": "0"},
+                {"key": "limit", "value": "0"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_015 - Limit exceeds maximum (101)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error indicates limit must be <= 100\", function () {",
+                  "    const responseText = pm.response.text().toLowerCase();",
+                  "    const hasMaxError = responseText.includes('limit') && responseText.includes('maximum');",
+                  "    pm.expect(hasMaxError).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactId}}/matters?offset=0&limit=101",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactId}}", "matters"],
+              "query": [
+                {"key": "offset", "value": "0"},
+                {"key": "limit", "value": "101"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_016 - Invalid offset data type (string)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error mentions type mismatch for offset\", function () {",
+                  "    const responseText = pm.response.text().toLowerCase();",
+                  "    const hasTypeError = responseText.includes('offset') && (responseText.includes('type') || responseText.includes('integer') || responseText.includes('invalid'));",
+                  "    pm.expect(hasTypeError).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactId}}/matters?offset=abc&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactId}}", "matters"],
+              "query": [
+                {"key": "offset", "value": "abc"},
+                {"key": "limit", "value": "20"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_017 - Invalid limit data type (string)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error mentions type mismatch for limit\", function () {",
+                  "    const responseText = pm.response.text().toLowerCase();",
+                  "    const hasTypeError = responseText.includes('limit') && (responseText.includes('type') || responseText.includes('integer') || responseText.includes('invalid'));",
+                  "    pm.expect(hasTypeError).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactId}}/matters?offset=0&limit=xyz",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactId}}", "matters"],
+              "query": [
+                {"key": "offset", "value": "0"},
+                {"key": "limit", "value": "xyz"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_018 - Decimal values for offset",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error indicates integer type requirement\", function () {",
+                  "    const responseText = pm.response.text().toLowerCase();",
+                  "    const hasTypeError = responseText.includes('offset') && responseText.includes('integer');",
+                  "    pm.expect(hasTypeError).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactId}}/matters?offset=5.5&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactId}}", "matters"],
+              "query": [
+                {"key": "offset", "value": "5.5"},
+                {"key": "limit", "value": "20"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_019 - Decimal values for limit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error indicates integer type requirement\", function () {",
+                  "    const responseText = pm.response.text().toLowerCase();",
+                  "    const hasTypeError = responseText.includes('limit') && responseText.includes('integer');",
+                  "    pm.expect(hasTypeError).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactId}}/matters?offset=0&limit=10.5",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactId}}", "matters"],
+              "query": [
+                {"key": "offset", "value": "0"},
+                {"key": "limit", "value": "10.5"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_038 - Null values for offset and limit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error indicates parameter type validation failure\", function () {",
+                  "    const responseText = pm.response.text().toLowerCase();",
+                  "    const hasValidationError = (responseText.includes('offset') || responseText.includes('limit')) && responseText.includes('null');",
+                  "    pm.expect(hasValidationError).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactId}}/matters?offset=null&limit=null",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactId}}", "matters"],
+              "query": [
+                {"key": "offset", "value": "null"},
+                {"key": "limit", "value": "null"}
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication Tests",
+      "item": [
+        {
+          "name": "TC_GCIM_020 - Missing authentication token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message indicates authentication required\", function () {",
+                  "    const responseText = pm.response.text().toLowerCase();",
+                  "    const hasAuthError = responseText.includes('unauthorized') || responseText.includes('authentication');",
+                  "    pm.expect(hasAuthError).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactId}}/matters",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactId}}", "matters"]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_021 - Invalid authentication token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message mentions invalid token or credentials\", function () {",
+                  "    const responseText = pm.response.text().toLowerCase();",
+                  "    const hasAuthError = responseText.includes('invalid') || responseText.includes('token') || responseText.includes('credentials');",
+                  "    pm.expect(hasAuthError).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "INVALID_TOKEN_123456",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactId}}/matters",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactId}}", "matters"]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_023 - Insufficient permissions for contact access",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 403 Forbidden\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Error indicates insufficient permissions\", function () {",
+                  "    const responseText = pm.response.text().toLowerCase();",
+                  "    const hasPermissionError = responseText.includes('permission') || responseText.includes('access denied') || responseText.includes('forbidden');",
+                  "    pm.expect(hasPermissionError).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{limitedScopeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactId}}/matters",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactId}}", "matters"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Performance & Edge Cases",
+      "item": [
+        {
+          "name": "TC_GCIM_037 - Response time performance baseline",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is less than 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test(\"Data is returned correctly\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData).to.have.property('pagination');",
+                  "});",
+                  "",
+                  "// Log response time for baseline measurement",
+                  "console.log('Response time: ' + pm.response.responseTime + 'ms');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactIdWithManyMatters}}/matters?offset=0&limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactIdWithManyMatters}}", "matters"],
+              "query": [
+                {"key": "offset", "value": "0"},
+                {"key": "limit", "value": "50"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_063 - Idempotency test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Store first response for comparison",
+                  "if (!pm.environment.get('firstResponse')) {",
+                  "    pm.environment.set('firstResponse', pm.response.text());",
+                  "} else {",
+                  "    pm.test(\"Response data is identical to first request\", function () {",
+                  "        const firstResponse = JSON.parse(pm.environment.get('firstResponse'));",
+                  "        const currentResponse = pm.response.json();",
+                  "        pm.expect(JSON.stringify(currentResponse.data)).to.eql(JSON.stringify(firstResponse.data));",
+                  "    });",
+                  "    ",
+                  "    pm.test(\"Pagination is identical\", function () {",
+                  "        const firstResponse = JSON.parse(pm.environment.get('firstResponse'));",
+                  "        const currentResponse = pm.response.json();",
+                  "        pm.expect(currentResponse.pagination).to.eql(firstResponse.pagination);",
+                  "    });",
+                  "    ",
+                  "    // Clean up",
+                  "    pm.environment.unset('firstResponse');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactId}}/matters",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactId}}", "matters"]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_073 - Offset equals totalResultCount",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Data array is empty\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.length).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Pagination offset equals totalResultCount\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.eql(jsonData.pagination.totalResultCount);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// This test requires knowing the exact count of matters",
+                  "// Set offset to match totalResultCount from a previous request",
+                  "pm.environment.set('offsetEqualToTotal', '20');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactIdWith20Matters}}/matters?offset={{offsetEqualToTotal}}&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactIdWith20Matters}}", "matters"],
+              "query": [
+                {"key": "offset", "value": "{{offsetEqualToTotal}}"},
+                {"key": "limit", "value": "20"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_081 - Offset + limit exceeds totalResultCount",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Only remaining records returned (5 records)\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.length).to.eql(5);",
+                  "});",
+                  "",
+                  "pm.test(\"Pagination shows offset=20, limit=20, totalResultCount=25\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.eql(20);",
+                  "    pm.expect(jsonData.pagination.limit).to.eql(20);",
+                  "    pm.expect(jsonData.pagination.totalResultCount).to.eql(25);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactIdWith25Matters}}/matters?offset=20&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactIdWith25Matters}}", "matters"],
+              "query": [
+                {"key": "offset", "value": "20"},
+                {"key": "limit", "value": "20"}
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "HTTP Method Tests",
+      "item": [
+        {
+          "name": "TC_GCIM_064 - Invalid HTTP method (POST)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 405 Method Not Allowed\", function () {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "",
+                  "pm.test(\"Allow header contains 'GET'\", function () {",
+                  "    const allowHeader = pm.response.headers.get('Allow');",
+                  "    if (allowHeader) {",
+                  "        pm.expect(allowHeader.toUpperCase()).to.include('GET');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactId}}/matters",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactId}}", "matters"]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_065 - Invalid HTTP method (PUT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 405 Method Not Allowed\", function () {",
+                  "    pm.response.to.have.status(405);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactId}}/matters",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactId}}", "matters"]
+            }
+          }
+        },
+        {
+          "name": "TC_GCIM_066 - Invalid HTTP method (DELETE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 405 Method Not Allowed\", function () {",
+                  "    pm.response.to.have.status(405);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contacts/{{validContactId}}/matters",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts", "{{validContactId}}", "matters"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://app-adv-uks-nonprod-api-001.azurewebsites.net/v1",
+      "type": "string"
+    }
+  ]
+}

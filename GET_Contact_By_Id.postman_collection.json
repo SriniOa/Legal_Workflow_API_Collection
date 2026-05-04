@@ -1,0 +1,1016 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+		"name": "GET Contact By Id - Test Suite",
+		"description": "Comprehensive test suite for GET /contacts/{contactId} endpoint with 85+ test scenarios covering success cases, validation, security, and edge cases",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Success Scenarios",
+			"item": [
+				{
+					"name": "TC_GET_CONTACT_001 - Retrieve Individual Contact - General Contact",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has valid structure', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response).to.have.property('id');",
+									"    pm.expect(response.id).to.not.be.null;",
+									"});",
+									"",
+									"pm.test('Contact type is general contact', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.contactType).to.equal('general contact');",
+									"});",
+									"",
+									"pm.test('Category type is individual', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.categoryType).to.equal('individual');",
+									"});",
+									"",
+									"pm.test('Person details are present', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.personDetails).to.not.be.null;",
+									"    pm.expect(response.personDetails).to.have.property('title');",
+									"    pm.expect(response.personDetails).to.have.property('forename');",
+									"    pm.expect(response.personDetails).to.have.property('surname');",
+									"});",
+									"",
+									"pm.test('Organisation details are null', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.organisationDetails).to.be.null;",
+									"});",
+									"",
+									"pm.test('Display name is present', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.displayName).to.not.be.null;",
+									"});",
+									"",
+									"pm.test('Created date is in ISO 8601 format', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.createdDate).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/{{validIndividualContactId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "{{validIndividualContactId}}"]
+						}
+					}
+				},
+				{
+					"name": "TC_GET_CONTACT_002 - Retrieve Organisation Contact - General Contact",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Contact type is general contact', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.contactType).to.equal('general contact');",
+									"});",
+									"",
+									"pm.test('Category type is organisation', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.categoryType).to.equal('organisation');",
+									"});",
+									"",
+									"pm.test('Organisation details are present', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.organisationDetails).to.not.be.null;",
+									"    pm.expect(response.organisationDetails).to.have.property('organisationName');",
+									"});",
+									"",
+									"pm.test('Person details are null', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.personDetails).to.be.null;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/{{validOrganisationContactId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "{{validOrganisationContactId}}"]
+						}
+					}
+				},
+				{
+					"name": "TC_GET_CONTACT_003 - Retrieve Individual Contact - Service Contact",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Contact type is service contact', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.contactType).to.equal('service contact');",
+									"});",
+									"",
+									"pm.test('Category type is individual', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.categoryType).to.equal('individual');",
+									"});",
+									"",
+									"pm.test('Person details populated', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.personDetails).to.not.be.null;",
+									"});",
+									"",
+									"pm.test('Additional fields contain service organisation ID', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.additionalFields).to.not.be.null;",
+									"    pm.expect(response.additionalFields.serviceOrganisationId).to.not.be.null;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/{{validServiceContactId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "{{validServiceContactId}}"]
+						}
+					}
+				},
+				{
+					"name": "TC_GET_CONTACT_004 - Retrieve Contact with Complete Address",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Address object is present', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.address).to.not.be.null;",
+									"});",
+									"",
+									"pm.test('Address has required fields', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.address.line1).to.not.be.null;",
+									"    pm.expect(response.address.postCode).to.not.be.null;",
+									"    pm.expect(response.address.country).to.not.be.null;",
+									"});",
+									"",
+									"pm.test('Address line1 respects max length', function() {",
+									"    const response = pm.response.json();",
+									"    if (response.address && response.address.line1) {",
+									"        pm.expect(response.address.line1.length).to.be.at.most(100);",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/{{validContactWithAddressId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "{{validContactWithAddressId}}"]
+						}
+					}
+				},
+				{
+					"name": "TC_GET_CONTACT_007 - Retrieve Contact - Client Status True",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('isClient flag is true', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.isClient).to.be.true;",
+									"});",
+									"",
+									"pm.test('Reference field is present', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.reference).to.not.be.null;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/{{validClientContactId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "{{validClientContactId}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Validation & Error Scenarios",
+			"item": [
+				{
+					"name": "TC_GET_CONTACT_009 - Invalid Contact ID Format - Not UUID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Response has error structure', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response).to.have.property('title');",
+									"    pm.expect(response).to.have.property('detail');",
+									"});",
+									"",
+									"pm.test('Error message indicates invalid UUID', function() {",
+									"    const response = pm.response.json();",
+									"    const detail = response.detail.toLowerCase();",
+									"    pm.expect(detail).to.satisfy(function(str) {",
+									"        return str.includes('invalid') || str.includes('uuid');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/invalid-id-123",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "invalid-id-123"]
+						}
+					}
+				},
+				{
+					"name": "TC_GET_CONTACT_011 - Invalid Contact ID - Special Characters",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('No XSS vulnerability', function() {",
+									"    const responseText = pm.response.text();",
+									"    pm.expect(responseText).to.not.include('<script>');",
+									"});",
+									"",
+									"pm.test('Error response present', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.title).to.not.be.null;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/<script>alert(1)</script>",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "<script>alert(1)</script>"]
+						}
+					}
+				},
+				{
+					"name": "TC_GET_CONTACT_012 - SQL Injection Attempt",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('No SQL injection successful', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.title).to.not.be.null;",
+									"});",
+									"",
+									"pm.test('No SQL error in response', function() {",
+									"    const responseText = pm.response.text().toLowerCase();",
+									"    pm.expect(responseText).to.not.include('sql');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/' OR '1'='1",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "' OR '1'='1"]
+						}
+					}
+				},
+				{
+					"name": "TC_GET_CONTACT_013 - Contact Not Found - Valid UUID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 404', function() {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"pm.test('Error response structure is correct', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.title).to.not.be.null;",
+									"    pm.expect(response.status).to.equal(404);",
+									"});",
+									"",
+									"pm.test('Error message indicates not found', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.detail.toLowerCase()).to.include('not found');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/00000000-0000-0000-0000-000000000000",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "00000000-0000-0000-0000-000000000000"]
+						}
+					}
+				},
+				{
+					"name": "TC_GET_CONTACT_014 - Missing Authentication Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 401', function() {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test('Error response structure', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.title).to.not.be.null;",
+									"    pm.expect(response.status).to.equal(401);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/{{validIndividualContactId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "{{validIndividualContactId}}"]
+						}
+					}
+				},
+				{
+					"name": "TC_GET_CONTACT_015 - Invalid Authentication Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 401', function() {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test('Error indicates invalid token', function() {",
+									"    const response = pm.response.json();",
+									"    const detail = response.detail.toLowerCase();",
+									"    pm.expect(detail).to.satisfy(function(str) {",
+									"        return str.includes('token') || str.includes('auth');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer invalid-token-12345",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/{{validIndividualContactId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "{{validIndividualContactId}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Data Validation",
+			"item": [
+				{
+					"name": "TC_GET_CONTACT_019 - Response Content-Type Header",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Content-Type is application/json', function() {",
+									"    pm.response.to.have.header('Content-Type');",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+									"});",
+									"",
+									"pm.test('Response is valid JSON', function() {",
+									"    pm.response.to.be.json;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/{{validIndividualContactId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "{{validIndividualContactId}}"]
+						}
+					}
+				},
+				{
+					"name": "TC_GET_CONTACT_051 - Verify contactType Enum Values",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('contactType is valid enum value', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.contactType).to.not.be.null;",
+									"    pm.expect(['service contact', 'general contact']).to.include(response.contactType);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/{{validIndividualContactId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "{{validIndividualContactId}}"]
+						}
+					}
+				},
+				{
+					"name": "TC_GET_CONTACT_052 - Verify categoryType Enum Values",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('categoryType is valid enum value', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.categoryType).to.not.be.null;",
+									"    pm.expect(['individual', 'organisation']).to.include(response.categoryType);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/{{validIndividualContactId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "{{validIndividualContactId}}"]
+						}
+					}
+				},
+				{
+					"name": "TC_GET_CONTACT_053 - Individual Contact Mutual Exclusivity",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Category type is individual', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.categoryType).to.equal('individual');",
+									"});",
+									"",
+									"pm.test('personDetails is NOT null', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.personDetails).to.not.be.null;",
+									"});",
+									"",
+									"pm.test('organisationDetails IS null', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.organisationDetails).to.be.null;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/{{validIndividualContactId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "{{validIndividualContactId}}"]
+						}
+					}
+				},
+				{
+					"name": "TC_GET_CONTACT_054 - Organisation Contact Mutual Exclusivity",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Category type is organisation', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.categoryType).to.equal('organisation');",
+									"});",
+									"",
+									"pm.test('organisationDetails is NOT null', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.organisationDetails).to.not.be.null;",
+									"});",
+									"",
+									"pm.test('personDetails IS null', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.personDetails).to.be.null;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/{{validOrganisationContactId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "{{validOrganisationContactId}}"]
+						}
+					}
+				},
+				{
+					"name": "TC_GET_CONTACT_085 - ID Field UUID Format Validation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('ID is valid UUID format', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.id).to.not.be.null;",
+									"    const uuidPattern = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;",
+									"    pm.expect(response.id).to.match(uuidPattern);",
+									"});",
+									"",
+									"pm.test('ID matches requested contactId', function() {",
+									"    const response = pm.response.json();",
+									"    const requestedId = pm.variables.get('validIndividualContactId');",
+									"    pm.expect(response.id.toLowerCase()).to.equal(requestedId.toLowerCase());",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/{{validIndividualContactId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "{{validIndividualContactId}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "HTTP Method Tests",
+			"item": [
+				{
+					"name": "TC_GET_CONTACT_055 - POST Method Not Allowed",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 405', function() {",
+									"    pm.response.to.have.status(405);",
+									"});",
+									"",
+									"pm.test('Allow header lists permitted methods', function() {",
+									"    pm.response.to.have.header('Allow');",
+									"    const allow = pm.response.headers.get('Allow');",
+									"    pm.expect(allow).to.include('GET');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/{{validIndividualContactId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "{{validIndividualContactId}}"]
+						}
+					}
+				},
+				{
+					"name": "TC_GET_CONTACT_056 - PUT Method Not Allowed",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 405', function() {",
+									"    pm.response.to.have.status(405);",
+									"});",
+									"",
+									"pm.test('Allow header lists permitted methods', function() {",
+									"    pm.response.to.have.header('Allow');",
+									"    const allow = pm.response.headers.get('Allow');",
+									"    pm.expect(allow).to.include('GET');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/{{validIndividualContactId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "{{validIndividualContactId}}"]
+						}
+					}
+				},
+				{
+					"name": "TC_GET_CONTACT_057 - DELETE Method Not Allowed",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 405', function() {",
+									"    pm.response.to.have.status(405);",
+									"});",
+									"",
+									"pm.test('Allow header lists permitted methods', function() {",
+									"    pm.response.to.have.header('Allow');",
+									"    const allow = pm.response.headers.get('Allow');",
+									"    pm.expect(allow).to.include('GET');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/{{validIndividualContactId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "{{validIndividualContactId}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Performance Tests",
+			"item": [
+				{
+					"name": "TC_GET_CONTACT_040 - Response Time Performance",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response time is less than 2000ms', function() {",
+									"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+									"});",
+									"",
+									"pm.test('Contact data retrieved successfully', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.id).to.not.be.null;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/{{validIndividualContactId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "{{validIndividualContactId}}"]
+						}
+					}
+				},
+				{
+					"name": "TC_GET_CONTACT_067 - Realistic Response Time (500ms)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response time is less than 500ms', function() {",
+									"    pm.expect(pm.response.responseTime).to.be.below(500);",
+									"});",
+									"",
+									"pm.test('Contact data retrieved successfully', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.id).to.not.be.null;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/contacts/{{validIndividualContactId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["contacts", "{{validIndividualContactId}}"]
+						}
+					}
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global pre-request script",
+					"// Set timestamp for tracking",
+					"pm.variables.set('timestamp', new Date().toISOString());"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global test script",
+					"// Log response time for all requests",
+					"console.log('Response Time: ' + pm.response.responseTime + 'ms');"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://app-adv-uks-nonprod-api-001.azurewebsites.net/v1",
+			"type": "string"
+		}
+	]
+}

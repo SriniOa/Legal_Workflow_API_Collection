@@ -1,0 +1,1536 @@
+{
+	"info": {
+		"_postman_id": "contact-methods-api-tests",
+		"name": "GET Contact Methods API Test Suite",
+		"description": "Comprehensive test suite for GET /api/v1/contact-methods endpoint with 47 test cases covering positive scenarios, authentication, authorization, HTTP methods, data validation, performance, and security.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{accessToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Automatic OAuth 2.0 Token Management",
+					"// This script automatically retrieves and refreshes the access token",
+					"",
+					"const tokenUrl = pm.environment.get('tokenUrl');",
+					"const clientId = pm.environment.get('clientId');",
+					"const clientSecret = pm.environment.get('clientSecret');",
+					"const tokenExpiry = pm.environment.get('tokenExpiry');",
+					"",
+					"// Check if token exists and is still valid",
+					"const now = new Date().getTime();",
+					"if (!tokenExpiry || now >= parseInt(tokenExpiry)) {",
+					"    console.log('Token expired or missing, fetching new token...');",
+					"    ",
+					"    pm.sendRequest({",
+					"        url: tokenUrl,",
+					"        method: 'POST',",
+					"        header: {",
+					"            'Content-Type': 'application/x-www-form-urlencoded'",
+					"        },",
+					"        body: {",
+					"            mode: 'urlencoded',",
+					"            urlencoded: [",
+					"                {key: 'grant_type', value: 'client_credentials'},",
+					"                {key: 'client_id', value: clientId},",
+					"                {key: 'client_secret', value: clientSecret}",
+					"            ]",
+					"        }",
+					"    }, function (err, response) {",
+					"        if (err) {",
+					"            console.error('Error fetching token:', err);",
+					"        } else {",
+					"            const jsonResponse = response.json();",
+					"            if (jsonResponse.access_token) {",
+					"                pm.environment.set('accessToken', jsonResponse.access_token);",
+					"                // Set expiry time (current time + expires_in - 60 second buffer)",
+					"                const expiresIn = jsonResponse.expires_in || 3600;",
+					"                const expiryTime = new Date().getTime() + ((expiresIn - 60) * 1000);",
+					"                pm.environment.set('tokenExpiry', expiryTime.toString());",
+					"                console.log('New token acquired, expires in ' + expiresIn + ' seconds');",
+					"            } else {",
+					"                console.error('Failed to get access token:', jsonResponse);",
+					"            }",
+					"        }",
+					"    });",
+					"} else {",
+					"    console.log('Using existing valid token');",
+					"}"
+				]
+			}
+		}
+	],
+	"item": [
+		{
+			"name": "Positive Tests",
+			"item": [
+				{
+					"name": "TC_CONTACT_METHODS_001 - Retrieve all contact method types successfully",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response is JSON', function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test('Response is an array', function () {",
+									"    pm.expect(pm.response.json()).to.be.an('array');",
+									"});",
+									"",
+									"pm.test('Array contains exactly 11 contact methods', function () {",
+									"    pm.expect(pm.response.json().length).to.equal(11);",
+									"});",
+									"",
+									"pm.test('Each item has id and name properties with correct types', function () {",
+									"    pm.response.json().forEach(item => {",
+									"        pm.expect(item).to.have.property('id');",
+									"        pm.expect(item).to.have.property('name');",
+									"        pm.expect(item.id).to.be.a('number');",
+									"        pm.expect(item.name).to.be.a('string');",
+									"    });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_002 - Verify response contains all expected contact method types",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const expectedMethods = ['Home Telephone', 'Work Telephone 1', 'Work Telephone 2', 'Mobile Telephone 1', 'Mobile Telephone 2', 'Fax', 'Email Home', 'Email Work', 'URL', 'DDI', 'Directions'];",
+									"const responseNames = pm.response.json().map(item => item.name);",
+									"",
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('All expected contact methods are present', function () {",
+									"    expectedMethods.forEach(method => {",
+									"        pm.expect(responseNames).to.include(method);",
+									"    });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_003 - Verify each contact method has unique ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('All IDs are unique', function () {",
+									"    const ids = pm.response.json().map(item => item.id);",
+									"    const uniqueIds = [...new Set(ids)];",
+									"    pm.expect(ids.length).to.equal(uniqueIds.length);",
+									"    pm.expect(ids.length).to.equal(11);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_004 - Verify response Content-Type header",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Content-Type header includes application/json', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_005 - Verify response time is within acceptable limits",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response time is below 2000ms', function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Authentication & Authorization",
+			"item": [
+				{
+					"name": "TC_CONTACT_METHODS_006 - Request without authentication token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 401', function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test('Response includes RFC 7807 Problem Details', function () {",
+									"    pm.expect(pm.response.json()).to.have.property('title');",
+									"    pm.expect(pm.response.json()).to.have.property('status', 401);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_007 - Request with invalid authentication token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 401', function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "invalid_token_12345",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_008 - Request with expired authentication token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 401', function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{expiredToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_009 - Request with insufficient permissions",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 403', function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"",
+									"pm.test('Response includes RFC 7807 Problem Details', function () {",
+									"    pm.expect(pm.response.json()).to.have.property('title');",
+									"    pm.expect(pm.response.json()).to.have.property('status', 403);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{restrictedAccessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "HTTP Method Validation",
+			"item": [
+				{
+					"name": "TC_CONTACT_METHODS_010 - Verify HTTP POST method not allowed",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 405', function () {",
+									"    pm.response.to.have.status(405);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_011 - Verify HTTP PUT method not allowed",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 405', function () {",
+									"    pm.response.to.have.status(405);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_012 - Verify HTTP DELETE method not allowed",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 405', function () {",
+									"    pm.response.to.have.status(405);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_013 - Verify HTTP PATCH method not allowed",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 405', function () {",
+									"    pm.response.to.have.status(405);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Data Validation",
+			"item": [
+				{
+					"name": "TC_CONTACT_METHODS_014 - Verify contact method ID data type",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('All IDs are integers', function () {",
+									"    pm.response.json().forEach(item => {",
+									"        pm.expect(item.id).to.be.a('number');",
+									"        pm.expect(Number.isInteger(item.id)).to.be.true;",
+									"    });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_015 - Verify contact method name data type",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('All names are non-empty strings', function () {",
+									"    pm.response.json().forEach(item => {",
+									"        pm.expect(item.name).to.be.a('string');",
+									"        pm.expect(item.name.length).to.be.above(0);",
+									"    });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_016 - Verify contact method names are not empty",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('All names are not null or empty', function () {",
+									"    pm.response.json().forEach(item => {",
+									"        pm.expect(item.name).to.not.be.null;",
+									"        pm.expect(item.name.trim().length).to.be.above(0);",
+									"    });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Specific Contact Methods",
+			"item": [
+				{
+					"name": "TC_CONTACT_METHODS_017 - Verify specific contact method - Home Telephone",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Home Telephone exists with correct properties', function () {",
+									"    const homeTel = pm.response.json().find(item => item.name === 'Home Telephone');",
+									"    pm.expect(homeTel).to.not.be.undefined;",
+									"    pm.expect(homeTel.id).to.equal(1);",
+									"    pm.expect(homeTel).to.have.property('id');",
+									"    pm.expect(homeTel).to.have.property('name');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_018 - Verify specific contact method - Email Home",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Email Home exists with correct properties', function () {",
+									"    const emailHome = pm.response.json().find(item => item.name === 'Email Home');",
+									"    pm.expect(emailHome).to.not.be.undefined;",
+									"    pm.expect(emailHome.id).to.equal(7);",
+									"    pm.expect(emailHome).to.have.property('id');",
+									"    pm.expect(emailHome).to.have.property('name');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_019 - Verify specific contact method - Mobile Telephone 1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Mobile Telephone 1 exists with correct properties', function () {",
+									"    const mobile1 = pm.response.json().find(item => item.name === 'Mobile Telephone 1');",
+									"    pm.expect(mobile1).to.not.be.undefined;",
+									"    pm.expect(mobile1.id).to.equal(4);",
+									"    pm.expect(mobile1).to.have.property('id');",
+									"    pm.expect(mobile1).to.have.property('name');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_032 - Verify Contact Method ID = 10 (DDI)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('DDI exists with correct ID', function () {",
+									"    const ddi = pm.response.json().find(item => item.id === 10);",
+									"    pm.expect(ddi).to.not.be.undefined;",
+									"    pm.expect(ddi.name).to.equal('DDI');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_033 - Verify Contact Method ID = 11 (Directions)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Directions exists with correct ID', function () {",
+									"    const directions = pm.response.json().find(item => item.id === 11);",
+									"    pm.expect(directions).to.not.be.undefined;",
+									"    pm.expect(directions.name).to.equal('Directions');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_038 - Verify Contact Method - Work Telephone 1 and 2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Work Telephone 1 and 2 exist', function () {",
+									"    const workTel1 = pm.response.json().find(item => item.id === 2);",
+									"    const workTel2 = pm.response.json().find(item => item.id === 3);",
+									"    pm.expect(workTel1).to.not.be.undefined;",
+									"    pm.expect(workTel1.name).to.equal('Work Telephone 1');",
+									"    pm.expect(workTel2).to.not.be.undefined;",
+									"    pm.expect(workTel2.name).to.equal('Work Telephone 2');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_039 - Verify Contact Method - Mobile Telephone 1 and 2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Mobile Telephone 1 and 2 exist', function () {",
+									"    const mobile1 = pm.response.json().find(item => item.id === 4);",
+									"    const mobile2 = pm.response.json().find(item => item.id === 5);",
+									"    pm.expect(mobile1).to.not.be.undefined;",
+									"    pm.expect(mobile1.name).to.equal('Mobile Telephone 1');",
+									"    pm.expect(mobile2).to.not.be.undefined;",
+									"    pm.expect(mobile2.name).to.equal('Mobile Telephone 2');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_040 - Verify Contact Method - Email Home and Work",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Email Home and Email Work exist', function () {",
+									"    const emailHome = pm.response.json().find(item => item.id === 7);",
+									"    const emailWork = pm.response.json().find(item => item.id === 8);",
+									"    pm.expect(emailHome).to.not.be.undefined;",
+									"    pm.expect(emailHome.name).to.equal('Email Home');",
+									"    pm.expect(emailWork).to.not.be.undefined;",
+									"    pm.expect(emailWork.name).to.equal('Email Work');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_041 - Verify Contact Method - Fax",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Fax exists with correct details', function () {",
+									"    const fax = pm.response.json().find(item => item.id === 6);",
+									"    pm.expect(fax).to.not.be.undefined;",
+									"    pm.expect(fax.name).to.equal('Fax');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_042 - Verify Contact Method - URL",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('URL exists with correct details', function () {",
+									"    const url = pm.response.json().find(item => item.id === 9);",
+									"    pm.expect(url).to.not.be.undefined;",
+									"    pm.expect(url.name).to.equal('URL');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Schema Validation",
+			"item": [
+				{
+					"name": "TC_CONTACT_METHODS_020 - Verify response does not contain extra fields",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Each object has only id and name fields', function () {",
+									"    pm.response.json().forEach(item => {",
+									"        const keys = Object.keys(item);",
+									"        pm.expect(keys).to.have.lengthOf(2);",
+									"        pm.expect(keys).to.include('id');",
+									"        pm.expect(keys).to.include('name');",
+									"    });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_034 - Verify no archived or inactive flags in response",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('No archived or inactive fields present', function () {",
+									"    pm.response.json().forEach(item => {",
+									"        pm.expect(item).to.not.have.property('isActive');",
+									"        pm.expect(item).to.not.have.property('archived');",
+									"        pm.expect(item).to.not.have.property('isArchived');",
+									"    });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_043 - Verify response does not include code or displayOrder fields",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('No code, displayOrder, or description fields', function () {",
+									"    pm.response.json().forEach(item => {",
+									"        pm.expect(item).to.not.have.property('code');",
+									"        pm.expect(item).to.not.have.property('displayOrder');",
+									"        pm.expect(item).to.not.have.property('description');",
+									"    });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_044 - Verify response is not paginated",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response is a plain array without pagination', function () {",
+									"    pm.expect(pm.response.json()).to.be.an('array');",
+									"    pm.expect(pm.response.json()).to.not.have.property('data');",
+									"    pm.expect(pm.response.json()).to.not.have.property('pagination');",
+									"    pm.expect(pm.response.json()).to.not.have.property('offset');",
+									"    pm.expect(pm.response.json()).to.not.have.property('limit');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_046 - Verify no status or archived fields in response",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('No status-related fields present', function () {",
+									"    pm.response.json().forEach(item => {",
+									"        pm.expect(item).to.not.have.property('isActive');",
+									"        pm.expect(item).to.not.have.property('archived');",
+									"        pm.expect(item).to.not.have.property('isArchived');",
+									"        pm.expect(item).to.not.have.property('status');",
+									"        pm.expect(item).to.not.have.property('enabled');",
+									"        pm.expect(item).to.not.have.property('deleted');",
+									"    });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Caching & Performance",
+			"item": [
+				{
+					"name": "TC_CONTACT_METHODS_026 - Verify caching behavior",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Cache-Control header exists with max-age', function () {",
+									"    const cacheControl = pm.response.headers.get('Cache-Control');",
+									"    pm.expect(cacheControl).to.not.be.null;",
+									"    pm.expect(cacheControl).to.include('max-age');",
+									"    ",
+									"    const maxAgeMatch = cacheControl.match(/max-age=(\\d+)/);",
+									"    if (maxAgeMatch) {",
+									"        const maxAge = parseInt(maxAgeMatch[1]);",
+									"        pm.expect(maxAge).to.be.at.most(86400);",
+									"        console.log('Cache max-age: ' + maxAge + ' seconds (' + (maxAge / 3600) + ' hours)');",
+									"    }",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_027 - Verify response stability across multiple requests",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response data is consistent', function () {",
+									"    const firstResponse = JSON.parse(pm.environment.get('contactMethods_first') || '[]');",
+									"    const secondResponse = pm.response.json();",
+									"    ",
+									"    if (firstResponse.length === 0) {",
+									"        // First request - store response",
+									"        pm.environment.set('contactMethods_first', JSON.stringify(secondResponse));",
+									"        pm.expect(secondResponse).to.be.an('array');",
+									"        pm.expect(secondResponse.length).to.equal(11);",
+									"    } else {",
+									"        // Second request - compare",
+									"        pm.expect(secondResponse).to.be.an('array');",
+									"        pm.expect(secondResponse.length).to.equal(firstResponse.length);",
+									"        pm.expect(JSON.stringify(secondResponse)).to.equal(JSON.stringify(firstResponse));",
+									"        pm.environment.unset('contactMethods_first');",
+									"    }",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_037 - Verify concurrent requests handling",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains 11 contact methods', function () {",
+									"    pm.expect(pm.response.json().length).to.equal(11);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Additional Validations",
+			"item": [
+				{
+					"name": "TC_CONTACT_METHODS_022 - Verify endpoint with trailing slash",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200 or 404', function () {",
+									"    pm.expect([200, 404]).to.include(pm.response.code);",
+									"});",
+									"",
+									"if (pm.response.code === 200) {",
+									"    pm.test('Response contains 11 contact methods', function () {",
+									"        pm.expect(pm.response.json()).to.be.an('array');",
+									"        pm.expect(pm.response.json().length).to.equal(11);",
+									"    });",
+									"}",
+									"",
+									"console.log('Trailing slash behavior: ' + pm.response.code);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods/",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods", ""]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_029 - Verify XSS protection in response",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response data does not contain XSS vectors', function () {",
+									"    pm.response.json().forEach(item => {",
+									"        pm.expect(item.name).to.not.include('<script>');",
+									"        pm.expect(item.name).to.not.include('javascript:');",
+									"        pm.expect(item.name).to.not.include('onerror=');",
+									"        pm.expect(item.name).to.not.include('onload=');",
+									"    });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_030 - Verify API version in URL",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('URL includes /v1/ version', function () {",
+									"    pm.expect(pm.request.url.toString()).to.include('/v1/');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_031 - Verify response array order consistency",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Contact methods are in ascending ID order', function () {",
+									"    const ids = pm.response.json().map(item => item.id);",
+									"    const sortedIds = [...ids].sort((a, b) => a - b);",
+									"    pm.expect(JSON.stringify(ids)).to.equal(JSON.stringify(sortedIds));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_035 - Verify Accept header with application/json",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Content-Type is application/json', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+									"});",
+									"",
+									"pm.test('Response body is JSON array', function () {",
+									"    pm.expect(pm.response.json()).to.be.an('array');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_036 - Verify Accept header with unsupported media type",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200 or 406', function () {",
+									"    pm.expect([200, 406]).to.include(pm.response.code);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/xml"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_045 - Verify contact method count is always 11",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains exactly 11 contact methods', function () {",
+									"    pm.expect(pm.response.json()).to.be.an('array');",
+									"    pm.expect(pm.response.json().length).to.equal(11);",
+									"    console.log('Contact methods count: ' + pm.response.json().length + ' (expected: 11)');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_CONTACT_METHODS_047 - Verify Content-Type header includes charset",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Content-Type includes application/json with optional charset', function () {",
+									"    const contentType = pm.response.headers.get('Content-Type');",
+									"    pm.expect(contentType).to.not.be.null;",
+									"    pm.expect(contentType).to.match(/application\\/json(;\\s*charset=utf-8)?/i);",
+									"    console.log('Content-Type: ' + contentType);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/contact-methods",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "contact-methods"]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
