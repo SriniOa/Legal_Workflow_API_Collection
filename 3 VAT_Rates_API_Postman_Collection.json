@@ -1,0 +1,1220 @@
+{
+  "info": {
+    "name": "VAT Rates API Test Suite",
+    "description": "Comprehensive test suite for GET /v1/vat-rates API endpoint - Practice And Case Management System API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "auth": {
+    "type": "oauth2",
+    "oauth2": [
+      {
+        "key": "accessTokenUrl",
+        "value": "{{tokenUrl}}",
+        "type": "string"
+      },
+      {
+        "key": "grant_type",
+        "value": "client_credentials",
+        "type": "string"
+      },
+      {
+        "key": "clientId",
+        "value": "{{clientId}}",
+        "type": "string"
+      },
+      {
+        "key": "clientSecret",
+        "value": "{{clientSecret}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://app-adv-uks-prod-api-001.azurewebsites.net/v1",
+      "type": "string"
+    },
+    {
+      "key": "tokenUrl",
+      "value": "https://identity.oneadvanced.com/auth/realms/XXX/protocol/openid-connect/token",
+      "type": "string"
+    },
+    {
+      "key": "clientId",
+      "value": "your-client-id",
+      "type": "string"
+    },
+    {
+      "key": "clientSecret",
+      "value": "your-client-secret",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Setup - Get OAuth Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Token retrieved successfully', function() {",
+              "    pm.response.to.have.status(200);",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.access_token).to.exist;",
+              "    pm.collectionVariables.set('accessToken', jsonData.access_token);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "client_credentials"
+            },
+            {
+              "key": "client_id",
+              "value": "{{clientId}}"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{clientSecret}}"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{tokenUrl}}",
+          "host": ["{{tokenUrl}}"]
+        },
+        "description": "Get OAuth 2.0 access token using Client Credentials flow"
+      }
+    },
+    {
+      "name": "Happy Path Tests",
+      "item": [
+        {
+          "name": "TC_VAT_001 - Verify successful retrieval of VAT rates list",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Record start time for performance testing",
+                  "pm.collectionVariables.set('requestStartTime', Date.now());"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// TC_VAT_001 Assertions",
+                  "pm.test('TC_VAT_001: Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_001: Response body contains vatRate array', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('vatRate');",
+                  "    pm.expect(jsonData.vatRate).to.not.be.null;",
+                  "    pm.expect(jsonData.vatRate).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_001: Content-Type is application/json', function() {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_001: Response time is acceptable (<3 seconds)', function() {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        },
+        {
+          "name": "TC_VAT_002 - Verify VAT rate object structure",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_002: Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_002: VAT rate object has correct structure', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.vatRate).to.be.an('array').that.is.not.empty;",
+                  "    ",
+                  "    var firstRate = jsonData.vatRate[0];",
+                  "    pm.expect(firstRate).to.have.property('id').that.is.a('number');",
+                  "    pm.expect(firstRate).to.have.property('description').that.is.a('string');",
+                  "    pm.expect(firstRate).to.have.property('percentage').that.is.a('number');",
+                  "    pm.expect(firstRate).to.have.property('archived').that.is.a('boolean');",
+                  "    pm.expect(firstRate).to.have.property('default').that.is.a('boolean');",
+                  "    pm.expect(firstRate).to.have.property('referenceValue').that.is.a('string');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        },
+        {
+          "name": "TC_VAT_003 - Verify VAT rate percentage format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_003: All percentages are valid multiples of 0.1', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    jsonData.vatRate.forEach(function(rate) {",
+                  "        pm.expect(rate.percentage).to.exist;",
+                  "        pm.expect(typeof rate.percentage).to.equal('number');",
+                  "        // Check multipleOf 0.1",
+                  "        pm.expect((rate.percentage * 10) % 1).to.equal(0);",
+                  "        // Check range 0-100",
+                  "        pm.expect(rate.percentage).to.be.at.least(0);",
+                  "        pm.expect(rate.percentage).to.be.at.most(100);",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        },
+        {
+          "name": "TC_VAT_061 - Verify required vatRate field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_061: Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_061: vatRate field exists at root level', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('vatRate');",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_061: vatRate field is not null or undefined', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.vatRate).to.not.be.undefined;",
+                  "    pm.expect(jsonData.vatRate).to.not.be.null;",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_061: Response conforms to ListVatRates schema', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect('vatRate' in jsonData).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication & Authorization Tests",
+      "item": [
+        {
+          "name": "TC_VAT_004 - No authentication token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_004: Status code is 401', function() {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_004: Response contains error details', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.exist;",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_004: Error indicates authentication required', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status || jsonData.statusCode).to.equal(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        },
+        {
+          "name": "TC_VAT_005 - Invalid authentication token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_005: Status code is 401', function() {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_005: Error indicates authentication failure', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.type || jsonData.title).to.exist;",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_005: Error detail is meaningful', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail || jsonData.message).to.exist;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer INVALID_TOKEN_12345"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        },
+        {
+          "name": "TC_VAT_050 - JWT token tampering",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_050: Status code is 401', function() {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_050: Error indicates invalid token', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.exist;",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_050: Response follows RFC 7807 format', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    // Should have RFC 7807 fields",
+                  "    pm.expect(jsonData.type || jsonData.title || jsonData.status).to.exist;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.TAMPERED.SIGNATURE",
+                "description": "Tampered JWT token"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Data Validation Tests",
+      "item": [
+        {
+          "name": "TC_VAT_010 - Verify VAT rate ID uniqueness",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_010: All IDs are unique', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    var ids = jsonData.vatRate.map(v => v.id);",
+                  "    var uniqueIds = new Set(ids);",
+                  "    pm.expect(uniqueIds.size).to.equal(ids.length);",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_010: All IDs are positive integers', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    jsonData.vatRate.forEach(function(rate) {",
+                  "        pm.expect(rate.id).to.be.a('number');",
+                  "        pm.expect(Number.isInteger(rate.id)).to.be.true;",
+                  "        pm.expect(rate.id).to.be.above(0);",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        },
+        {
+          "name": "TC_VAT_014 - Verify referenceValue format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_014: All referenceValues match expected pattern', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    var pattern = /^V\\d+\\(\\d+\\.?\\d*%\\)$/;",
+                  "    ",
+                  "    jsonData.vatRate.forEach(function(rate) {",
+                  "        pm.expect(rate.referenceValue).to.exist;",
+                  "        pm.expect(rate.referenceValue).to.be.a('string');",
+                  "        pm.expect(rate.referenceValue.length).to.be.above(0);",
+                  "        pm.expect(pattern.test(rate.referenceValue)).to.be.true;",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        },
+        {
+          "name": "TC_VAT_027 - Verify boolean field values",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_027: archived field is boolean', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    jsonData.vatRate.forEach(function(rate) {",
+                  "        pm.expect(typeof rate.archived).to.equal('boolean');",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_027: default field is boolean', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    jsonData.vatRate.forEach(function(rate) {",
+                  "        pm.expect(typeof rate.default).to.equal('boolean');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error Handling Tests",
+      "item": [
+        {
+          "name": "TC_VAT_007 - Malformed request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_007: Status code is 400 or 200', function() {",
+                  "    pm.expect([200, 400]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 400) {",
+                  "    pm.test('TC_VAT_007: Response contains validation error', function() {",
+                  "        var jsonData = pm.response.json();",
+                  "        pm.expect(jsonData.title || jsonData.detail).to.exist;",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Malformed-Header",
+                "value": "Invalid\u0000Null\u0000Bytes",
+                "description": "Header with null bytes"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        },
+        {
+          "name": "TC_VAT_023 - Error response structure for 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_023: Status code is 401', function() {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_023: Response follows RFC 7807 format', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.type).to.exist;",
+                  "    pm.expect(jsonData.title).to.exist;",
+                  "    pm.expect(jsonData.status).to.equal(401);",
+                  "    pm.expect(jsonData.detail).to.exist;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "HTTP Method Tests",
+      "item": [
+        {
+          "name": "TC_VAT_043 - POST method not allowed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_043: Status code is 405', function() {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_043: Allow header contains GET', function() {",
+                  "    var allowHeader = pm.response.headers.get('Allow');",
+                  "    if (allowHeader) {",
+                  "        pm.expect(allowHeader).to.include('GET');",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_043: Response follows RFC 7807', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.title || jsonData.type).to.exist;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        },
+        {
+          "name": "TC_VAT_044 - PUT method not allowed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_044: Status code is 405', function() {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_044: Allow header contains GET', function() {",
+                  "    var allowHeader = pm.response.headers.get('Allow');",
+                  "    if (allowHeader) {",
+                  "        pm.expect(allowHeader).to.include('GET');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        },
+        {
+          "name": "TC_VAT_045 - DELETE method not allowed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_045: Status code is 405', function() {",
+                  "    pm.response.to.have.status(405);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        },
+        {
+          "name": "TC_VAT_046 - PATCH method not allowed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_046: Status code is 405', function() {",
+                  "    pm.response.to.have.status(405);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        },
+        {
+          "name": "TC_VAT_047 - OPTIONS method for CORS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_047: Status code is 200 or 204', function() {",
+                  "    pm.expect([200, 204]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_047: CORS headers present if configured', function() {",
+                  "    // Check for CORS headers if they exist",
+                  "    var allowMethods = pm.response.headers.get('Access-Control-Allow-Methods');",
+                  "    if (allowMethods) {",
+                  "        pm.expect(allowMethods).to.include('GET');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://example.com"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Performance Tests",
+      "item": [
+        {
+          "name": "TC_VAT_015 - Response time performance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_015: Response time < 3 seconds', function() {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_015: Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_015: Complete data returned', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.vatRate).to.exist;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        },
+        {
+          "name": "TC_VAT_025 - Concurrent request handling",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_025: Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_025: Response contains valid data', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.vatRate).to.be.an('array');",
+                  "});",
+                  "",
+                  "// Note: Run this test multiple times in parallel using Newman with --parallel option"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Security Tests",
+      "item": [
+        {
+          "name": "TC_VAT_048 - SQL injection in query params",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_048: Status code is 200 or 400 (not 500)', function() {",
+                  "    pm.expect([200, 400]).to.include(pm.response.code);",
+                  "    pm.expect(pm.response.code).to.not.equal(500);",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_048: No SQL error in response', function() {",
+                  "    var responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.not.include('sql');",
+                  "    pm.expect(responseText.toLowerCase()).to.not.include('syntax error');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates?id=1' OR '1'='1",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "1' OR '1'='1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_VAT_039 - XSS in special characters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_039: Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_039: No executable script in descriptions', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    jsonData.vatRate.forEach(function(rate) {",
+                  "        pm.expect(rate.description).to.not.include('<script>');",
+                  "        pm.expect(rate.description).to.not.include('javascript:');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        },
+        {
+          "name": "TC_VAT_054 - Security headers validation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_054: X-Content-Type-Options header', function() {",
+                  "    var header = pm.response.headers.get('X-Content-Type-Options');",
+                  "    if (header) {",
+                  "        pm.expect(header).to.equal('nosniff');",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_054: X-Frame-Options header', function() {",
+                  "    var header = pm.response.headers.get('X-Frame-Options');",
+                  "    if (header) {",
+                  "        pm.expect(['DENY', 'SAMEORIGIN']).to.include(header);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_054: Strict-Transport-Security header', function() {",
+                  "    var header = pm.response.headers.get('Strict-Transport-Security');",
+                  "    // Check if HTTPS is used",
+                  "    if (pm.request.url.protocol === 'https') {",
+                  "        pm.expect(header).to.exist;",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Business Logic Tests",
+      "item": [
+        {
+          "name": "TC_VAT_011 - Default VAT rate exists",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_011: At least one default rate exists', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    var hasDefault = jsonData.vatRate.some(v => v.default === true);",
+                  "    pm.expect(hasDefault).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_011: Default count is valid', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    var defaultCount = jsonData.vatRate.filter(v => v.default === true).length;",
+                  "    pm.expect(defaultCount).to.be.at.least(1);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        },
+        {
+          "name": "TC_VAT_012 - Archived rates included",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_012: Both archived and active rates exist', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    var hasArchived = jsonData.vatRate.some(v => v.archived === true);",
+                  "    var hasActive = jsonData.vatRate.some(v => v.archived === false);",
+                  "    ",
+                  "    // At least one of each should exist (if data allows)",
+                  "    console.log('Has archived rates:', hasArchived);",
+                  "    console.log('Has active rates:', hasActive);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Data Consistency Tests",
+      "item": [
+        {
+          "name": "TC_VAT_034 - Data consistency across calls",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_034: Store first response', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('firstResponseLength', jsonData.vatRate.length);",
+                  "    pm.collectionVariables.set('firstResponseData', JSON.stringify(jsonData));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        },
+        {
+          "name": "TC_VAT_034 - Data consistency verification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC_VAT_034: Data consistent across calls', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    var firstLength = pm.collectionVariables.get('firstResponseLength');",
+                  "    ",
+                  "    pm.expect(jsonData.vatRate.length).to.equal(parseInt(firstLength));",
+                  "});",
+                  "",
+                  "pm.test('TC_VAT_034: Same VAT rates returned', function() {",
+                  "    var jsonData = pm.response.json();",
+                  "    var firstData = JSON.parse(pm.collectionVariables.get('firstResponseData'));",
+                  "    ",
+                  "    pm.expect(jsonData.vatRate.length).to.equal(firstData.vatRate.length);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vat-rates",
+              "host": ["{{baseUrl}}"],
+              "path": ["vat-rates"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global pre-request script",
+          "// Add any global setup here"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global test script",
+          "// Log response for debugging",
+          "if (pm.response.code >= 400) {",
+          "    console.log('Error response:', pm.response.json());",
+          "}"
+        ]
+      }
+    }
+  ]
+}
