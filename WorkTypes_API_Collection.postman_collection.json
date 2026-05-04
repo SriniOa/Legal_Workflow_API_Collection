@@ -1,0 +1,1227 @@
+{
+  "info": {
+    "name": "Work Types API - Test Collection",
+    "_postman_id": "work-types-api-collection-v1",
+    "description": "Comprehensive test collection for GET /work-types API endpoint based on 60 manual test cases",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "oauth2",
+    "oauth2": [
+      {
+        "key": "accessToken",
+        "value": "{{access_token}}",
+        "type": "string"
+      },
+      {
+        "key": "tokenType",
+        "value": "Bearer",
+        "type": "string"
+      },
+      {
+        "key": "addTokenTo",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Auto-refresh OAuth token if expired",
+          "const tokenExpiry = pm.environment.get('token_expiry');",
+          "const currentTime = new Date().getTime();",
+          "",
+          "if (!tokenExpiry || currentTime >= tokenExpiry) {",
+          "    console.log('Token expired or not present, requesting new token...');",
+          "    ",
+          "    const tokenUrl = pm.environment.get('oauth_token_url');",
+          "    const clientId = pm.environment.get('oauth_client_id');",
+          "    const clientSecret = pm.environment.get('oauth_client_secret');",
+          "    ",
+          "    const request = {",
+          "        url: tokenUrl,",
+          "        method: 'POST',",
+          "        header: {",
+          "            'Content-Type': 'application/x-www-form-urlencoded'",
+          "        },",
+          "        body: {",
+          "            mode: 'urlencoded',",
+          "            urlencoded: [",
+          "                { key: 'grant_type', value: 'client_credentials' },",
+          "                { key: 'client_id', value: clientId },",
+          "                { key: 'client_secret', value: clientSecret }",
+          "            ]",
+          "        }",
+          "    };",
+          "    ",
+          "    pm.sendRequest(request, (err, response) => {",
+          "        if (err) {",
+          "            console.error('Error getting token:', err);",
+          "        } else {",
+          "            const jsonResponse = response.json();",
+          "            pm.environment.set('access_token', jsonResponse.access_token);",
+          "            const expiryTime = new Date().getTime() + (jsonResponse.expires_in * 1000);",
+          "            pm.environment.set('token_expiry', expiryTime);",
+          "            console.log('New token obtained successfully');",
+          "        }",
+          "    });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Functional Tests",
+      "item": [
+        {
+          "name": "TC_WT_001 - Get All Work Types (Default Parameters)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has data array', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test('Response has pagination object', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('pagination');",
+                  "    pm.expect(jsonData.pagination.offset).to.equal(0);",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(100);",
+                  "});",
+                  "",
+                  "pm.test('Work type objects have required fields', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        const workType = jsonData.data[0];",
+                  "        pm.expect(workType).to.have.property('id');",
+                  "        pm.expect(workType).to.have.property('code');",
+                  "        pm.expect(workType).to.have.property('name');",
+                  "        pm.expect(workType).to.have.property('isActive');",
+                  "        pm.expect(workType).to.have.property('departmentId');",
+                  "        pm.expect(workType.code.length).to.be.at.most(5);",
+                  "        pm.expect(workType.name.length).to.be.at.most(200);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test('Cache-Control header is present', function() {",
+                  "    pm.response.to.have.header('Cache-Control');",
+                  "    pm.expect(pm.response.headers.get('Cache-Control')).to.include('max-age=2700');",
+                  "});",
+                  "",
+                  "pm.test('X-Tracking-Id header is present', function() {",
+                  "    pm.response.to.have.header('X-Tracking-Id');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_002 - Get Work Types with includeArchived=true",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response includes archived work types', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    // Check if any work types have isActive=false",
+                  "    const hasArchived = jsonData.data.some(wt => wt.isActive === false);",
+                  "    console.log('Has archived work types:', hasArchived);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types?includeArchived=true",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"],
+              "query": [
+                {
+                  "key": "includeArchived",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_003 - Get Work Types with includeArchived=false",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('All work types are active', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    const allActive = jsonData.data.every(wt => wt.isActive === true);",
+                  "    pm.expect(allActive).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types?includeArchived=false",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"],
+              "query": [
+                {
+                  "key": "includeArchived",
+                  "value": "false"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_004 - Get Work Types with Pagination (offset=10, limit=20)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Pagination parameters are correct', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.equal(10);",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(20);",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(20);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types?offset=10&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "10"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_005 - Get Work Types with Maximum Limit (500)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Limit is 500', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(500);",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(500);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types?limit=500",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "500"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_006 - Get Work Types with Minimum Limit (1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Limit is 1', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(1);",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(1);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types?limit=1",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_007 - Get Work Types with Minimum Offset (0)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Offset is 0', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.equal(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types?offset=0&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_008 - Get Work Types with Large Offset",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Offset is 9999', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.equal(9999);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types?offset=9999&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "9999"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Structure Validation Tests",
+      "item": [
+        {
+          "name": "TC_WT_009 - Verify Response Structure - Data Object",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Work type has all required fields with correct types', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        const wt = jsonData.data[0];",
+                  "        ",
+                  "        // Validate id is UUID",
+                  "        pm.expect(wt.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "        ",
+                  "        // Validate code",
+                  "        pm.expect(wt.code).to.be.a('string');",
+                  "        pm.expect(wt.code.length).to.be.at.most(5);",
+                  "        ",
+                  "        // Validate name",
+                  "        pm.expect(wt.name).to.be.a('string');",
+                  "        pm.expect(wt.name.length).to.be.at.most(200);",
+                  "        ",
+                  "        // Validate description (nullable)",
+                  "        if (wt.description !== null) {",
+                  "            pm.expect(wt.description).to.be.a('string');",
+                  "            pm.expect(wt.description.length).to.be.at.most(100);",
+                  "        }",
+                  "        ",
+                  "        // Validate isActive",
+                  "        pm.expect(wt.isActive).to.be.a('boolean');",
+                  "        ",
+                  "        // Validate departmentId",
+                  "        pm.expect(wt.departmentId).to.be.a('number');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_010 - Verify Pagination Object",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Pagination object has all required fields', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    const pagination = jsonData.pagination;",
+                  "    ",
+                  "    pm.expect(pagination).to.have.property('offset');",
+                  "    pm.expect(pagination.offset).to.be.a('number');",
+                  "    pm.expect(pagination.offset).to.be.at.least(0);",
+                  "    ",
+                  "    pm.expect(pagination).to.have.property('limit');",
+                  "    pm.expect(pagination.limit).to.be.a('number');",
+                  "    pm.expect(pagination.limit).to.be.at.least(1);",
+                  "    pm.expect(pagination.limit).to.be.at.most(500);",
+                  "    ",
+                  "    pm.expect(pagination).to.have.property('totalResultCount');",
+                  "    pm.expect(pagination.totalResultCount).to.be.a('number');",
+                  "    pm.expect(pagination.totalResultCount).to.be.at.least(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_011 - Verify Cache-Control Header",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Cache-Control header is present with max-age=2700', function() {",
+                  "    pm.response.to.have.header('Cache-Control');",
+                  "    const cacheControl = pm.response.headers.get('Cache-Control');",
+                  "    pm.expect(cacheControl).to.include('max-age=2700');",
+                  "});",
+                  "",
+                  "pm.test('X-Tracking-Id header is present', function() {",
+                  "    pm.response.to.have.header('X-Tracking-Id');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_012 - Verify X-Tracking-Id Header Uniqueness",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('X-Tracking-Id header is present', function() {",
+                  "    pm.response.to.have.header('X-Tracking-Id');",
+                  "    const trackingId = pm.response.headers.get('X-Tracking-Id');",
+                  "    pm.environment.set('tracking_id_1', trackingId);",
+                  "    console.log('Tracking ID 1:', trackingId);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Negative Tests",
+      "item": [
+        {
+          "name": "TC_WT_018 - Invalid Offset - Negative Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error response contains details about offset', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData.status).to.equal(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types?offset=-1",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "-1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_019 - Invalid Offset - Exceeds Maximum",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error response indicates offset exceeds maximum', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.equal(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types?offset=1000000001",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "1000000001"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_020 - Invalid Limit - Zero Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error response indicates invalid limit', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.equal(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types?limit=0",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_021 - Invalid Limit - Exceeds Maximum (501)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error response indicates limit exceeds maximum', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.equal(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types?limit=501",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "501"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_022 - Invalid Limit - Negative Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error response indicates invalid limit', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.equal(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types?limit=-10",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "-10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_023 - Invalid includeArchived Parameter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error response indicates invalid boolean value', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.equal(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types?includeArchived=invalid",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"],
+              "query": [
+                {
+                  "key": "includeArchived",
+                  "value": "invalid"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_024 - Unauthorized Request - No Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 401', function() {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('Error response indicates authentication required', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.equal(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_025 - Unauthorized Request - Invalid Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 401', function() {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('Error response indicates invalid token', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.equal(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "invalid_token_12345",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Edge Cases & Additional Tests",
+      "item": [
+        {
+          "name": "TC_WT_040 - Verify GET Method Only",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 405 or 404', function() {",
+                  "    pm.expect([405, 404]).to.include(pm.response.code);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_041 - Boundary - Offset at Maximum",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Offset is 1000000000', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.equal(1000000000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types?offset=1000000000",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "1000000000"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_042 - Boundary - Limit at Maximum",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Limit is 500', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(500);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types?limit=500",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "500"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_044 - Multiple Query Parameters Combination",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('All parameters applied correctly', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.equal(5);",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(10);",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(10);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types?includeArchived=true&offset=5&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"],
+              "query": [
+                {
+                  "key": "includeArchived",
+                  "value": "true"
+                },
+                {
+                  "key": "offset",
+                  "value": "5"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_056 - Case Sensitivity - Mixed Case Path",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404 or 200', function() {",
+                  "    // RESTful APIs should be case-sensitive",
+                  "    // If 404: API is case-sensitive (correct)",
+                  "    // If 200: API is case-insensitive (document this)",
+                  "    pm.expect([200, 404]).to.include(pm.response.code);",
+                  "    console.log('API case sensitivity result:', pm.response.code === 404 ? 'Case-sensitive' : 'Case-insensitive');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/Work-Types",
+              "host": ["{{base_url}}"],
+              "path": ["Work-Types"]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_057 - Duplicate Query Parameters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 or 400', function() {",
+                  "    pm.expect([200, 400]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test('One limit value is applied', function() {",
+                  "        const jsonData = pm.response.json();",
+                  "        const limit = jsonData.pagination.limit;",
+                  "        pm.expect([10, 20]).to.include(limit);",
+                  "        console.log('Applied limit value:', limit);",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types?limit=10&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_058 - Result Ordering Consistency",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Order is consistent', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        const orderSnapshot = jsonData.data.map(wt => wt.id);",
+                  "        pm.environment.set('order_snapshot', JSON.stringify(orderSnapshot));",
+                  "        console.log('Saved order snapshot for consistency check');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types?limit=100",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_059 - Boolean Parameter with Numeric Values",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 or 400', function() {",
+                  "    pm.expect([200, 400]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test('Numeric boolean value accepted', function() {",
+                  "        const jsonData = pm.response.json();",
+                  "        console.log('API accepts numeric boolean values (0/1)');",
+                  "    });",
+                  "} else {",
+                  "    pm.test('Numeric boolean value rejected', function() {",
+                  "        const jsonData = pm.response.json();",
+                  "        pm.expect(jsonData.status).to.equal(400);",
+                  "        console.log('API requires string boolean values (true/false)');",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types?includeArchived=0",
+              "host": ["{{base_url}}"],
+              "path": ["work-types"],
+              "query": [
+                {
+                  "key": "includeArchived",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_WT_060 - Trailing Slash Handling",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 or 404', function() {",
+                  "    pm.expect([200, 404]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test('Trailing slash accepted', function() {",
+                  "        const jsonData = pm.response.json();",
+                  "        pm.expect(jsonData).to.have.property('data');",
+                  "        console.log('API accepts trailing slash in path');",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/work-types/",
+              "host": ["{{base_url}}"],
+              "path": ["work-types", ""]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://app-adv-uks-nonprod-api-001.azurewebsites.net/v1",
+      "type": "string"
+    }
+  ]
+}

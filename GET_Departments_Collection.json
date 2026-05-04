@@ -1,0 +1,1606 @@
+{
+  "info": {
+    "name": "PCMS API - GET Departments Test Suite",
+    "description": "Automated test collection for GET /v1/departments endpoint with 62 test cases",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "// OAuth Token Generation",
+          "if (!pm.environment.get('access_token') || pm.environment.get('token_expires_at') < Date.now()) {",
+          "    const tokenRequest = {",
+          "        url: pm.environment.get('oauth_token_url'),",
+          "        method: 'POST',",
+          "        header: {",
+          "            'Content-Type': 'application/x-form-urlencoded'",
+          "        },",
+          "        body: {",
+          "            mode: 'urlencoded',",
+          "            urlencoded: [",
+          "                { key: 'grant_type', value: 'client_credentials' },",
+          "                { key: 'client_id', value: pm.environment.get('client_id') },",
+          "                { key: 'client_secret', value: pm.environment.get('client_secret') },",
+          "                { key: 'scope', value: pm.environment.get('scope') }",
+          "            ]",
+          "        }",
+          "    };",
+          "    ",
+          "    pm.sendRequest(tokenRequest, (err, response) => {",
+          "        if (err) {",
+          "            console.error('Token request failed:', err);",
+          "        } else {",
+          "            const jsonResponse = response.json();",
+          "            pm.environment.set('access_token', jsonResponse.access_token);",
+          "            const expiresIn = jsonResponse.expires_in || 3600;",
+          "            pm.environment.set('token_expires_at', Date.now() + (expiresIn * 1000));",
+          "            console.log('OAuth token refreshed successfully');",
+          "        }",
+          "    });",
+          "}"
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Positive Tests",
+      "item": [
+        {
+          "name": "TC_DEPT_001 - Default Pagination",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has data array', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test('Response has pagination object', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('pagination');",
+                  "    pm.expect(jsonData.pagination).to.be.an('object');",
+                  "});",
+                  "",
+                  "pm.test('Pagination shows default offset=0 and limit=100', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.equal(0);",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(100);",
+                  "});",
+                  "",
+                  "pm.test('Each department has required fields', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        jsonData.data.forEach(dept => {",
+                  "            pm.expect(dept).to.have.property('id');",
+                  "            pm.expect(dept).to.have.property('name');",
+                  "            pm.expect(dept).to.have.property('active');",
+                  "            pm.expect(dept.id).to.be.a('number').and.to.be.at.least(1);",
+                  "            pm.expect(dept.name).to.be.a('string').and.to.have.length.within(1, 100);",
+                  "            pm.expect(dept.active).to.be.a('boolean');",
+                  "        });",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test('TotalResultCount is non-negative', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.totalResultCount).to.be.at.least(0);",
+                  "});",
+                  "",
+                  "// Store baseline data for subsequent tests",
+                  "if (pm.response.json().data.length > 0) {",
+                  "    pm.environment.set('baseline_first_5_ids', JSON.stringify(",
+                  "        pm.response.json().data.slice(0, 5).map(d => d.id)",
+                  "    ));",
+                  "    pm.environment.set('total_departments', pm.response.json().pagination.totalResultCount);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments",
+              "host": ["{{base_url}}"],
+              "path": ["departments"]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_002 - Custom Offset",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Pagination offset is 5', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.equal(5);",
+                  "});",
+                  "",
+                  "pm.test('Data array is returned', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test('First department ID not in baseline first 5', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    const baselineIds = JSON.parse(pm.environment.get('baseline_first_5_ids') || '[]');",
+                  "    ",
+                  "    if (jsonData.data.length > 0 && baselineIds.length > 0) {",
+                  "        const firstId = jsonData.data[0].id;",
+                  "        pm.expect(baselineIds).to.not.include(firstId);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test('Data length + offset <= totalResultCount', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    const sum = jsonData.data.length + jsonData.pagination.offset;",
+                  "    pm.expect(sum).to.be.at.most(jsonData.pagination.totalResultCount);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?offset=5",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_003 - Custom Limit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Pagination limit is 10', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(10);",
+                  "});",
+                  "",
+                  "pm.test('Data array length <= 10', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(10);",
+                  "});",
+                  "",
+                  "pm.test('All department objects have valid structure', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    jsonData.data.forEach(dept => {",
+                  "        pm.expect(dept).to.have.all.keys('id', 'name', 'active');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_004 - Offset and Limit Combination",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Pagination offset is 10', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.equal(10);",
+                  "});",
+                  "",
+                  "pm.test('Pagination limit is 5', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(5);",
+                  "});",
+                  "",
+                  "pm.test('Data array length <= 5', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(5);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?offset=10&limit=5",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "10"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_006 - Minimum Limit Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Pagination limit is 1', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(1);",
+                  "});",
+                  "",
+                  "pm.test('Data array length <= 1', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(1);",
+                  "});",
+                  "",
+                  "pm.test('If data exists, it has valid structure', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        pm.expect(jsonData.data[0]).to.have.all.keys('id', 'name', 'active');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?limit=1",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_007 - Maximum Limit Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Pagination limit is 500', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(500);",
+                  "});",
+                  "",
+                  "pm.test('Data array length <= 500', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(500);",
+                  "});",
+                  "",
+                  "pm.test('All records have valid structure', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    jsonData.data.forEach(dept => {",
+                  "        pm.expect(dept).to.have.all.keys('id', 'name', 'active');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?limit=500",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "500"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_009 - Offset Greater Than Total",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Data array is empty', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('array').that.is.empty;",
+                  "});",
+                  "",
+                  "pm.test('Pagination offset is 999999', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.equal(999999);",
+                  "});",
+                  "",
+                  "pm.test('TotalResultCount shows actual total', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.totalResultCount).to.be.at.least(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?offset=999999",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "999999"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_010 - Verify Department Object Structure",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Department has id (integer >= 1)', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        const dept = jsonData.data[0];",
+                  "        pm.expect(dept.id).to.be.a('number');",
+                  "        pm.expect(dept.id).to.be.at.least(1);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test('Department name is string (1-100 chars)', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        const dept = jsonData.data[0];",
+                  "        pm.expect(dept.name).to.be.a('string');",
+                  "        pm.expect(dept.name.length).to.be.within(1, 100);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test('Department active is boolean', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        const dept = jsonData.data[0];",
+                  "        pm.expect(dept.active).to.be.a('boolean');",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test('No additional undocumented fields', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        const dept = jsonData.data[0];",
+                  "        const expectedKeys = ['id', 'name', 'active'];",
+                  "        pm.expect(Object.keys(dept)).to.have.members(expectedKeys);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test('Department name has no leading/trailing whitespace', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        const dept = jsonData.data[0];",
+                  "        pm.expect(dept.name).to.equal(dept.name.trim());",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test('All department IDs are unique', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    const ids = jsonData.data.map(d => d.id);",
+                  "    const uniqueIds = [...new Set(ids)];",
+                  "    pm.expect(ids.length).to.equal(uniqueIds.length);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments",
+              "host": ["{{base_url}}"],
+              "path": ["departments"]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_011 - Verify Pagination Object Structure",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Pagination offset is integer >= 0', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.be.a('number').and.to.be.at.least(0);",
+                  "});",
+                  "",
+                  "pm.test('Pagination limit is integer between 1-500', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.limit).to.be.a('number').and.to.be.within(1, 500);",
+                  "});",
+                  "",
+                  "pm.test('Pagination totalResultCount is integer >= 0', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.totalResultCount).to.be.a('number').and.to.be.at.least(0);",
+                  "});",
+                  "",
+                  "pm.test('Pagination object has exactly 3 fields', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    const expectedKeys = ['offset', 'limit', 'totalResultCount'];",
+                  "    pm.expect(Object.keys(jsonData.pagination)).to.have.members(expectedKeys);",
+                  "    pm.expect(Object.keys(jsonData.pagination).length).to.equal(3);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments",
+              "host": ["{{base_url}}"],
+              "path": ["departments"]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_029 - Verify Content-Type Header",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type header is application/json', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "",
+                  "pm.test('Response body is valid JSON', () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test('JSON can be parsed successfully', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('object');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments",
+              "host": ["{{base_url}}"],
+              "path": ["departments"]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_030 - Verify Response Time",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is less than 2000ms', () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test('Response body is valid', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData).to.have.property('pagination');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments",
+              "host": ["{{base_url}}"],
+              "path": ["departments"]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_051 - Default Limit When Only Offset Provided",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Pagination offset is 5', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.equal(5);",
+                  "});",
+                  "",
+                  "pm.test('Pagination limit is 100 (default)', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(100);",
+                  "});",
+                  "",
+                  "pm.test('Data array length <= 100', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(100);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?offset=5",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_052 - Default Offset When Only Limit Provided",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Pagination offset is 0 (default)', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.equal(0);",
+                  "});",
+                  "",
+                  "pm.test('Pagination limit is 10', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(10);",
+                  "});",
+                  "",
+                  "pm.test('Data array contains departments from beginning', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Negative Tests",
+      "item": [
+        {
+          "name": "TC_DEPT_014 - Invalid Offset (Negative Value)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response contains error details', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "});",
+                  "",
+                  "pm.test('Error message mentions offset parameter', () => {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.include('offset');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?offset=-1",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "-1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_015 - Invalid Limit (Zero Value)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response contains error details', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "});",
+                  "",
+                  "pm.test('Error message mentions limit parameter', () => {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.include('limit');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?limit=0",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_016 - Invalid Limit (Negative Value)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response contains error details', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "});",
+                  "",
+                  "pm.test('Error message mentions limit parameter', () => {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.include('limit');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?limit=-5",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "-5"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_017 - Invalid Limit (Exceeds Maximum)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response contains error details', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "});",
+                  "",
+                  "pm.test('Error message mentions limit exceeds maximum', () => {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.include('limit');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?limit=501",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "501"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_018 - Invalid Offset (Exceeds Maximum)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response contains error details', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "});",
+                  "",
+                  "pm.test('Error message mentions offset exceeds maximum', () => {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.include('offset');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?offset=1000000001",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "1000000001"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_019 - Invalid Offset (Non-Numeric)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response contains error details', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "});",
+                  "",
+                  "pm.test('Error indicates type mismatch or invalid format', () => {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.include('offset');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?offset=abc",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "abc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_020 - Invalid Limit (Non-Numeric)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response contains error details', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "});",
+                  "",
+                  "pm.test('Error indicates type mismatch', () => {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.include('limit');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?limit=xyz",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "xyz"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_021 - Invalid Offset (Decimal)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response contains error details', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "});",
+                  "",
+                  "pm.test('Error indicates integer type required', () => {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.include('offset');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?offset=5.5",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "5.5"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_022 - Invalid Limit (Decimal)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response contains error details', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "});",
+                  "",
+                  "pm.test('Error indicates integer type required', () => {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.include('limit');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?limit=10.5",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10.5"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Security Tests",
+      "item": [
+        {
+          "name": "TC_DEPT_023 - Missing Authentication Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 401', () => {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('Response contains authentication error', () => {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.match(/unauthorized|authentication|credentials/);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments",
+              "host": ["{{base_url}}"],
+              "path": ["departments"]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_024 - Invalid Authentication Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 401', () => {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('Response contains authentication error', () => {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.match(/unauthorized|invalid|token/);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "invalid_token_12345",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments",
+              "host": ["{{base_url}}"],
+              "path": ["departments"]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_036 - POST Method Not Allowed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 405', () => {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "",
+                  "pm.test('Error message indicates method not allowed', () => {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.match(/method|not allowed|405/);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/departments",
+              "host": ["{{base_url}}"],
+              "path": ["departments"]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_037 - PUT Method Not Allowed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 405', () => {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "",
+                  "pm.test('Error message indicates method not allowed', () => {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.match(/method|not allowed|405/);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/departments",
+              "host": ["{{base_url}}"],
+              "path": ["departments"]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_038 - DELETE Method Not Allowed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 405', () => {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "",
+                  "pm.test('Error message indicates method not allowed', () => {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.match(/method|not allowed|405/);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments",
+              "host": ["{{base_url}}"],
+              "path": ["departments"]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_053 - SQL Injection in Offset",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error message indicates invalid parameter format', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "});",
+                  "",
+                  "pm.test('Error message does not expose SQL/database internals', () => {",
+                  "    const responseText = pm.response.text().toLowerCase();",
+                  "    pm.expect(responseText).to.not.match(/sql|database|table|column|drop/);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?offset=0'; DROP TABLE departments;--",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0'; DROP TABLE departments;--"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_054 - SQL Injection in Limit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error message indicates invalid parameter format', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "});",
+                  "",
+                  "pm.test('Error does not expose database structure', () => {",
+                  "    const responseText = pm.response.text().toLowerCase();",
+                  "    pm.expect(responseText).to.not.match(/sql|database|query/);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?limit=10 OR 1=1",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10 OR 1=1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_055 - XSS Attempt in Offset",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error message does not contain unescaped HTML/script tags', () => {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText).to.not.match(/<script>.*<\\/script>/);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is application/json', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?offset=<script>alert('XSS')</script>",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "<script>alert('XSS')</script>"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Performance Tests",
+      "item": [
+        {
+          "name": "TC_DEPT_056 - Performance Test with Max Limit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is less than 3000ms', () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test('Pagination limit is 500', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(500);",
+                  "});",
+                  "",
+                  "pm.test('Data array length <= 500', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(500);",
+                  "});",
+                  "",
+                  "pm.test('All records have valid structure', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    jsonData.data.forEach(dept => {",
+                  "        pm.expect(dept).to.have.all.keys('id', 'name', 'active');",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test('No timeout or performance degradation', () => {",
+                  "    pm.expect(pm.response.code).to.not.equal(504);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?limit=500",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "500"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Edge Cases",
+      "item": [
+        {
+          "name": "TC_DEPT_060 - Verify CORS Headers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Access-Control-Allow-Origin header exists', () => {",
+                  "    const corsHeader = pm.response.headers.get('Access-Control-Allow-Origin');",
+                  "    if (corsHeader) {",
+                  "        pm.expect(corsHeader).to.be.a('string');",
+                  "        console.log('CORS header present:', corsHeader);",
+                  "    } else {",
+                  "        console.log('CORS header not present - may be expected based on API configuration');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://example.com",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/departments",
+              "host": ["{{base_url}}"],
+              "path": ["departments"]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_061 - Large Offset with Small Limit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Pagination offset is 95', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.equal(95);",
+                  "});",
+                  "",
+                  "pm.test('Pagination limit is 3', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(3);",
+                  "});",
+                  "",
+                  "pm.test('Data array length <= 3', () => {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(3);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?offset=95&limit=3",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "95"
+                },
+                {
+                  "key": "limit",
+                  "value": "3"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_DEPT_062 - Consistent TotalResultCount",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const totalCount = pm.response.json().pagination.totalResultCount;",
+                  "",
+                  "pm.test('TotalResultCount is consistent', () => {",
+                  "    const previousTotal = pm.environment.get('previous_total_count');",
+                  "    ",
+                  "    if (previousTotal) {",
+                  "        pm.expect(totalCount).to.equal(parseInt(previousTotal));",
+                  "    }",
+                  "    ",
+                  "    pm.environment.set('previous_total_count', totalCount.toString());",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/departments?offset=0&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["departments"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

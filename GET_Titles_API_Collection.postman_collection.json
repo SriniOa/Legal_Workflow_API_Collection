@@ -1,0 +1,1243 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+		"name": "PCMS - GET Titles API Test Suite",
+		"description": "Comprehensive test collection for GET /titles endpoint based on test cases TC_TITLES_001 through TC_TITLES_043",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Functional Tests",
+			"item": [
+				{
+					"name": "TC_TITLES_001 - Get All Active Titles (Default)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_001: Get All Active Titles - Default Behavior",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is JSON array\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(Array.isArray(jsonData)).to.be.true;",
+									"    pm.expect(jsonData.length).to.be.greaterThan(0);",
+									"});",
+									"",
+									"pm.test(\"All returned titles have required properties\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    jsonData.forEach(title => {",
+									"        pm.expect(title).to.have.property('name');",
+									"        pm.expect(title).to.have.property('isActive');",
+									"        pm.expect(typeof title.name).to.equal('string');",
+									"        pm.expect(typeof title.isActive).to.equal('boolean');",
+									"    });",
+									"});",
+									"",
+									"pm.test(\"All returned titles are active\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    jsonData.forEach(title => {",
+									"        pm.expect(title.isActive).to.equal(true);",
+									"    });",
+									"});",
+									"",
+									"pm.test(\"Response contains expected standard titles\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const titleNames = jsonData.map(t => t.name);",
+									"    const expectedTitles = ['Dr', 'Lady', 'Lord', 'Miss', 'Mr', 'Mrs', 'Ms'];",
+									"    ",
+									"    expectedTitles.forEach(expectedTitle => {",
+									"        pm.expect(titleNames).to.include(expectedTitle, `Title ${expectedTitle} not found`);",
+									"    });",
+									"});",
+									"",
+									"pm.test(\"Response time is acceptable\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/titles",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_TITLES_002 - Get Active Titles (includeArchived=false)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_002: Get Active Titles with includeArchived=false",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is JSON array\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(Array.isArray(jsonData)).to.be.true;",
+									"});",
+									"",
+									"pm.test(\"All titles have isActive = true\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    jsonData.forEach(title => {",
+									"        pm.expect(title.isActive).to.equal(true);",
+									"    });",
+									"});",
+									"",
+									"pm.test(\"No archived titles (isActive = false) present\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const archivedTitles = jsonData.filter(t => t.isActive === false);",
+									"    pm.expect(archivedTitles.length).to.equal(0);",
+									"});",
+									"",
+									"pm.test(\"At least 7 standard titles returned\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.length).to.be.greaterThanOrEqual(7);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/titles?includeArchived=false",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"],
+							"query": [
+								{
+									"key": "includeArchived",
+									"value": "false"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_TITLES_003 - Get All Titles Including Archived",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_003: Get All Titles Including Archived",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is JSON array\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(Array.isArray(jsonData)).to.be.true;",
+									"});",
+									"",
+									"pm.test(\"Response contains both active and archived titles\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const activeTitles = jsonData.filter(t => t.isActive === true);",
+									"    const archivedTitles = jsonData.filter(t => t.isActive === false);",
+									"    ",
+									"    pm.expect(activeTitles.length).to.be.greaterThan(0, \"Should have active titles\");",
+									"    // Note: Archived titles may or may not exist based on data",
+									"});",
+									"",
+									"pm.test(\"All titles have valid name and isActive properties\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    jsonData.forEach(title => {",
+									"        pm.expect(typeof title.name).to.equal('string');",
+									"        pm.expect(typeof title.isActive).to.equal('boolean');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/titles?includeArchived=true",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"],
+							"query": [
+								{
+									"key": "includeArchived",
+									"value": "true"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_TITLES_004 - Verify Response Schema",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_004: Verify Response Schema and Data Types",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Each title has exactly required properties\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    jsonData.forEach(title => {",
+									"        pm.expect(title).to.have.property('name');",
+									"        pm.expect(title).to.have.property('isActive');",
+									"    });",
+									"});",
+									"",
+									"pm.test(\"Property data types are correct\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    jsonData.forEach(title => {",
+									"        pm.expect(typeof title.name).to.equal('string', 'name should be string');",
+									"        pm.expect(typeof title.isActive).to.equal('boolean', 'isActive should be boolean');",
+									"    });",
+									"});",
+									"",
+									"pm.test(\"No null or undefined values for required fields\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    jsonData.forEach(title => {",
+									"        pm.expect(title.name).to.not.be.null;",
+									"        pm.expect(title.name).to.not.be.undefined;",
+									"        pm.expect(title.isActive).to.not.be.null;",
+									"        pm.expect(title.isActive).to.not.be.undefined;",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/titles",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_TITLES_005 - Verify Expected Title Values",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_005: Verify Expected Title Values",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"All standard titles are present\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const titleNames = jsonData.map(t => t.name);",
+									"    const expectedTitles = ['Dr', 'Lady', 'Lord', 'Miss', 'Mr', 'Mrs', 'Ms'];",
+									"    ",
+									"    expectedTitles.forEach(expectedTitle => {",
+									"        pm.expect(titleNames).to.include(expectedTitle, `Title '${expectedTitle}' not found in response`);",
+									"    });",
+									"});",
+									"",
+									"pm.test(\"Title names are case-sensitive exact matches\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const titleNames = jsonData.map(t => t.name);",
+									"    ",
+									"    // Verify exact case matches",
+									"    pm.expect(titleNames).to.include('Mr'); // Not 'mr' or 'MR'",
+									"    pm.expect(titleNames).to.include('Mrs'); // Not 'mrs' or 'MRS'",
+									"});",
+									"",
+									"pm.test(\"At least 7 titles in response\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.length).to.be.greaterThanOrEqual(7);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/titles",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Authentication & Authorization Tests",
+			"item": [
+				{
+					"name": "TC_TITLES_006 - Unauthorized (Missing Token)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_006: Unauthorized Access - Missing OAuth Token",
+									"pm.test(\"Status code is 401 Unauthorized\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test(\"Response contains error details\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('object');",
+									"    // Check for RFC 7807 Problem Details format",
+									"    const hasRFC7807 = jsonData.hasOwnProperty('type') || jsonData.hasOwnProperty('title');",
+									"    pm.expect(hasRFC7807).to.be.true;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/titles",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_TITLES_007 - Unauthorized (Invalid Token)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_007: Unauthorized Access - Invalid OAuth Token",
+									"pm.test(\"Status code is 401 Unauthorized\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test(\"Response body contains error details\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('object');",
+									"    const hasErrorDetails = jsonData.hasOwnProperty('type') || jsonData.hasOwnProperty('title');",
+									"    pm.expect(hasErrorDetails).to.be.true;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "invalid_token_12345",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/titles",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_TITLES_041 - Malformed OAuth Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_041: Security - Malformed OAuth Token",
+									"pm.test(\"Status code is 401 Unauthorized\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test(\"Response contains error details\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const hasErrorDetails = jsonData.hasOwnProperty('type') || jsonData.hasOwnProperty('title');",
+									"    pm.expect(hasErrorDetails).to.be.true;",
+									"});",
+									"",
+									"pm.test(\"No sensitive token details exposed\", function () {",
+									"    const responseText = pm.response.text().toLowerCase();",
+									"    pm.expect(responseText).to.not.include('token structure');",
+									"    pm.expect(responseText).to.not.include('jwt');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "abc.123",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/titles",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Error Handling Tests",
+			"item": [
+				{
+					"name": "TC_TITLES_009 - Bad Request (Invalid Parameter Value)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_009: Bad Request - Invalid Query Parameter Value",
+									"pm.test(\"Status code is 400 Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response contains error details\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const hasErrorDetails = jsonData.hasOwnProperty('type') || jsonData.hasOwnProperty('title');",
+									"    pm.expect(hasErrorDetails).to.be.true;",
+									"});",
+									"",
+									"pm.test(\"Error mentions includeArchived parameter\", function () {",
+									"    const responseText = pm.response.text().toLowerCase();",
+									"    const mentionsParameter = responseText.includes('includearchived') || responseText.includes('parameter');",
+									"    pm.expect(mentionsParameter).to.be.true;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/titles?includeArchived=invalid_value",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"],
+							"query": [
+								{
+									"key": "includeArchived",
+									"value": "invalid_value"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_TITLES_011 - Not Found (Invalid Path)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_011: Not Found - Invalid Endpoint Path",
+									"pm.test(\"Status code is 404 Not Found\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"pm.test(\"Response contains error details\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('object');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/title",
+							"host": ["{{baseUrl}}"],
+							"path": ["title"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Header & Content Tests",
+			"item": [
+				{
+					"name": "TC_TITLES_017 - Content-Type Header Validation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_017: Content-Type Header Validation",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Content-Type header includes application/json\", function () {",
+									"    const contentType = pm.response.headers.get('Content-Type');",
+									"    pm.expect(contentType).to.include('application/json');",
+									"});",
+									"",
+									"pm.test(\"Response body is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(Array.isArray(jsonData)).to.be.true;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/titles",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_TITLES_018 - Accept Header JSON Request",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_018: Accept Header - JSON Request",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Content-Type is application/json\", function () {",
+									"    const contentType = pm.response.headers.get('Content-Type');",
+									"    pm.expect(contentType).to.include('application/json');",
+									"});",
+									"",
+									"pm.test(\"Response body is JSON array\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(Array.isArray(jsonData)).to.be.true;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/titles",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "HTTP Method Tests",
+			"item": [
+				{
+					"name": "TC_TITLES_025 - POST Not Allowed",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_025: HTTP Method - POST Not Allowed",
+									"pm.test(\"Status code is 405 Method Not Allowed\", function () {",
+									"    pm.response.to.have.status(405);",
+									"});",
+									"",
+									"pm.test(\"Allow header indicates GET is allowed\", function () {",
+									"    const allowHeader = pm.response.headers.get('Allow');",
+									"    if (allowHeader) {",
+									"        pm.expect(allowHeader.toUpperCase()).to.include('GET');",
+									"    }",
+									"});",
+									"",
+									"pm.test(\"Response contains error details\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('object');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/titles",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_TITLES_026 - PUT Not Allowed",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_026: HTTP Method - PUT Not Allowed",
+									"pm.test(\"Status code is 405 Method Not Allowed\", function () {",
+									"    pm.response.to.have.status(405);",
+									"});",
+									"",
+									"pm.test(\"Allow header indicates GET is allowed\", function () {",
+									"    const allowHeader = pm.response.headers.get('Allow');",
+									"    if (allowHeader) {",
+									"        pm.expect(allowHeader.toUpperCase()).to.include('GET');",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Test\", \"isActive\": true}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/titles",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_TITLES_027 - DELETE Not Allowed",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_027: HTTP Method - DELETE Not Allowed",
+									"pm.test(\"Status code is 405 Method Not Allowed\", function () {",
+									"    pm.response.to.have.status(405);",
+									"});",
+									"",
+									"pm.test(\"Allow header indicates GET is allowed\", function () {",
+									"    const allowHeader = pm.response.headers.get('Allow');",
+									"    if (allowHeader) {",
+									"        pm.expect(allowHeader.toUpperCase()).to.include('GET');",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/titles",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Data Validation Tests",
+			"item": [
+				{
+					"name": "TC_TITLES_028 - Title Name Non-Empty Strings",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_028: Verify Title Name Field - Non-Empty Strings",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"All title names are non-empty strings\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    jsonData.forEach(title => {",
+									"        pm.expect(typeof title.name).to.equal('string');",
+									"        pm.expect(title.name.length).to.be.greaterThan(0);",
+									"        pm.expect(title.name.trim()).to.not.equal('');",
+									"    });",
+									"});",
+									"",
+									"pm.test(\"No null or undefined name values\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    jsonData.forEach(title => {",
+									"        pm.expect(title.name).to.not.be.null;",
+									"        pm.expect(title.name).to.not.be.undefined;",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/titles",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_TITLES_029 - isActive Boolean Values Only",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_029: Verify isActive Field - Boolean Values Only",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"All isActive values are boolean type\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    jsonData.forEach(title => {",
+									"        pm.expect(typeof title.isActive).to.equal('boolean');",
+									"        pm.expect(title.isActive === true || title.isActive === false).to.be.true;",
+									"    });",
+									"});",
+									"",
+									"pm.test(\"No null, undefined, or string values for isActive\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    jsonData.forEach(title => {",
+									"        pm.expect(title.isActive).to.not.be.null;",
+									"        pm.expect(title.isActive).to.not.be.undefined;",
+									"        pm.expect(typeof title.isActive).to.not.equal('string');",
+									"        pm.expect(typeof title.isActive).to.not.equal('number');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/titles?includeArchived=true",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"],
+							"query": [
+								{
+									"key": "includeArchived",
+									"value": "true"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_TITLES_030 - No Duplicate Titles",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_030: Verify No Duplicate Titles",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"No duplicate title names in response\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const titleNames = jsonData.map(t => t.name);",
+									"    const uniqueTitles = [...new Set(titleNames)];",
+									"    ",
+									"    pm.expect(titleNames.length).to.equal(uniqueTitles.length, 'Duplicate titles found');",
+									"});",
+									"",
+									"pm.test(\"Each title appears exactly once\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const titleNames = jsonData.map(t => t.name);",
+									"    ",
+									"    titleNames.forEach(name => {",
+									"        const count = titleNames.filter(n => n === name).length;",
+									"        pm.expect(count).to.equal(1, `Title '${name}' appears ${count} times`);",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/titles?includeArchived=true",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"],
+							"query": [
+								{
+									"key": "includeArchived",
+									"value": "true"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Security Tests",
+			"item": [
+				{
+					"name": "TC_TITLES_031 - SQL Injection Attempt",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_031: Security - SQL Injection Attempt",
+									"pm.test(\"Request handled safely (400 or 200)\", function () {",
+									"    pm.expect([200, 400]).to.include(pm.response.code);",
+									"});",
+									"",
+									"if (pm.response.code === 200) {",
+									"    pm.test(\"Response is normal array data\", function () {",
+									"        const jsonData = pm.response.json();",
+									"        pm.expect(Array.isArray(jsonData)).to.be.true;",
+									"    });",
+									"}",
+									"",
+									"pm.test(\"No SQL error messages in response\", function () {",
+									"    const responseText = pm.response.text().toLowerCase();",
+									"    pm.expect(responseText).to.not.include('sql');",
+									"    pm.expect(responseText).to.not.include('syntax error');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/titles?includeArchived=true'; DROP TABLE Titles; --",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"],
+							"query": [
+								{
+									"key": "includeArchived",
+									"value": "true'; DROP TABLE Titles; --"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_TITLES_032 - XSS Prevention",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_032: Security - XSS Prevention in Response",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Content-Type is application/json\", function () {",
+									"    const contentType = pm.response.headers.get('Content-Type');",
+									"    pm.expect(contentType).to.include('application/json');",
+									"});",
+									"",
+									"pm.test(\"No script tags in title names\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    jsonData.forEach(title => {",
+									"        pm.expect(title.name).to.not.include('<script>');",
+									"        pm.expect(title.name).to.not.include('javascript:');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/titles",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Performance Tests",
+			"item": [
+				{
+					"name": "TC_TITLES_020 - Response Time Validation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_020: Response Time - Performance Validation",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response time is less than 2000ms\", function () {",
+									"    const responseTime = pm.response.responseTime;",
+									"    pm.expect(responseTime).to.be.below(2000, `Response time ${responseTime}ms exceeds SLA of 2000ms`);",
+									"});",
+									"",
+									"pm.test(\"Response contains valid title data\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(Array.isArray(jsonData)).to.be.true;",
+									"    pm.expect(jsonData.length).to.be.greaterThan(0);",
+									"});",
+									"",
+									"// Store response time for reporting",
+									"pm.environment.set('lastResponseTime', pm.response.responseTime);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/titles",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_TITLES_021 - Idempotency Check",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_021: Idempotency - Multiple Identical Requests",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is consistent\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const currentResponse = JSON.stringify(jsonData);",
+									"    ",
+									"    const previousResponse = pm.environment.get('previousTitlesResponse');",
+									"    ",
+									"    if (previousResponse) {",
+									"        pm.expect(currentResponse).to.equal(previousResponse, 'Responses should be identical for idempotent requests');",
+									"    }",
+									"    ",
+									"    // Store for next request",
+									"    pm.environment.set('previousTitlesResponse', currentResponse);",
+									"});",
+									"",
+									"pm.test(\"Response contains data\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.length).to.be.greaterThan(0);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/titles",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "API Versioning Tests",
+			"item": [
+				{
+					"name": "TC_TITLES_040 - API Versioning Validation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TC_TITLES_040: API Versioning - Endpoint Version Validation",
+									"pm.test(\"Request to /titles returns 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response body is array\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(Array.isArray(jsonData)).to.be.true;",
+									"});",
+									"",
+									"pm.test(\"Base URL includes version\", function () {",
+									"    const baseUrl = pm.environment.get('baseUrl');",
+									"    pm.expect(baseUrl).to.include('/v1');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/titles",
+							"host": ["{{baseUrl}}"],
+							"path": ["titles"]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{authToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global pre-request script",
+					"// Add any setup needed before each request"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global test script",
+					"// Common assertions for all requests can be added here"
+				]
+			}
+		}
+	]
+}

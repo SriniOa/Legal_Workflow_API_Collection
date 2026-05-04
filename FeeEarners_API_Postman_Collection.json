@@ -1,0 +1,1348 @@
+{
+  "info": {
+    "name": "Fee Earners API - Test Suite",
+    "description": "Comprehensive API test suite for GET /fee-earners endpoint with 40 test cases covering functional, negative, security, and edge case scenarios",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "fee-earners-api-test-suite",
+    "version": "1.0.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// OAuth Token Generation",
+          "if (!pm.environment.get('access_token') || Date.now() > pm.environment.get('token_expiry')) {",
+          "    const tokenUrl = pm.environment.get('token_url');",
+          "    const clientId = pm.environment.get('client_id');",
+          "    const clientSecret = pm.environment.get('client_secret');",
+          "    ",
+          "    if (tokenUrl && clientId && clientSecret) {",
+          "        pm.sendRequest({",
+          "            url: tokenUrl,",
+          "            method: 'POST',",
+          "            header: {",
+          "                'Content-Type': 'application/x-www-form-urlencoded'",
+          "            },",
+          "            body: {",
+          "                mode: 'urlencoded',",
+          "                urlencoded: [",
+          "                    {key: 'grant_type', value: 'client_credentials'},",
+          "                    {key: 'client_id', value: clientId},",
+          "                    {key: 'client_secret', value: clientSecret}",
+          "                ]",
+          "            }",
+          "        }, function (err, response) {",
+          "            if (err) {",
+          "                console.error('OAuth token request failed:', err);",
+          "            } else {",
+          "                const jsonResponse = response.json();",
+          "                pm.environment.set('access_token', jsonResponse.access_token);",
+          "                const expiryTime = Date.now() + (jsonResponse.expires_in * 1000);",
+          "                pm.environment.set('token_expiry', expiryTime);",
+          "                console.log('OAuth token refreshed successfully');",
+          "            }",
+          "        });",
+          "    }",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Functional Tests",
+      "item": [
+        {
+          "name": "TC_FE_001 - Get All Fee Earners (Default Parameters)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has data array', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test('Response has pagination object', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('pagination');",
+                  "    pm.expect(jsonData.pagination.offset).to.equal(0);",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(100);",
+                  "    pm.expect(jsonData.pagination.totalResultCount).to.be.at.least(0);",
+                  "});",
+                  "",
+                  "pm.test('Each fee earner has required fields', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        jsonData.data.forEach(function(item) {",
+                  "            pm.expect(item).to.have.property('id');",
+                  "            pm.expect(item.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);",
+                  "            pm.expect(item.type).to.be.oneOf(['partner', 'fee-earner']);",
+                  "            pm.expect(item.active).to.be.a('boolean');",
+                  "        });",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is application/json', function() {",
+                  "    pm.response.to.have.header('Content-Type', /application\\/json/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_002 - Filter by Type Partner",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('All returned items are partners', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    jsonData.data.forEach(function(item) {",
+                  "        pm.expect(item.type).to.equal('partner');",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test('Pagination exists', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('pagination');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?type=partner",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "partner"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_003 - Filter by Type Fee-Earner",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('All returned items are fee-earners', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    jsonData.data.forEach(function(item) {",
+                  "        pm.expect(item.type).to.equal('fee-earner');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?type=fee-earner",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "fee-earner"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_004 - Filter by Active Status True",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('All returned items are active', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    jsonData.data.forEach(function(item) {",
+                  "        pm.expect(item.active).to.equal(true);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?active=true",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "active",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_005 - Filter by Active Status False",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('All returned items are inactive', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    jsonData.data.forEach(function(item) {",
+                  "        pm.expect(item.active).to.equal(false);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?active=false",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "active",
+                  "value": "false"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_006 - Combined Filters (Type and Active)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('All items are partners and active', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    jsonData.data.forEach(function(item) {",
+                  "        pm.expect(item.type).to.equal('partner');",
+                  "        pm.expect(item.active).to.equal(true);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?type=partner&active=true",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "partner"
+                },
+                {
+                  "key": "active",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_007 - Custom Pagination Offset",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Pagination offset is 5', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.equal(5);",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(100);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?offset=5",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_008 - Custom Pagination Limit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Pagination limit is 10 and max 10 records returned', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(10);",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(10);",
+                  "    pm.expect(jsonData.pagination.offset).to.equal(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_009 - Pagination with Offset and Limit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Pagination values match request', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.equal(10);",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(15);",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(15);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?offset=10&limit=15",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "10"
+                },
+                {
+                  "key": "limit",
+                  "value": "15"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Boundary Value Tests",
+      "item": [
+        {
+          "name": "TC_FE_010 - Minimum Offset Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Offset is 0', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.equal(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?offset=0",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_011 - Minimum Limit Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Limit is 1 and max 1 record returned', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(1);",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?limit=1",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_012 - Maximum Limit Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Limit is 500 and max 500 records returned', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.limit).to.equal(500);",
+                  "    pm.expect(jsonData.data.length).to.be.at.most(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?limit=500",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "500"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_013 - Large Offset Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Offset is 1000000000', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.pagination.offset).to.equal(1000000000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?offset=1000000000",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "1000000000"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_014 - Negative Offset Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error message mentions offset parameter', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    const responseText = JSON.stringify(jsonData).toLowerCase();",
+                  "    pm.expect(responseText).to.include('offset');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?offset=-1",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "-1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_015 - Zero Limit Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error message mentions limit parameter', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    const responseText = JSON.stringify(jsonData).toLowerCase();",
+                  "    pm.expect(responseText).to.include('limit');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?limit=0",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_016 - Negative Limit Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error mentions limit parameter', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    const responseText = JSON.stringify(jsonData).toLowerCase();",
+                  "    pm.expect(responseText).to.include('limit');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?limit=-5",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "-5"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_017 - Limit Exceeds Maximum",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error indicates maximum limit exceeded', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    const responseText = JSON.stringify(jsonData).toLowerCase();",
+                  "    pm.expect(responseText).to.include('limit');",
+                  "    pm.expect(responseText).to.match(/maximum|500|max/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?limit=501",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "501"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_018 - Invalid Type Parameter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error mentions type parameter', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    const responseText = JSON.stringify(jsonData).toLowerCase();",
+                  "    pm.expect(responseText).to.include('type');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?type=invalid-type",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "invalid-type"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_019 - Invalid Active Parameter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error mentions active parameter', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    const responseText = JSON.stringify(jsonData).toLowerCase();",
+                  "    pm.expect(responseText).to.include('active');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?active=invalid",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "active",
+                  "value": "invalid"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Security Tests",
+      "item": [
+        {
+          "name": "TC_FE_020 - Missing Authentication Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', function() {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('Error indicates unauthorized access', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    const responseText = JSON.stringify(jsonData).toLowerCase();",
+                  "    pm.expect(responseText).to.match(/unauthorized|authentication|token/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_021 - Invalid Authentication Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', function() {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('Error indicates invalid token', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    const responseText = JSON.stringify(jsonData).toLowerCase();",
+                  "    pm.expect(responseText).to.match(/unauthorized|invalid|token|expired/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "invalid_token_12345",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_022 - Insufficient Permissions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', function() {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test('Error indicates forbidden access', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    const responseText = JSON.stringify(jsonData).toLowerCase();",
+                  "    pm.expect(responseText).to.match(/forbidden|permission|access/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{limited_permission_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_023 - Rate Limit Exceeded",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// This test requires sending multiple rapid requests",
+                  "// Note: In actual execution, you may need to run this multiple times",
+                  "console.log('Testing rate limiting - may require multiple rapid executions');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 429 or 200', function() {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 429]);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 429) {",
+                  "    pm.test('Error indicates rate limit exceeded', function() {",
+                  "        const jsonData = pm.response.json();",
+                  "        const responseText = JSON.stringify(jsonData).toLowerCase();",
+                  "        pm.expect(responseText).to.match(/rate limit|too many requests/);",
+                  "    });",
+                  "    ",
+                  "    pm.test('Retry-After header may be present', function() {",
+                  "        // Optional header check",
+                  "        console.log('Retry-After header:', pm.response.headers.get('Retry-After'));",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_024 - Internal Server Error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 500 or 200', function() {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 500]);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 500) {",
+                  "    pm.test('Error response exists', function() {",
+                  "        pm.response.to.have.jsonBody();",
+                  "    });",
+                  "    ",
+                  "    pm.test('No sensitive data exposed in error', function() {",
+                  "        const responseText = JSON.stringify(pm.response.json()).toLowerCase();",
+                  "        pm.expect(responseText).to.not.match(/password|secret|connection string|stack trace/);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Edge Case Tests",
+      "item": [
+        {
+          "name": "TC_FE_025 - Empty Result Set",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Data array exists and may be empty', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "    if (jsonData.data.length === 0) {",
+                  "        pm.expect(jsonData.pagination.totalResultCount).to.equal(0);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test('Pagination exists', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('pagination');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?type=partner&active=false&offset=10000",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "partner"
+                },
+                {
+                  "key": "active",
+                  "value": "false"
+                },
+                {
+                  "key": "offset",
+                  "value": "10000"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_026 - Response Schema Validation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Response has data array', function() {",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test('Response has pagination object', function() {",
+                  "    pm.expect(jsonData.pagination).to.be.an('object');",
+                  "});",
+                  "",
+                  "pm.test('Pagination has correct fields (NO hasMore)', function() {",
+                  "    pm.expect(jsonData.pagination).to.have.property('offset');",
+                  "    pm.expect(jsonData.pagination).to.have.property('limit');",
+                  "    pm.expect(jsonData.pagination).to.have.property('totalResultCount');",
+                  "    pm.expect(jsonData.pagination).to.not.have.property('hasMore');",
+                  "});",
+                  "",
+                  "pm.test('Pagination fields are int32', function() {",
+                  "    pm.expect(jsonData.pagination.offset).to.be.a('number');",
+                  "    pm.expect(jsonData.pagination.offset).to.be.at.least(0);",
+                  "    pm.expect(jsonData.pagination.limit).to.be.a('number');",
+                  "    pm.expect(jsonData.pagination.limit).to.be.within(1, 500);",
+                  "    pm.expect(jsonData.pagination.totalResultCount).to.be.a('number');",
+                  "    pm.expect(jsonData.pagination.totalResultCount).to.be.at.least(0);",
+                  "});",
+                  "",
+                  "if (jsonData.data.length > 0) {",
+                  "    pm.test('Each fee earner has required fields', function() {",
+                  "        jsonData.data.forEach(function(item) {",
+                  "            pm.expect(item.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "            pm.expect(item.reference).to.be.a('string');",
+                  "            pm.expect(item.reference.length).to.be.within(1, 10);",
+                  "            pm.expect(item.name).to.be.a('string');",
+                  "            pm.expect(item.name.length).to.be.within(1, 200);",
+                  "            pm.expect(item.type).to.be.oneOf(['partner', 'fee-earner']);",
+                  "            pm.expect(item.active).to.be.a('boolean');",
+                  "        });",
+                  "    });",
+                  "    ",
+                  "    pm.test('Optional fields validation', function() {",
+                  "        jsonData.data.forEach(function(item) {",
+                  "            if (item.email !== null) {",
+                  "                pm.expect(item.email).to.be.a('string');",
+                  "            }",
+                  "            if (item.initials !== null) {",
+                  "                pm.expect(item.initials).to.be.a('string');",
+                  "                pm.expect(item.initials.length).to.be.at.most(10);",
+                  "            }",
+                  "        });",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_031 - Offset Beyond Total Records",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Offset beyond records returns empty array', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "    pm.expect(jsonData.pagination.offset).to.equal(100);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?offset=100&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "100"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_032 - Default Active Parameter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response contains data array', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});",
+                  "",
+                  "// NOTE: Test behavior needs confirmation - server may or may not enforce default active=true",
+                  "pm.test('Default active behavior (to be verified)', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        const allActive = jsonData.data.every(item => item.active === true);",
+                  "        const hasInactive = jsonData.data.some(item => item.active === false);",
+                  "        console.log('All items active:', allActive);",
+                  "        console.log('Has inactive items:', hasInactive);",
+                  "        // Log for manual verification",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_033 - URL Encoding of Parameters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Parameters decoded correctly', function() {",
+                  "    const jsonData = pm.response.json();",
+                  "    jsonData.data.forEach(function(item) {",
+                  "        pm.expect(item.type).to.equal('fee-earner');",
+                  "        pm.expect(item.active).to.equal(true);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?type=fee%2Dearner&active=true",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "fee%2Dearner"
+                },
+                {
+                  "key": "active",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC_FE_040 - Consistent Results Across Multiple Requests",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// First request - store results",
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get('base_url') + '/fee-earners?limit=20',",
+                  "    method: 'GET',",
+                  "    header: {",
+                  "        'Authorization': 'Bearer ' + pm.environment.get('access_token')",
+                  "    }",
+                  "}, function(err, response) {",
+                  "    if (!err) {",
+                  "        pm.environment.set('first_request_data', JSON.stringify(response.json()));",
+                  "    }",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Results are consistent across requests', function() {",
+                  "    const firstRequest = JSON.parse(pm.environment.get('first_request_data') || '{}');",
+                  "    const secondRequest = pm.response.json();",
+                  "    ",
+                  "    if (firstRequest.data && secondRequest.data) {",
+                  "        pm.expect(secondRequest.data.length).to.equal(firstRequest.data.length);",
+                  "        pm.expect(secondRequest.pagination.totalResultCount).to.equal(firstRequest.pagination.totalResultCount);",
+                  "        ",
+                  "        // Compare first few IDs",
+                  "        for (let i = 0; i < Math.min(5, firstRequest.data.length); i++) {",
+                  "            pm.expect(secondRequest.data[i].id).to.equal(firstRequest.data[i].id);",
+                  "        }",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-earners?limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["fee-earners"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

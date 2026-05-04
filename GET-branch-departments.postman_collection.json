@@ -1,0 +1,1921 @@
+{
+	"info": {
+		"_postman_id": "api-002-branch-departments",
+		"name": "API-002: GET Branch Departments",
+		"description": "Automated test collection for GET /v1/branches/{branchId}/departments API endpoint\n\nThis collection includes 50 comprehensive test cases covering:\n- Positive scenarios\n- Negative validation\n- Security testing\n- Edge cases\n- RFC compliance\n\nBased on OpenAPI spec version 1.0.0",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{accessToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://api.advanced.com",
+			"type": "string"
+		},
+		{
+			"key": "validBranchWithDepts",
+			"value": "6C987EC2-7A47-4737-9B96-9D99CA261E75",
+			"type": "string"
+		},
+		{
+			"key": "validBranchNoDepts",
+			"value": "7D098FD3-8B58-5848-0CA7-AE00DB372F86",
+			"type": "string"
+		},
+		{
+			"key": "validBranchForPagination",
+			"value": "8E109FE4-9C69-6959-1DB8-BF11EC483G97",
+			"type": "string"
+		},
+		{
+			"key": "nonExistentBranch",
+			"value": "99999999-9999-9999-9999-999999999999",
+			"type": "string"
+		},
+		{
+			"key": "accessToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "invalidToken",
+			"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.INVALID_SIGNATURE",
+			"type": "string"
+		},
+		{
+			"key": "tokenWithoutScope",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Setup - Generate OAuth2 Token",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('TC-SETUP-001: OAuth2 token generated successfully', function() {",
+							"    pm.response.to.have.status(200);",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('access_token');",
+							"    pm.expect(jsonData).to.have.property('token_type');",
+							"    pm.expect(jsonData.token_type).to.eql('Bearer');",
+							"    pm.collectionVariables.set('accessToken', jsonData.access_token);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/x-www-form-urlencoded"
+					}
+				],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "grant_type",
+							"value": "client_credentials",
+							"type": "text"
+						},
+						{
+							"key": "client_id",
+							"value": "{{clientId}}",
+							"type": "text"
+						},
+						{
+							"key": "client_secret",
+							"value": "{{clientSecret}}",
+							"type": "text"
+						},
+						{
+							"key": "scope",
+							"value": "pcms:reference:read",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "{{baseUrl}}/oauth2/token",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"oauth2",
+						"token"
+					]
+				},
+				"description": "Setup request to generate OAuth2 access token with required scope"
+			},
+			"response": []
+		},
+		{
+			"name": "01 - Positive Scenarios",
+			"item": [
+				{
+					"name": "TC-BD-001: Retrieve departments for valid branch with departments",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-001: Response status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('TC-BD-001: Response has data array with length > 0', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('data');",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"    pm.expect(jsonData.data.length).to.be.greaterThan(0);",
+									"});",
+									"",
+									"pm.test('TC-BD-001: Each department has required properties with correct types', function() {",
+									"    var jsonData = pm.response.json();",
+									"    jsonData.data.forEach(function(dept) {",
+									"        pm.expect(dept).to.have.property('id');",
+									"        pm.expect(dept.id).to.be.a('number');",
+									"        pm.expect(dept).to.have.property('name');",
+									"        pm.expect(dept.name).to.be.a('string');",
+									"        pm.expect(dept).to.have.property('active');",
+									"        pm.expect(dept.active).to.be.a('boolean');",
+									"    });",
+									"});",
+									"",
+									"pm.test('TC-BD-001: All departments have active=true', function() {",
+									"    var jsonData = pm.response.json();",
+									"    jsonData.data.forEach(function(dept) {",
+									"        pm.expect(dept.active).to.eql(true);",
+									"    });",
+									"});",
+									"",
+									"pm.test('TC-BD-001: Response has pagination object with correct structure', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('pagination');",
+									"    pm.expect(jsonData.pagination).to.have.property('offset');",
+									"    pm.expect(jsonData.pagination).to.have.property('limit');",
+									"    pm.expect(jsonData.pagination).to.have.property('totalResultCount');",
+									"    pm.expect(jsonData.pagination.offset).to.eql(0);",
+									"    pm.expect(jsonData.pagination.limit).to.eql(100);",
+									"});",
+									"",
+									"pm.test('TC-BD-001: Content-Type is application/json', function() {",
+									"    pm.response.to.have.header('Content-Type');",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-002: Retrieve departments for valid branch with no departments",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-002: Response status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('TC-BD-002: Response data array is empty', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"    pm.expect(jsonData.data.length).to.eql(0);",
+									"});",
+									"",
+									"pm.test('TC-BD-002: Pagination totalResultCount equals 0', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.totalResultCount).to.eql(0);",
+									"    pm.expect(jsonData.pagination.offset).to.eql(0);",
+									"    pm.expect(jsonData.pagination.limit).to.eql(100);",
+									"});",
+									"",
+									"pm.test('TC-BD-002: Content-Type is application/json', function() {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchNoDepts}}/departments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchNoDepts}}",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-006: Retrieve departments with default pagination",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-006: Response status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('TC-BD-006: Default pagination offset equals 0', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.offset).to.eql(0);",
+									"});",
+									"",
+									"pm.test('TC-BD-006: Default pagination limit equals 100', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.limit).to.eql(100);",
+									"});",
+									"",
+									"pm.test('TC-BD-006: Data array length <= 100', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.length).to.be.at.most(100);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "02 - Pagination Tests",
+			"item": [
+				{
+					"name": "TC-BD-003: Custom pagination - offset and limit",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-003: Response status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('TC-BD-003: Data array length <= 3', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.length).to.be.at.most(3);",
+									"});",
+									"",
+									"pm.test('TC-BD-003: Pagination offset equals 5', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.offset).to.eql(5);",
+									"});",
+									"",
+									"pm.test('TC-BD-003: Pagination limit equals 3', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.limit).to.eql(3);",
+									"});",
+									"",
+									"pm.test('TC-BD-003: TotalResultCount >= 5', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.totalResultCount).to.be.at.least(5);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchForPagination}}/departments?offset=5&limit=3",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchForPagination}}",
+								"departments"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "5"
+								},
+								{
+									"key": "limit",
+									"value": "3"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-004: Minimum limit value (1)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-004: Response status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('TC-BD-004: Data array length <= 1', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.length).to.be.at.most(1);",
+									"});",
+									"",
+									"pm.test('TC-BD-004: Pagination limit equals 1', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.limit).to.eql(1);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments?limit=1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "1"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-005: Maximum limit value (500)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-005: Response status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('TC-BD-005: Data array length <= 500', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.length).to.be.at.most(500);",
+									"});",
+									"",
+									"pm.test('TC-BD-005: Pagination limit equals 500', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.limit).to.eql(500);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments?limit=500",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "500"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-029: Offset exceeds total records",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-029: Response status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('TC-BD-029: Data array is empty', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.length).to.eql(0);",
+									"});",
+									"",
+									"pm.test('TC-BD-029: Pagination offset equals 100', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.offset).to.eql(100);",
+									"});",
+									"",
+									"pm.test('TC-BD-029: TotalResultCount shows actual total', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.totalResultCount).to.be.at.least(0);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments?offset=100",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "100"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-042: Extremely large offset value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-042: Response status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('TC-BD-042: Data array is empty', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.length).to.eql(0);",
+									"});",
+									"",
+									"pm.test('TC-BD-042: Pagination offset equals 999999999', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.offset).to.eql(999999999);",
+									"});",
+									"",
+									"pm.test('TC-BD-042: TotalResultCount >= 0', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.totalResultCount).to.be.at.least(0);",
+									"});",
+									"",
+									"pm.test('TC-BD-042: Response time < 5000ms', function() {",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments?offset=999999999",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "999999999"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "03 - Parameter Validation (400 Errors)",
+			"item": [
+				{
+					"name": "TC-BD-008: Invalid branchId - too short",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-008: Response status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('TC-BD-008: Content-Type is application/problem+json', function() {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+									"});",
+									"",
+									"pm.test('TC-BD-008: Response has ProblemDetail structure', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('status');",
+									"    pm.expect(jsonData.status).to.eql(400);",
+									"    pm.expect(jsonData).to.have.property('title');",
+									"    pm.expect(jsonData).to.have.property('type');",
+									"    pm.expect(jsonData).to.have.property('detail');",
+									"});",
+									"",
+									"pm.test('TC-BD-008: Detail mentions branchId validation', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.detail.toLowerCase()).to.include('branchid');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/SHORT123/departments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"SHORT123",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-009: Invalid branchId - too long",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-009: Response status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('TC-BD-009: Content-Type is application/problem+json', function() {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+									"});",
+									"",
+									"pm.test('TC-BD-009: Response status equals 400', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.eql(400);",
+									"});",
+									"",
+									"pm.test('TC-BD-009: Detail mentions branchId and maximum length', function() {",
+									"    var jsonData = pm.response.json();",
+									"    var detail = jsonData.detail.toLowerCase();",
+									"    pm.expect(detail).to.satisfy(function(d) {",
+									"        return d.includes('branchid') && (d.includes('maximum') || d.includes('36'));",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/6C987EC2-7A47-4737-9B96-9D99CA261E75-EXTRA-LONG/departments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"6C987EC2-7A47-4737-9B96-9D99CA261E75-EXTRA-LONG",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-011: Invalid limit - negative value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-011: Response status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('TC-BD-011: Content-Type is application/problem+json', function() {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+									"});",
+									"",
+									"pm.test('TC-BD-011: Detail mentions limit parameter validation', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.detail.toLowerCase()).to.include('limit');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments?limit=-1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "-1"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-012: Invalid limit - exceeds maximum (501)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-012: Response status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('TC-BD-012: Content-Type is application/problem+json', function() {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+									"});",
+									"",
+									"pm.test('TC-BD-012: Detail mentions limit and maximum', function() {",
+									"    var jsonData = pm.response.json();",
+									"    var detail = jsonData.detail.toLowerCase();",
+									"    pm.expect(detail).to.satisfy(function(d) {",
+									"        return d.includes('limit') && (d.includes('maximum') || d.includes('500'));",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments?limit=501",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "501"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-013: Invalid limit - zero value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-013: Response status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('TC-BD-013: Content-Type is application/problem+json', function() {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+									"});",
+									"",
+									"pm.test('TC-BD-013: Detail mentions limit and minimum value', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.detail.toLowerCase()).to.include('limit');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments?limit=0",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "0"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-014: Invalid offset - negative value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-014: Response status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('TC-BD-014: Content-Type is application/problem+json', function() {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+									"});",
+									"",
+									"pm.test('TC-BD-014: Detail mentions offset parameter validation', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.detail.toLowerCase()).to.include('offset');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments?offset=-5",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "-5"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-015: Invalid limit - non-numeric value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-015: Response status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('TC-BD-015: Content-Type is application/problem+json', function() {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+									"});",
+									"",
+									"pm.test('TC-BD-015: Detail mentions limit parameter type validation', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.detail.toLowerCase()).to.include('limit');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments?limit=abc",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "abc"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-016: Invalid offset - non-numeric value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-016: Response status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('TC-BD-016: Content-Type is application/problem+json', function() {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+									"});",
+									"",
+									"pm.test('TC-BD-016: Detail mentions offset parameter type validation', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.detail.toLowerCase()).to.include('offset');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments?offset=xyz",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "xyz"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-037: Decimal value for limit parameter",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-037: Response status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('TC-BD-037: Content-Type is application/problem+json', function() {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+									"});",
+									"",
+									"pm.test('TC-BD-037: Detail mentions limit and type validation', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.detail.toLowerCase()).to.include('limit');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments?limit=10.5",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "10.5"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-038: Decimal value for offset parameter",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-038: Response status code is 400', function() {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('TC-BD-038: Content-Type is application/problem+json', function() {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+									"});",
+									"",
+									"pm.test('TC-BD-038: Detail mentions offset and type validation', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.detail.toLowerCase()).to.include('offset');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments?offset=5.5",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "5.5"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "04 - Authentication & Authorization",
+			"item": [
+				{
+					"name": "TC-BD-017: Missing OAuth2 token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-017: Response status code is 401', function() {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test('TC-BD-017: Content-Type is application/problem+json', function() {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+									"});",
+									"",
+									"pm.test('TC-BD-017: Response has ProblemDetail with status=401', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.eql(401);",
+									"    pm.expect(jsonData.title.toLowerCase()).to.include('unauthorized');",
+									"});",
+									"",
+									"pm.test('TC-BD-017: Detail mentions OAuth2 or access token', function() {",
+									"    var jsonData = pm.response.json();",
+									"    var detail = jsonData.detail.toLowerCase();",
+									"    pm.expect(detail).to.satisfy(function(d) {",
+									"        return d.includes('oauth') || d.includes('token') || d.includes('authentication');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-018: Invalid OAuth2 token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-018: Response status code is 401', function() {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test('TC-BD-018: Content-Type is application/problem+json', function() {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+									"});",
+									"",
+									"pm.test('TC-BD-018: Response status equals 401', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.eql(401);",
+									"});",
+									"",
+									"pm.test('TC-BD-018: Detail indicates authentication issue', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.detail).to.exist;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{invalidToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-019: Insufficient permissions - missing required scope",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-019: Response status code is 403', function() {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"",
+									"pm.test('TC-BD-019: Content-Type is application/problem+json', function() {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+									"});",
+									"",
+									"pm.test('TC-BD-019: Response status equals 403', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.eql(403);",
+									"    pm.expect(jsonData.title.toLowerCase()).to.include('forbidden');",
+									"});",
+									"",
+									"pm.test('TC-BD-019: Detail mentions permissions or scope', function() {",
+									"    var jsonData = pm.response.json();",
+									"    var detail = jsonData.detail.toLowerCase();",
+									"    pm.expect(detail).to.satisfy(function(d) {",
+									"        return d.includes('permission') || d.includes('scope') || d.includes('access');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Note: This test requires a token without the 'pcms:reference:read' scope",
+									"// Set the tokenWithoutScope variable in your environment"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenWithoutScope}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-047: Authorization header format - missing Bearer prefix",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-047: Response status code is 401', function() {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test('TC-BD-047: Content-Type is application/problem+json', function() {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+									"});",
+									"",
+									"pm.test('TC-BD-047: Detail mentions authentication or authorization issue', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.detail).to.exist;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{accessToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "05 - Resource Not Found (404)",
+			"item": [
+				{
+					"name": "TC-BD-020: Branch not found - non-existent branchId",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-020: Response status code is 404', function() {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"pm.test('TC-BD-020: Content-Type is application/problem+json', function() {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+									"});",
+									"",
+									"pm.test('TC-BD-020: Response status equals 404', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.eql(404);",
+									"});",
+									"",
+									"pm.test('TC-BD-020: Title contains Not Found or Branch Not Found', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.title.toLowerCase()).to.include('not found');",
+									"});",
+									"",
+									"pm.test('TC-BD-020: Detail mentions branch and branchId', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.detail.toLowerCase()).to.include('branch');",
+									"});",
+									"",
+									"pm.test('TC-BD-020: Instance contains the request path', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.instance).to.include('/departments');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{nonExistentBranch}}/departments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{nonExistentBranch}}",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "06 - Security Tests",
+			"item": [
+				{
+					"name": "TC-BD-041: SQL Injection attempt in branchId",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-041: Response status code is 400 or 404', function() {",
+									"    pm.expect([400, 404]).to.include(pm.response.code);",
+									"});",
+									"",
+									"pm.test('TC-BD-041: Content-Type is application/problem+json', function() {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+									"});",
+									"",
+									"pm.test('TC-BD-041: Response does NOT contain database error messages', function() {",
+									"    var responseText = pm.response.text().toLowerCase();",
+									"    pm.expect(responseText).to.not.include('sql');",
+									"    pm.expect(responseText).to.not.include('database');",
+									"    pm.expect(responseText).to.not.include('syntax error');",
+									"    pm.expect(responseText).to.not.include('query');",
+									"});",
+									"",
+									"pm.test('TC-BD-041: Response indicates parameter validation failure', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.detail).to.exist;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/' OR '1'='1/departments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"' OR '1'='1",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "07 - Schema Validation",
+			"item": [
+				{
+					"name": "TC-BD-023: Verify only active departments are returned",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-023: Response status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('TC-BD-023: Data array has length > 0', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.length).to.be.greaterThan(0);",
+									"});",
+									"",
+									"pm.test('TC-BD-023: All departments have active=true', function() {",
+									"    var jsonData = pm.response.json();",
+									"    jsonData.data.forEach(function(dept) {",
+									"        pm.expect(dept.active).to.eql(true);",
+									"    });",
+									"});",
+									"",
+									"pm.test('TC-BD-023: No departments have active=false', function() {",
+									"    var jsonData = pm.response.json();",
+									"    var inactiveDepts = jsonData.data.filter(d => d.active === false);",
+									"    pm.expect(inactiveDepts.length).to.eql(0);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-025: Verify department object structure",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-025: Response status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('TC-BD-025: Each department has id field (integer)', function() {",
+									"    var jsonData = pm.response.json();",
+									"    jsonData.data.forEach(function(dept) {",
+									"        pm.expect(dept).to.have.property('id');",
+									"        pm.expect(dept.id).to.be.a('number');",
+									"        pm.expect(Number.isInteger(dept.id)).to.be.true;",
+									"    });",
+									"});",
+									"",
+									"pm.test('TC-BD-025: Each department has name field (string, max 255 chars)', function() {",
+									"    var jsonData = pm.response.json();",
+									"    jsonData.data.forEach(function(dept) {",
+									"        pm.expect(dept).to.have.property('name');",
+									"        pm.expect(dept.name).to.be.a('string');",
+									"        pm.expect(dept.name.length).to.be.at.most(255);",
+									"    });",
+									"});",
+									"",
+									"pm.test('TC-BD-025: Each department has active field (boolean)', function() {",
+									"    var jsonData = pm.response.json();",
+									"    jsonData.data.forEach(function(dept) {",
+									"        pm.expect(dept).to.have.property('active');",
+									"        pm.expect(dept.active).to.be.a('boolean');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-026: Verify pagination object structure",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-026: Response status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('TC-BD-026: Pagination object exists', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('pagination');",
+									"});",
+									"",
+									"pm.test('TC-BD-026: Pagination offset is integer >= 0', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.offset).to.be.a('number');",
+									"    pm.expect(Number.isInteger(jsonData.pagination.offset)).to.be.true;",
+									"    pm.expect(jsonData.pagination.offset).to.be.at.least(0);",
+									"});",
+									"",
+									"pm.test('TC-BD-026: Pagination limit is integer between 1-500', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.limit).to.be.a('number');",
+									"    pm.expect(Number.isInteger(jsonData.pagination.limit)).to.be.true;",
+									"    pm.expect(jsonData.pagination.limit).to.be.at.least(1);",
+									"    pm.expect(jsonData.pagination.limit).to.be.at.most(500);",
+									"});",
+									"",
+									"pm.test('TC-BD-026: Pagination totalResultCount is integer >= 0', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.totalResultCount).to.be.a('number');",
+									"    pm.expect(Number.isInteger(jsonData.pagination.totalResultCount)).to.be.true;",
+									"    pm.expect(jsonData.pagination.totalResultCount).to.be.at.least(0);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-027: Verify ProblemDetail structure for errors",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-027: Response status code is 404', function() {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"pm.test('TC-BD-027: Content-Type is application/problem+json', function() {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+									"});",
+									"",
+									"pm.test('TC-BD-027: Response has type field (URI)', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('type');",
+									"    pm.expect(jsonData.type).to.be.a('string');",
+									"    pm.expect(jsonData.type).to.match(/^https?:\\/\\//);",
+									"});",
+									"",
+									"pm.test('TC-BD-027: Response has title field (string)', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('title');",
+									"    pm.expect(jsonData.title).to.be.a('string');",
+									"});",
+									"",
+									"pm.test('TC-BD-027: Response has status field matching HTTP status', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('status');",
+									"    pm.expect(jsonData.status).to.eql(404);",
+									"});",
+									"",
+									"pm.test('TC-BD-027: Response has detail field (string)', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('detail');",
+									"    pm.expect(jsonData.detail).to.be.a('string');",
+									"});",
+									"",
+									"pm.test('TC-BD-027: Response has instance field containing request path', function() {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('instance');",
+									"    pm.expect(jsonData.instance).to.include('/departments');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{nonExistentBranch}}/departments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{nonExistentBranch}}",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-044: Department name maximum length boundary",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-044: Response status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('TC-BD-044: All department names have length <= 255', function() {",
+									"    var jsonData = pm.response.json();",
+									"    var maxLength = 0;",
+									"    jsonData.data.forEach(function(dept) {",
+									"        pm.expect(dept.name.length).to.be.at.most(255);",
+									"        if (dept.name.length > maxLength) {",
+									"            maxLength = dept.name.length;",
+									"        }",
+									"    });",
+									"    console.log('Maximum department name length found: ' + maxLength);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "08 - Edge Cases & RFC Compliance",
+			"item": [
+				{
+					"name": "TC-BD-036: Verify idempotency of GET request",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-036: Response status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Store first response for comparison",
+									"if (!pm.collectionVariables.get('idempotencyTest_response1')) {",
+									"    pm.collectionVariables.set('idempotencyTest_response1', pm.response.json());",
+									"    pm.collectionVariables.set('idempotencyTest_run', 'first');",
+									"} else {",
+									"    var response1 = pm.collectionVariables.get('idempotencyTest_response1');",
+									"    var response2 = pm.response.json();",
+									"    ",
+									"    pm.test('TC-BD-036: Response data arrays have same length', function() {",
+									"        pm.expect(response2.data.length).to.eql(response1.data.length);",
+									"    });",
+									"    ",
+									"    pm.test('TC-BD-036: Response data is identical', function() {",
+									"        pm.expect(JSON.stringify(response2.data)).to.eql(JSON.stringify(response1.data));",
+									"    });",
+									"    ",
+									"    pm.test('TC-BD-036: Pagination values are identical', function() {",
+									"        pm.expect(response2.pagination).to.eql(response1.pagination);",
+									"    });",
+									"    ",
+									"    // Clean up",
+									"    pm.collectionVariables.unset('idempotencyTest_response1');",
+									"    pm.collectionVariables.unset('idempotencyTest_run');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-048: Case insensitivity of UUID in branchId",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-048: Response status code is 200 or 404', function() {",
+									"    pm.expect([200, 404]).to.include(pm.response.code);",
+									"});",
+									"",
+									"if (pm.response.code === 200) {",
+									"    pm.test('TC-BD-048: Valid response structure for lowercase UUID', function() {",
+									"        var jsonData = pm.response.json();",
+									"        pm.expect(jsonData).to.have.property('data');",
+									"        pm.expect(jsonData).to.have.property('pagination');",
+									"    });",
+									"}",
+									"",
+									"// Note: Run this test with uppercase and mixed case UUIDs to verify RFC 4122 compliance"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/6c987ec2-7a47-4737-9b96-9d99ca261e75/departments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"6c987ec2-7a47-4737-9b96-9d99ca261e75",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BD-043: URL encoded characters in branchId",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-043: Response status code is documented', function() {",
+									"    pm.expect([200, 400, 404]).to.include(pm.response.code);",
+									"});",
+									"",
+									"if (pm.response.code === 200) {",
+									"    pm.test('TC-BD-043: Valid response structure - URL decoding handled correctly', function() {",
+									"        var jsonData = pm.response.json();",
+									"        pm.expect(jsonData).to.have.property('data');",
+									"        pm.expect(jsonData).to.have.property('pagination');",
+									"    });",
+									"} else {",
+									"    pm.test('TC-BD-043: Error indicates parameter issue', function() {",
+									"        var jsonData = pm.response.json();",
+									"        pm.expect(jsonData).to.have.property('detail');",
+									"    });",
+									"}",
+									"",
+									"console.log('TC-BD-043: Observed behavior - Status Code:', pm.response.code);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/6C987EC2%2D7A47%2D4737%2D9B96%2D9D99CA261E75/departments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"6C987EC2%2D7A47%2D4737%2D9B96%2D9D99CA261E75",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "09 - Performance Tests",
+			"item": [
+				{
+					"name": "TC-BD-034: Verify response time for successful request",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('TC-BD-034: Response status code is 200', function() {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('TC-BD-034: Response time < 2000ms', function() {",
+									"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+									"});",
+									"",
+									"console.log('TC-BD-034: Actual response time:', pm.response.responseTime, 'ms');"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/branches/{{validBranchWithDepts}}/departments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"branches",
+								"{{validBranchWithDepts}}",
+								"departments"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
