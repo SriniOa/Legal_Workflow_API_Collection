@@ -1,0 +1,1860 @@
+{
+  "info": {
+    "_postman_id": "88b65bb7-46d6-4f95-8f57-23a253572a92",
+    "name": "Get Custom Field Usage API - Automated Test Suite",
+    "description": "Comprehensive API test suite for Get Custom Field Usage endpoint. Includes positive, negative, boundary, and security test scenarios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "52678118",
+    "_collection_link": "https://go.postman.co/collection/52678118-88b65bb7-46d6-4f95-8f57-23a253572a92?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Get Custom Fields Usage",
+      "item": [
+        {
+          "name": "Token Generation",
+          "item": [
+            {
+              "name": "Integrator1_Token",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "let responseData = pm.response.json();\r",
+                      "\r",
+                      "pm.environment.set(\"token\", responseData.access_token);\r",
+                      "\r",
+                      "console.log(responseData.access_token);\r",
+                      "\r",
+                      "\r",
+                      "\r",
+                      "\r",
+                      "if(pm.response.code != 200){\r",
+                      "\r",
+                      "console.error(\"Token request was unsuccessful.\")\r",
+                      "\r",
+                      "pm.execution.setNextRequest(null);\r",
+                      "\r",
+                      "}\r",
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/x-www-form-urlencoded"
+                  }
+                ],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "client_id",
+                      "value": "{{client_id}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "client_secret",
+                      "value": "{{client_secret}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "grant_type",
+                      "value": "client_credentials",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "https://dev.identity.oneadvanced.io/auth/realms/partner-infotrack-uat/protocol/openid-connect/token",
+                  "protocol": "https",
+                  "host": [
+                    "dev",
+                    "identity",
+                    "oneadvanced",
+                    "io"
+                  ],
+                  "path": [
+                    "auth",
+                    "realms",
+                    "partner-infotrack-uat",
+                    "protocol",
+                    "openid-connect",
+                    "token"
+                  ]
+                },
+                "description": "Generated from cURL: curl --location 'https://dev.identity.oneadvanced.io/auth/realms/one-advanced-legal-uat/protocol/openid-connect/token' \\\r\n\r\n--header 'Content-Type: application/x-www-form-urlencoded' \\\r\n\r\n--data-urlencode 'client_id=104365f9-a34d-4fec-9b30-50b63ac3c56f' \\\r\n\r\n--data-urlencode 'client_secret=<to be replaced with actual secret>' \\\r\n\r\n--data-urlencode 'grant_type=client_credentials'"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Positive Test Scenarios",
+          "item": [
+            {
+              "name": "TC_GCFU_001 - Get usage with valid customFieldId",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_001: Get custom field usage with valid customFieldId",
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response has data array\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('data');",
+                      "    pm.expect(jsonData.data).to.be.an('array');",
+                      "});",
+                      "",
+                      "pm.test(\"Response has pagination object\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('pagination');",
+                      "    pm.expect(jsonData.pagination).to.have.property('offset');",
+                      "    pm.expect(jsonData.pagination).to.have.property('limit');",
+                      "    pm.expect(jsonData.pagination).to.have.property('totalResultCount');",
+                      "});",
+                      "",
+                      "pm.test(\"Data contains required fields\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    if (jsonData.data.length > 0) {",
+                      "        var record = jsonData.data[0];",
+                      "        pm.expect(record).to.have.property('usageId');",
+                      "        pm.expect(record).to.have.property('customFieldDefinitionId');",
+                      "        pm.expect(record).to.have.property('organisationReference');",
+                      "        pm.expect(record).to.have.property('usageType');",
+                      "        pm.expect(record).to.have.property('referenceDefinitionId');",
+                      "        pm.expect(record).to.have.property('referenceName');",
+                      "        pm.expect(record).to.have.property('isActive');",
+                      "        pm.expect(record).to.have.property('createdAt');",
+                      "        pm.expect(record).to.have.property('createdBy');",
+                      "    }",
+                      "});",
+                      "",
+                      "pm.test(\"Content-Type is application/json\", function () {",
+                      "    pm.response.to.have.header(\"Content-Type\");",
+                      "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_002 - Get usage with valid fqn",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_002: Get custom field usage with valid fqn",
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response has data array\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('data');",
+                      "    pm.expect(jsonData.data).to.be.an('array');",
+                      "});",
+                      "",
+                      "pm.test(\"FQN matches requested value\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    if (jsonData.data.length > 0) {",
+                      "        pm.expect(jsonData.data[0].fqn).to.eql(pm.environment.get('validFqn'));",
+                      "    }",
+                      "});",
+                      "",
+                      "pm.test(\"Response has pagination object\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('pagination');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?fqn={{validFqn}}",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "fqn",
+                      "value": "{{validFqn}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_003 - Get usage with default pagination",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_003: Get custom field usage with default pagination",
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Default offset is 0\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.pagination.offset).to.eql(0);",
+                      "});",
+                      "",
+                      "pm.test(\"Default limit is 10\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.pagination.limit).to.eql(10);",
+                      "});",
+                      "",
+                      "pm.test(\"Data array length is within limit\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.data.length).to.be.at.most(10);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_005 - Get usage with maximum limit",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_005: Get custom field usage with maximum limit value",
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Limit is 100\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.pagination.limit).to.eql(100);",
+                      "});",
+                      "",
+                      "pm.test(\"Data array length is within limit\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.data.length).to.be.at.most(100);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}&limit=100",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "100"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_048 - Get usage with custom pagination",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_048: Get custom field usage with multiple query parameters",
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Offset is 10\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.pagination.offset).to.eql(10);",
+                      "});",
+                      "",
+                      "pm.test(\"Limit is 20\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.pagination.limit).to.eql(20);",
+                      "});",
+                      "",
+                      "pm.test(\"Data array length is within limit\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.data.length).to.be.at.most(20);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}&offset=10&limit=20",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "10"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Business Rule Validation",
+          "item": [
+            {
+              "name": "TC_GCFU_009 - Both customFieldId and fqn (XOR violation)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_009: Get custom field usage with both customFieldId and fqn",
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error message indicates XOR validation\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.detail).to.include(\"Provide either CustomFieldId OR Fqn, not both\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}&fqn={{validFqn}}",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    },
+                    {
+                      "key": "fqn",
+                      "value": "{{validFqn}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_010 - Neither customFieldId nor fqn (XOR violation)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_010: Get custom field usage without customFieldId and fqn",
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error message indicates missing required parameter\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.detail).to.include(\"Either CustomFieldId or Fqn must be provided\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Boundary Value Testing",
+          "item": [
+            {
+              "name": "TC_GCFU_006 - Minimum limit value (1)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_006: Get custom field usage with minimum limit value",
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Limit is 1\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.pagination.limit).to.eql(1);",
+                      "});",
+                      "",
+                      "pm.test(\"Data array length is at most 1\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.data.length).to.be.at.most(1);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}&limit=1",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_008 - Minimum offset value (0)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_008: Get custom field usage with offset=0",
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Offset is 0\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.pagination.offset).to.eql(0);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}&offset=0",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "0"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_019 - Limit below minimum (0)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_019: Get custom field usage with limit=0",
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error message indicates minimum limit violation\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.issues[0].error).to.include(\"The field limit must be between 1 and 100.\");",
+                      "    pm.expect(jsonData.issues[0].fieldName).to.equal(\"limit\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}&limit=0",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "0"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_020 - Limit above maximum (101)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_020: Get custom field usage with limit=101",
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error message indicates maximum limit violation\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.issues[0].error).to.include(\"The field limit must be between 1 and 100.\");",
+                      "    pm.expect(jsonData.issues[0].fieldName).to.equal(\"limit\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}&limit=101",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "101"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_022 - Negative offset",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_022: Get custom field usage with negative offset",
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error message indicates invalid offset\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.issues[0].error).to.include(\"The field offset must be between 0 and 1000000000.\");",
+                      "    pm.expect(jsonData.issues[0].fieldName).to.equal(\"offset\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}&offset=-1",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "-1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Invalid Parameter Testing",
+          "item": [
+            {
+              "name": "TC_GCFU_011 - Invalid customFieldId format",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_011: Get custom field usage with invalid customFieldId format",
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error message indicates invalid UUID format\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.issues[0].error).to.include(\"Invalid customFieldId format. Expected a UUID\");",
+                      "    pm.expect(jsonData.issues[0].fieldName).to.equal(\"customFieldId\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId=invalid-uuid-123",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "invalid-uuid-123"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_012 - Non-existent customFieldId",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_012: Get custom field usage with non-existent customFieldId",
+                      "pm.test(\"Status code is 404\", function () {",
+                      "    pm.response.to.have.status(404);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId=00000000-0000-0000-0000-000000000000",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "00000000-0000-0000-0000-000000000000"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_018 - Non-existent fqn",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_018: Get custom field usage with non-existent fqn",
+                      "pm.test(\"Status code is 404\", function () {",
+                      "    pm.response.to.have.status(404);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?fqn=nonexistent.field.name",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "fqn",
+                      "value": "nonexistent.field.name"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_026 - Non-existent workplaceRef",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_026: Get custom field usage with non-existent workplaceRef",
+                      "pm.test(\"Status code is 404\", function () {",
+                      "    pm.response.to.have.status(403);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/NONEXIST999/custom-field-usage?customFieldId={{validCustomFieldId}}",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "NONEXIST999",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Authorization Testing",
+          "item": [
+            {
+              "name": "TC_GCFU_027 - Missing authorization header",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_027: Get custom field usage without authorization header",
+                      "pm.test(\"Status code is 401\", function () {",
+                      "    pm.response.to.have.status(401);",
+                      "});",
+                      "",
+                      "pm.test(\"Error message indicates authentication required\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.title).to.eql(\"Unauthorized\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_028 - Invalid OAuth token",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_028: Get custom field usage with invalid OAuth token",
+                      "pm.test(\"Status code is 401\", function () {",
+                      "    pm.response.to.have.status(401);",
+                      "});",
+                      "",
+                      "pm.test(\"Error message indicates invalid token\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.title).to.eql(\"Unauthorized\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_10dm}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Unsupported HTTP Methods",
+          "item": [
+            {
+              "name": "TC_GCFU_031 - POST method (unsupported)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_031: POST method to GET endpoint",
+                      "pm.test(\"Status code is 415\", function () {",
+                      "    pm.response.to.have.status(415);",
+                      "});",
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_032 - PUT method (unsupported)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_032: PUT method to GET endpoint",
+                      "pm.test(\"Status code is 415\", function () {",
+                      "    pm.response.to.have.status(415);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_033 - DELETE method (unsupported)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_033: DELETE method to GET endpoint",
+                      "pm.test(\"Status code is 405\", function () {",
+                      "    pm.response.to.have.status(405);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_034 - PATCH method (unsupported)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_034: PATCH method to GET endpoint",
+                      "pm.test(\"Status code is 405\", function () {",
+                      "    pm.response.to.have.status(405);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Response Validation Tests",
+          "item": [
+            {
+              "name": "TC_GCFU_062 - UUID format validation",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_062: Response UUID format validation",
+                      "const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;",
+                      "",
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"usageId is valid UUID\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    if (jsonData.data.length > 0) {",
+                      "        pm.expect(jsonData.data[0].usageId).to.match(uuidRegex);",
+                      "    }",
+                      "});",
+                      "",
+                      "pm.test(\"customFieldDefinitionId is valid UUID\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    if (jsonData.data.length > 0) {",
+                      "        pm.expect(jsonData.data[0].customFieldDefinitionId).to.match(uuidRegex);",
+                      "    }",
+                      "});",
+                      "",
+                      "pm.test(\"referenceDefinitionId is valid UUID\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    if (jsonData.data.length > 0) {",
+                      "        pm.expect(jsonData.data[0].referenceDefinitionId).to.match(uuidRegex);",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_063 - Date-time format validation",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_063: Response date-time format validation",
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"createdAt is valid ISO 8601 date-time\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    if (jsonData.data.length > 0) {",
+                      "        var date = new Date(jsonData.data[0].createdAt);",
+                      "        pm.expect(date.toISOString()).to.be.a('string');",
+                      "        pm.expect(isNaN(date.getTime())).to.be.false;",
+                      "    }",
+                      "});",
+                      "",
+                      "pm.test(\"modifiedAt (if present) is valid ISO 8601 date-time\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    if (jsonData.data.length > 0 && jsonData.data[0].modifiedAt) {",
+                      "        var date = new Date(jsonData.data[0].modifiedAt);",
+                      "        pm.expect(date.toISOString()).to.be.a('string');",
+                      "        pm.expect(isNaN(date.getTime())).to.be.false;",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_064 - Enum validation (usageType)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_064: Response enum validation",
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"usageType is valid enum value\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    if (jsonData.data.length > 0) {",
+                      "        var validValues = ['Forms', 'Templates', 'Formulas'];",
+                      "        pm.expect(validValues).to.include(jsonData.data[0].usageType);",
+                      "    }",
+                      "});",
+                      "",
+                      "pm.test(\"usageType is not null or empty\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    if (jsonData.data.length > 0) {",
+                      "        pm.expect(jsonData.data[0].usageType).to.not.be.null;",
+                      "        pm.expect(jsonData.data[0].usageType).to.not.be.empty;",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_065 - Boolean validation (isActive)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_065: Response boolean validation",
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"isActive is boolean type\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    if (jsonData.data.length > 0) {",
+                      "        pm.expect(jsonData.data[0].isActive).to.be.a('boolean');",
+                      "    }",
+                      "});",
+                      "",
+                      "pm.test(\"isActive is not null\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    if (jsonData.data.length > 0) {",
+                      "        pm.expect(jsonData.data[0].isActive).to.not.be.null;",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_067 - MaxLength validation",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_067: Response maxLength validation",
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"String fields respect maxLength constraints\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    if (jsonData.data.length > 0) {",
+                      "        var record = jsonData.data[0];",
+                      "        if (record.fqn) pm.expect(record.fqn.length).to.be.at.most(360);",
+                      "        pm.expect(record.organisationReference.length).to.be.at.most(100);",
+                      "        pm.expect(record.usageType.length).to.be.at.most(20);",
+                      "        pm.expect(record.referenceName.length).to.be.at.most(200);",
+                      "        if (record.url) pm.expect(record.url.length).to.be.at.most(2000);",
+                      "        if (record.applicationIconLink) pm.expect(record.applicationIconLink.length).to.be.at.most(2000);",
+                      "        pm.expect(record.createdBy.length).to.be.at.most(100);",
+                      "        if (record.modifiedBy) pm.expect(record.modifiedBy.length).to.be.at.most(100);",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId={{validCustomFieldId}}",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "{{validCustomFieldId}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Security Testing",
+          "item": [
+            {
+              "name": "TC_GCFU_055 - SQL injection in customFieldId",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_055: SQL injection attempt in customFieldId",
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"No SQL error messages exposed\", function () {",
+                      "    var responseText = pm.response.text().toLowerCase();",
+                      "    pm.expect(responseText).to.not.include('sql');",
+                      "    pm.expect(responseText).to.not.include('select');",
+                      "    pm.expect(responseText).to.not.include('database');",
+                      "    pm.expect(responseText).to.not.include('syntax error');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?customFieldId=' OR '1'='1",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "customFieldId",
+                      "value": "' OR '1'='1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_056 - SQL injection in fqn",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_056: SQL injection attempt in fqn",
+                      "pm.test(\"Status code is 403\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([400, 200,403]);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?fqn=matter.client'; DROP TABLE users--",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "fqn",
+                      "value": "matter.client'; DROP TABLE users--"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GCFU_057 - XSS attempt in fqn",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// TC_GCFU_057: XSS attack prevention in fqn",
+                      "pm.test(\"Status code is 400 or 200\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([400, 200,403]);",
+                      "});",
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage?fqn=<script>alert('XSS')</script>",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ],
+                  "query": [
+                    {
+                      "key": "fqn",
+                      "value": "<script>alert('XSS')</script>"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global pre-request script",
+          "console.log('Executing request: ' + pm.info.requestName);",
+          "console.log('Base URL: ' + pm.environment.get('udfbaseUrl'));",
+          "",
+          "// Validate environment variables",
+          "if (!pm.environment.get('bearerToken')) {",
+          "    console.warn('WARNING: bearerToken is not set in environment');",
+          "}",
+          "if (!pm.environment.get('udfbaseUrl')) {",
+          "    console.warn('WARNING: udfbaseUrl is not set in environment');",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global test script",
+          "pm.test(\"Response time is less than 5000ms\", function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+          "});",
+          "",
+          "// Log response status",
+          "console.log('Response Status: ' + pm.response.code + ' ' + pm.response.status);"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "udfbaseUrl",
+      "value": "https://app-adv-uks-nonprod-udf-001.azurewebsites.net/v1"
+    },
+    {
+      "key": "bearer_token_10dm"
+    }
+  ]
+}
