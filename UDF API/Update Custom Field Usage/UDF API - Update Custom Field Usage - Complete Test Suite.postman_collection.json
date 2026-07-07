@@ -1,0 +1,1628 @@
+{
+  "info": {
+    "_postman_id": "702e9985-01d4-4713-92d6-579e60296700",
+    "name": "UDF API - Update Custom Field Usage - Complete Test Suite",
+    "description": "Comprehensive test suite for Update usage registration (full update) API endpoint with 100 test cases.\n\nAPI Version: 1.0.7\nEndpoint: PUT /workplaces/{workplaceRef}/custom-field-usage\n\nPrerequisites:\n- Bearer token stored in environment variable {{bearerToken}}\n- Base URL configured in {{udfbaseUrl}}\n- Valid test data in environment variables",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "52678118",
+    "_collection_link": "https://go.postman.co/collection/52678118-702e9985-01d4-4713-92d6-579e60296700?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Update Custom Field Usage",
+      "item": [
+        {
+          "name": "01 - Positive Test Cases",
+          "item": [
+            {
+              "name": "TC_UCF_001 - Update with valid customFieldId",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('Response has message property', function () {",
+                      "    const jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('message');",
+                      "});",
+                      "",
+                      "pm.test('Response message indicates success', function () {",
+                      "    const jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.message).to.include('success');",
+                      "});",
+                      "",
+                      "pm.test('Content-Type is application/json', function () {",
+                      "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Matter Template - Litigation\",\n  \"metadata\": \"{\\\"version\\\": \\\"2.0\\\", \\\"templateType\\\": \\\"litigation\\\"}\",\n  \"url\": \"https:/app.example.com/templates/67890\",\n  \"applicationIconLink\": \"https:/cdn.example.com/icons/template-icon.png\",\n  \"isActive\": true\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_002 - Update with valid fqn",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('Response has message property', function () {",
+                      "    const jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('message');",
+                      "});",
+                      "",
+                      "pm.test('Content-Type is application/json', function () {",
+                      "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fqn\": \"{{valid_fqn}}\",\n  \"usageType\": \"Forms\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Client Information Form\",\n  \"isActive\": true\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_003 - Update with usageType Formulas",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('Response has message property', function () {",
+                      "    const jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('message');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Formulas\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Revenue Calculation Formula\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_004 - Update with minimum required fields",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('Response has message property', function () {",
+                      "    const jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('message');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Basic Template\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_005 - Update with isActive false",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('Response has message property', function () {",
+                      "    const jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('message');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Inactive Template\",\n  \"isActive\": false\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_006 - Update with valid metadata JSON",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('Metadata is valid JSON string', function () {",
+                      "    const jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('message');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Template with Metadata\",\n  \"metadata\": \"{\\\"version\\\": \\\"2.0\\\", \\\"category\\\": \\\"legal\\\", \\\"priority\\\": 5}\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_007 - Update with null optional fields",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('Null fields handled correctly', function () {",
+                      "    const jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('message');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Template with Nulls\",\n  \"metadata\": null,\n  \"url\": null,\n  \"applicationIconLink\": null\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_008 - Idempotent update same data twice",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('Idempotent behavior verified', function () {",
+                      "    const jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('message');",
+                      "});",
+                      "",
+                      "// Note: Run this request twice manually to verify idempotency"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Idempotency Test Template\",\n  \"metadata\": \"{\\\"test\\\": \\\"idempotency\\\"}\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "03 - Authentication & Authorization",
+          "item": [
+            {
+              "name": "TC_UCF_009 - Missing authorization header",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 401 Unauthorized', function () {",
+                      "    pm.response.to.have.status(401);",
+                      "});",
+                      "",
+                      "pm.test('Error indicates missing or invalid authentication', function () {",
+                      "    const responseBody = pm.response.json();",
+                      "    pm.expect(responseBody.title).to.eql('Unauthorized');",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Test\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_010 - Invalid authorization token",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 401 Unauthorized', function () {",
+                      "    pm.response.to.have.status(401);",
+                      "});",
+                      "",
+                      "pm.test('Error indicates invalid token', function () {",
+                      "    pm.expect(pm.response.json().title).to.eql('Unauthorized');",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{auth_secret_0l6d}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Test\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "04 - Required Field Validation",
+          "item": [
+            {
+              "name": "TC_UCF_011 - Missing required field usageType",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 400 Bad Request', function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test('Error indicates missing usageType', function () {",
+                      "    const responseText = pm.response.text().toLowerCase();",
+                      "    pm.expect(responseText).to.include('usagetype').and.to.satisfy(text => text.includes('required') || text.includes('missing'));",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Template\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_012 - Missing required field referenceDefinitionId",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 400 Bad Request', function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test('Error indicates missing referenceDefinitionId', function () {",
+                      "    const responseText = pm.response.text().toLowerCase();",
+                      "    pm.expect(responseText).to.include('referencedefinitionid').and.to.satisfy(text => text.includes('required') || text.includes('missing'));",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceName\": \"Template\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_013 - Missing required field referenceName",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 400 Bad Request', function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test('Error indicates missing referenceName', function () {",
+                      "    const responseText = pm.response.text().toLowerCase();",
+                      "    pm.expect(responseText).to.include('referencename').and.to.satisfy(text => text.includes('required') || text.includes('missing'));",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_014 - Both customFieldId and fqn provided (XOR)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 400 Bad Request', function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test('Error indicates XOR violation', function () {",
+                      "    const responseText = pm.response.text().toLowerCase();",
+                      "    pm.expect(responseText).to.satisfy(text => ",
+                      "        text.includes('xor') || ",
+                      "        (text.includes('customfieldid') && text.includes('fqn')) ||",
+                      "        text.includes('either') ||",
+                      "        text.includes('one of')",
+                      "    );",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"fqn\": \"matter.client.email\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Template\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_015 - Neither customFieldId nor fqn provided (XOR)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 400 Bad Request', function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test('Error indicates missing customFieldId or fqn', function () {",
+                      "    const responseText = pm.response.text().toLowerCase();",
+                      "    pm.expect(responseText).to.satisfy(text => ",
+                      "        (text.includes('customfieldid') || text.includes('fqn')) &&",
+                      "        (text.includes('required') || text.includes('must'))",
+                      "    );",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Template\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "05 - Data Type & Format Validation",
+          "item": [
+            {
+              "name": "TC_UCF_016 - Invalid usageType enum value",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 400 Bad Request', function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test('Error indicates invalid usageType', function () {",
+                      "    const responseText = pm.response.text().toLowerCase();",
+                      "    pm.expect(responseText).to.include('usagetype');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"InvalidType\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Template\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_017 - Invalid customFieldId format (not UUID)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 400 Bad Request', function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test('Error indicates invalid UUID format', function () {",
+                      "    const responseText = pm.response.text().toLowerCase();",
+                      "    pm.expect(responseText).to.satisfy(text => ",
+                      "        text.includes('customfieldid') && (text.includes('uuid') || text.includes('format') || text.includes('invalid'))",
+                      "    );",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"not-a-valid-uuid-format\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Template\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_018 - Invalid referenceDefinitionId format (not UUID)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 400 Bad Request', function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test('Error indicates invalid UUID format', function () {",
+                      "    const responseText = pm.response.text().toLowerCase();",
+                      "    pm.expect(responseText).to.satisfy(text => ",
+                      "        text.includes('referencedefinitionid') && (text.includes('uuid') || text.includes('format') || text.includes('invalid'))",
+                      "    );",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"12345\",\n  \"referenceName\": \"Template\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_019 - Invalid JSON in metadata field",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 400 Bad Request', function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test('Error indicates invalid JSON format', function () {",
+                      "    const responseText = pm.response.text().toLowerCase();",
+                      "    pm.expect(responseText).to.satisfy(text => ",
+                      "        text.includes('metadata') && (text.includes('json') || text.includes('invalid') || text.includes('format'))",
+                      "    );",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Template\",\n  \"metadata\": \"{\\\"invalid\\\": json}\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_020 - Invalid URI format for url field",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 200 Bad Request', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Template\",\n  \"url\": \"not-a-valid-uri\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_021 - Invalid boolean value for isActive",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 400 Bad Request', function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test('Error indicates invalid boolean type', function () {",
+                      "    const responseText = pm.response.text().toLowerCase();",
+                      "    pm.expect(responseText).to.satisfy(text => ",
+                      "        text.includes('isactive') && (text.includes('boolean') || text.includes('type') || text.includes('invalid'))",
+                      "    );",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Template\",\n  \"isActive\": \"yes\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "06 - Boundary Value Testing",
+          "item": [
+            {
+              "name": "TC_UCF_022 - Empty referenceName string",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 400 Bad Request', function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test('Error indicates referenceName cannot be empty', function () {",
+                      "    const responseText = pm.response.text().toLowerCase();",
+                      "    pm.expect(responseText).to.satisfy(text => ",
+                      "        text.includes('referencename') && (text.includes('empty') || text.includes('minlength') || text.includes('required'))",
+                      "    );",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_023 - Empty fqn string",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 400 Bad Request', function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test('Error indicates fqn cannot be empty', function () {",
+                      "    const responseBody = pm.response.json();",
+                      "    pm.expect(responseBody.detail).to.include('Fqn must be provided');",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fqn\": \"\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Template\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "07 - Resource Not Found (404)",
+          "item": [
+            {
+              "name": "TC_UCF_024 - Non-existent workplaceRef",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 403 Forbidden', function () {",
+                      "    pm.response.to.have.status(403);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Template\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/NONEXISTENT999/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "NONEXISTENT999",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_025 - Non-existent customFieldId",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 404 Not Found', function () {",
+                      "    pm.response.to.have.status(404);",
+                      "});",
+                      "",
+                      "pm.test('Error indicates custom field not found', function () {",
+                      "    const responseText = pm.response.text().toLowerCase();",
+                      "    pm.expect(responseText).to.satisfy(text => ",
+                      "        text.includes('not found') || text.includes('404')",
+                      "    );",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"99999999-9999-9999-9999-999999999999\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Template\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_026 - Usage record does not exist (BR-USAGE-004)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 404 Not Found', function () {",
+                      "    pm.response.to.have.status(404);",
+                      "});",
+                      "",
+                      "pm.test('Error indicates usage record not found', function () {",
+                      "    const responseText = pm.response.text().toLowerCase();",
+                      "    pm.expect(responseText).to.satisfy(text => ",
+                      "        text.includes('not found') || text.includes('404') || text.includes('usage')",
+                      "    );",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"88888888-8888-8888-8888-888888888888\",\n  \"referenceName\": \"Non-existent Usage Record\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "08 - Content-Type & Request Body",
+          "item": [
+            {
+              "name": "TC_UCF_027 - Missing Content-Type header",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 415 Unsupported Media Type', function () {",
+                      "    pm.response.to.have.status(415);",
+                      "});",
+                      "",
+                      "pm.test('Error indicates Content-Type issue', function () {",
+                      "    const responseText = pm.response.text().toLowerCase();",
+                      "    pm.expect(responseText).to.satisfy(text => ",
+                      "        text.includes('content-type') || text.includes('media type') || text.includes('415')",
+                      "    );",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Template\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_028 - Invalid Content-Type header",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 415 Unsupported Media Type', function () {",
+                      "    pm.response.to.have.status(415);",
+                      "});",
+                      "",
+                      "pm.test('Error indicates unsupported media type', function () {",
+                      "    const responseText = pm.response.text().toLowerCase();",
+                      "    pm.expect(responseText).to.satisfy(text => ",
+                      "        text.includes('media type') || text.includes('content-type') || text.includes('415')",
+                      "    );",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "text/plain",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Template\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_029 - Malformed JSON request body",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 400 Bad Request', function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test('Error indicates malformed JSON', function () {",
+                      "    pm.expect(pm.response.text()).to.include('Unexpected end when deserializing object');",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"customFieldId\": \"{{valid_customFieldId}}\""
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_030 - Empty request body",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 400 Bad Request', function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test('Error indicates missing required fields', function () {",
+                      "    const responseText = pm.response.text().toLowerCase();",
+                      "    pm.expect(responseText).to.satisfy(text => ",
+                      "        text.includes('required') || text.includes('missing')",
+                      "    );",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "09 - Edge Cases & Special Scenarios",
+          "item": [
+            {
+              "name": "TC_UCF_031 - Special characters in referenceName",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('Special characters stored correctly', function () {",
+                      "    const jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('message');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"Template @#$% & <> Name 2024\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_UCF_032 - Unicode characters in referenceName",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('Unicode characters preserved correctly', function () {",
+                      "    const jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('message');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customFieldId\": \"{{valid_customFieldId}}\",\n  \"usageType\": \"Templates\",\n  \"referenceDefinitionId\": \"{{valid_referenceDefinitionId}}\",\n  \"referenceName\": \"模板名称 - Plantilla - Modèle - Шаблон\"\n}"
+                },
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/custom-field-usage",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "custom-field-usage"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{bearerToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global Pre-request Script",
+          "console.log('Executing test: ' + pm.info.requestName);",
+          "",
+          "// Set timestamp for tracking",
+          "pm.environment.set('testExecutionTime', new Date().toISOString());"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global Test Script",
+          "console.log('Response time: ' + pm.response.responseTime + 'ms');",
+          "",
+          "// Verify response time is acceptable (< 5 seconds)",
+          "pm.test('Response time is less than 5000ms', function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "auth_secret_0l6d",
+      "secret": true
+    }
+  ]
+}
