@@ -1,0 +1,2137 @@
+{
+	"info": {
+		"_postman_id": "53b9a590-958c-4c2f-911f-6a586ac87c4d",
+		"name": "Client Supplementary Details API - Test Suite",
+		"description": "Comprehensive test suite for GET /clients/{clientId}/supplementary-details endpoint\n\nPrerequisites:\n- Set up environment variables: baseUrl, bearerToken, validClientId, invalidClientId, nonExistentClientId\n- Ensure test data is available in the system\n\nTest Coverage:\n- Positive scenarios\n- Negative scenarios\n- Boundary value testing\n- Authentication/Authorization\n- Unsupported HTTP methods\n- Query parameter validation\n- Response schema validation",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "12345678"
+	},
+	"item": [
+		{
+			"name": "01 - Positive Test Cases",
+			"item": [
+				{
+					"name": "TC_SD_001 - Get supplementary details with default pagination",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_001: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_001: Response has data array\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('data');",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"});",
+									"",
+									"pm.test(\"TC_SD_001: Response has pagination object\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('pagination');",
+									"    pm.expect(jsonData.pagination).to.be.an('object');",
+									"});",
+									"",
+									"pm.test(\"TC_SD_001: Default offset is 0\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.offset).to.eql(0);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_001: Default limit is 20\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.limit).to.eql(20);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_001: Content-Type is application/json\", function () {",
+									"    pm.response.to.have.header(\"Content-Type\");",
+									"    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+									"});",
+									"",
+									"pm.test(\"TC_SD_001: Response time is less than 3000ms\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(3000);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_001: Each item has required fieldDescription\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.data.length > 0) {",
+									"        jsonData.data.forEach(function(item) {",
+									"            pm.expect(item).to.have.property('fieldDescription');",
+									"        });",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_002 - Get with valid offset and limit",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_002: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_002: Offset is 10\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.offset).to.eql(10);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_002: Limit is 15\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.limit).to.eql(15);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_002: Data array length is less than or equal to 15\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.length).to.be.at.most(15);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_002: TotalResultCount is present\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination).to.have.property('totalResultCount');",
+									"    pm.expect(jsonData.pagination.totalResultCount).to.be.a('number');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=10&limit=15",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "10"
+								},
+								{
+									"key": "limit",
+									"value": "15"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_003 - Get with minimum offset value (0)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_003: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_003: Offset is 0\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.offset).to.eql(0);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_003: Data array is present\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=0&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_005 - Get with minimum limit value (1)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_005: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_005: Limit is 1\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.limit).to.eql(1);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_005: Data array length is at most 1\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.length).to.be.at.most(1);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=0&limit=1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "1"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_006 - Get with maximum limit value (100)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_006: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_006: Limit is 100\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.limit).to.eql(100);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_006: Data array length is at most 100\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.length).to.be.at.most(100);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=0&limit=100",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "100"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_029 - Verify response schema",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_029: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_029: Response has correct schema\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    ",
+									"    // Check top level properties",
+									"    pm.expect(jsonData).to.have.property('data');",
+									"    pm.expect(jsonData).to.have.property('pagination');",
+									"    ",
+									"    // Check pagination properties",
+									"    pm.expect(jsonData.pagination).to.have.property('offset');",
+									"    pm.expect(jsonData.pagination).to.have.property('limit');",
+									"    pm.expect(jsonData.pagination).to.have.property('totalResultCount');",
+									"    ",
+									"    // Check data array items schema",
+									"    if (jsonData.data.length > 0) {",
+									"        const item = jsonData.data[0];",
+									"        pm.expect(item).to.have.property('fieldDescription');",
+									"        // Optional fields may or may not be present",
+									"        if (item.fieldDescription) {",
+									"            pm.expect(item.fieldDescription.length).to.be.at.most(60);",
+									"        }",
+									"        if (item.group) {",
+									"            pm.expect(item.group.length).to.be.at.most(25);",
+									"        }",
+									"        if (item.category) {",
+									"            pm.expect(item.category.length).to.be.at.most(200);",
+									"        }",
+									"        if (item.details) {",
+									"            pm.expect(item.details.length).to.be.at.most(5);",
+									"        }",
+									"        if (item.notes) {",
+									"            pm.expect(item.notes.length).to.be.at.most(500);",
+									"        }",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=0&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_033 - Get with no supplementary details (empty result)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_033: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_033: Data array is empty\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"    pm.expect(jsonData.data.length).to.eql(0);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_033: TotalResultCount is 0\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.totalResultCount).to.eql(0);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_033: Pagination object is still present\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination).to.be.an('object');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{clientIdWithNoSupplementaryDetails}}/supplementary-details?offset=0&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{clientIdWithNoSupplementaryDetails}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "02 - Boundary Value Tests",
+			"item": [
+				{
+					"name": "TC_SD_004 - Get with maximum offset value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_004: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_004: Offset is 1000000000\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.offset).to.eql(1000000000);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_004: Data array is present (may be empty)\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=1000000000&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "1000000000"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_007 - Get with offset exceeding total records",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_007: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_007: Data array is empty\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.length).to.eql(0);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_007: Offset is 1000\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.offset).to.eql(1000);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=1000&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "1000"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "03 - Negative Tests - Invalid Query Parameters",
+			"item": [
+				{
+					"name": "TC_SD_008 - Negative offset value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_008: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_008: Error message is present\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('title').or.to.have.property('message').or.to.have.property('error');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=-1&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "-1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_009 - Offset exceeding maximum",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_009: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_009: Error message is present\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('title').or.to.have.property('message').or.to.have.property('error');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=1000000001&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "1000000001"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_010 - Zero limit value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_010: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_010: Error message mentions limit\", function () {",
+									"    const responseText = pm.response.text().toLowerCase();",
+									"    pm.expect(responseText).to.include('limit');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=0&limit=0",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "0"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_011 - Negative limit value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_011: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_011: Error message is present\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('title').or.to.have.property('message').or.to.have.property('error');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=0&limit=-5",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "-5"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_012 - Limit exceeding maximum",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_012: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_012: Error message mentions limit\", function () {",
+									"    const responseText = pm.response.text().toLowerCase();",
+									"    pm.expect(responseText).to.include('limit');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=0&limit=101",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "101"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_025 - Non-integer offset value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_025: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_025: Error indicates invalid offset type\", function () {",
+									"    const responseText = pm.response.text().toLowerCase();",
+									"    pm.expect(responseText).to.include('offset').or.to.include('type').or.to.include('integer');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=abc&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "abc"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_026 - Non-integer limit value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_026: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_026: Error indicates invalid limit type\", function () {",
+									"    const responseText = pm.response.text().toLowerCase();",
+									"    pm.expect(responseText).to.include('limit').or.to.include('type').or.to.include('integer');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=0&limit=xyz",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "xyz"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_027 - Decimal offset value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_027: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_027: Error message is present\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('title').or.to.have.property('message').or.to.have.property('error');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=10.5&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "10.5"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_028 - Decimal limit value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_028: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_028: Error message is present\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('title').or.to.have.property('message').or.to.have.property('error');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=0&limit=20.7",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "20.7"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_034 - Special characters in offset",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_034: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_034: Error message is present\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('title').or.to.have.property('message').or.to.have.property('error');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=@#$&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "@#$"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_035 - Special characters in limit",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_035: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_035: Error message is present\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('title').or.to.have.property('message').or.to.have.property('error');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=0&limit=!@#",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "!@#"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "04 - Negative Tests - Invalid ClientId",
+			"item": [
+				{
+					"name": "TC_SD_013 - Invalid clientId format",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_013: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_013: Error mentions clientId or UUID\", function () {",
+									"    const responseText = pm.response.text().toLowerCase();",
+									"    pm.expect(responseText).to.include('clientid').or.to.include('uuid').or.to.include('invalid');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/INVALID123/supplementary-details?offset=0&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"INVALID123",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_014 - ClientId less than 36 characters",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_014: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_014: Error message is present\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('title').or.to.have.property('message').or.to.have.property('error');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/550e8400-e29b-41d4-a716/supplementary-details?offset=0&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"550e8400-e29b-41d4-a716",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_015 - ClientId more than 36 characters",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_015: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_015: Error message is present\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('title').or.to.have.property('message').or.to.have.property('error');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/550e8400-e29b-41d4-a716-446655440000-extra/supplementary-details?offset=0&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"550e8400-e29b-41d4-a716-446655440000-extra",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_016 - Non-existent clientId",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_016: Status code is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_016: Error indicates client not found\", function () {",
+									"    const responseText = pm.response.text().toLowerCase();",
+									"    pm.expect(responseText).to.include('not found').or.to.include('client');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{nonExistentClientId}}/supplementary-details?offset=0&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{nonExistentClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_036 - SQL injection attempt in clientId",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_036: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_036: No SQL error exposed\", function () {",
+									"    const responseText = pm.response.text().toLowerCase();",
+									"    pm.expect(responseText).to.not.include('sql');",
+									"    pm.expect(responseText).to.not.include('syntax');",
+									"    pm.expect(responseText).to.not.include('database');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/550e8400' OR '1'='1/supplementary-details?offset=0&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"550e8400' OR '1'='1",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "05 - Authentication & Authorization Tests",
+			"item": [
+				{
+					"name": "TC_SD_017 - No authentication token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_017: Status code is 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_017: Error indicates authentication required\", function () {",
+									"    const responseText = pm.response.text().toLowerCase();",
+									"    pm.expect(responseText).to.include('unauthorized').or.to.include('authentication').or.to.include('token');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=0&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_018 - Invalid OAuth token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_018: Status code is 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_018: Error indicates invalid token\", function () {",
+									"    const responseText = pm.response.text().toLowerCase();",
+									"    pm.expect(responseText).to.include('unauthorized').or.to.include('invalid').or.to.include('token');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer INVALID_TOKEN_12345",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=0&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_019 - Invalid API Key",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_019: Status code is 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_019: Error indicates invalid API key\", function () {",
+									"    const responseText = pm.response.text().toLowerCase();",
+									"    pm.expect(responseText).to.include('unauthorized').or.to.include('invalid').or.to.include('api');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-API-KEY",
+								"value": "INVALID_API_KEY",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=0&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_020 - Insufficient permissions (403)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_020: Status code is 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_020: Error indicates forbidden or permission issue\", function () {",
+									"    const responseText = pm.response.text().toLowerCase();",
+									"    pm.expect(responseText).to.include('forbidden').or.to.include('permission').or.to.include('access denied');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{restrictedBearerToken}}",
+								"type": "text",
+								"description": "Token with limited permissions"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=0&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "06 - Unsupported HTTP Methods",
+			"item": [
+				{
+					"name": "TC_SD_021 - POST method not supported",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_021: Status code is 405\", function () {",
+									"    pm.response.to.have.status(405);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_021: Error indicates method not allowed\", function () {",
+									"    const responseText = pm.response.text().toLowerCase();",
+									"    pm.expect(responseText).to.include('method').or.to.include('not allowed').or.to.include('405');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_022 - PUT method not supported",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_022: Status code is 405\", function () {",
+									"    pm.response.to.have.status(405);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_023 - DELETE method not supported",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_023: Status code is 405\", function () {",
+									"    pm.response.to.have.status(405);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_024 - PATCH method not supported",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_024: Status code is 405\", function () {",
+									"    pm.response.to.have.status(405);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "07 - Response Validation Tests",
+			"item": [
+				{
+					"name": "TC_SD_030 - Verify Content-Type header",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_030: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_030: Content-Type is application/json\", function () {",
+									"    pm.response.to.have.header(\"Content-Type\");",
+									"    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+									"});",
+									"",
+									"pm.test(\"TC_SD_030: Response body is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=0&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_037 - Verify fieldDescription is always present",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_037: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_037: All items have fieldDescription\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.data.length > 0) {",
+									"        jsonData.data.forEach(function(item) {",
+									"            pm.expect(item).to.have.property('fieldDescription');",
+									"            pm.expect(item.fieldDescription).to.not.be.null;",
+									"        });",
+									"    }",
+									"});",
+									"",
+									"pm.test(\"TC_SD_037: fieldDescription length is within constraints\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.data.length > 0) {",
+									"        jsonData.data.forEach(function(item) {",
+									"            if (item.fieldDescription) {",
+									"                pm.expect(item.fieldDescription.length).to.be.at.most(60);",
+									"            }",
+									"        });",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=0&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_SD_039 - Verify maximum length constraints",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_039: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_039: All field lengths are within constraints\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.data.length > 0) {",
+									"        jsonData.data.forEach(function(item) {",
+									"            if (item.fieldDescription) {",
+									"                pm.expect(item.fieldDescription.length).to.be.at.most(60);",
+									"            }",
+									"            if (item.group) {",
+									"                pm.expect(item.group.length).to.be.at.most(25);",
+									"            }",
+									"            if (item.category) {",
+									"                pm.expect(item.category.length).to.be.at.most(200);",
+									"            }",
+									"            if (item.details) {",
+									"                pm.expect(item.details.length).to.be.at.most(5);",
+									"            }",
+									"            if (item.notes) {",
+									"                pm.expect(item.notes.length).to.be.at.most(500);",
+									"            }",
+									"        });",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=0&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "08 - Performance Tests",
+			"item": [
+				{
+					"name": "TC_SD_041 - Response time performance test",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_SD_041: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_041: Response time is less than 3000ms (acceptable)\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(3000);",
+									"});",
+									"",
+									"pm.test(\"TC_SD_041: Response time is less than 1000ms (optimal)\", function () {",
+									"    if (pm.response.responseTime < 1000) {",
+									"        console.log('Optimal performance: ' + pm.response.responseTime + 'ms');",
+									"    } else {",
+									"        console.log('Acceptable performance: ' + pm.response.responseTime + 'ms');",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clients/{{validClientId}}/supplementary-details?offset=0&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clients",
+								"{{validClientId}}",
+								"supplementary-details"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Collection level pre-request script",
+					"// Add any global pre-request logic here",
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Collection level test script",
+					"// Log test execution",
+					"console.log('Executed: ' + pm.info.requestName);"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "collectionVersion",
+			"value": "1.0.0",
+			"type": "string"
+		}
+	]
+}

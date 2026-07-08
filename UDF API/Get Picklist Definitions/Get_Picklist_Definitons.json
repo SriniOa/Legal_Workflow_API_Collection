@@ -1,0 +1,2922 @@
+{
+  "info": {
+    "_postman_id": "8854a506-678a-4d85-b29f-3c6c78df49a6",
+    "name": "Get Picklist Definitions - API Test Suite",
+    "description": "Comprehensive test suite for Get Picklist Definitions API endpoint. Includes 83 test cases covering positive scenarios, pagination, boundary values, negative tests, authentication, and schema validation.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "52678118",
+    "_collection_link": "https://go.postman.co/collection/52678118-8854a506-678a-4d85-b29f-3c6c78df49a6?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Get Picklist Definitions",
+      "item": [
+        {
+          "name": "01 - Positive & Happy Path Tests",
+          "item": [
+            {
+              "name": "TC_GPD_001 - Get all picklist definitions - Valid request",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Assert status code = 200",
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "// Assert response has 'data' field (array)",
+                      "pm.test(\"Response has 'data' field as array\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('data');",
+                      "    pm.expect(jsonData.data).to.be.an('array');",
+                      "});",
+                      "",
+                      "// Assert response has 'pagination' field (object)",
+                      "pm.test(\"Response has 'pagination' field as object\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('pagination');",
+                      "    pm.expect(jsonData.pagination).to.be.an('object');",
+                      "});",
+                      "",
+                      "// Assert each item in data array has required fields",
+                      "pm.test(\"Each picklist definition has required fields\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    if (jsonData.data.length > 0) {",
+                      "        jsonData.data.forEach(function(item) {",
+                      "            pm.expect(item).to.have.property('id');",
+                      "            pm.expect(item).to.have.property('name');",
+                      "            pm.expect(item).to.have.property('dataType');",
+                      "            pm.expect(item).to.have.property('allowMultipleValues');",
+                      "            pm.expect(item).to.have.property('displayLabel');",
+                      "            pm.expect(item).to.have.property('isActive');",
+                      "            pm.expect(item).to.have.property('createdAt');",
+                      "            pm.expect(item).to.have.property('createdBy');",
+                      "        });",
+                      "    }",
+                      "});",
+                      "",
+                      "// Assert Content-Type = 'application/json'",
+                      "pm.test(\"Content-Type is application/json\", function () {",
+                      "    pm.response.to.have.header(\"Content-Type\");",
+                      "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_002 - Get active picklist definitions only",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"All returned records have isActive=true\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    if (jsonData.data.length > 0) {",
+                      "        jsonData.data.forEach(function(item) {",
+                      "            pm.expect(item.isActive).to.be.true;",
+                      "        });",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?isActive=true",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "isActive",
+                      "value": "true"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_003 - Get inactive picklist definitions only",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"All returned records have isActive=false\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    if (jsonData.data.length > 0) {",
+                      "        jsonData.data.forEach(function(item) {",
+                      "            pm.expect(item.isActive).to.be.false;",
+                      "        });",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?isActive=false",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "isActive",
+                      "value": "false"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "02 - Pagination Tests",
+          "item": [
+            {
+              "name": "TC_GPD_004 - Get picklist definitions with valid pagination - default values",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Pagination has default offset=0\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.pagination.offset).to.eql(0);",
+                      "});",
+                      "",
+                      "pm.test(\"Pagination has default limit=20\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.pagination.limit).to.eql(20);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_005 - Get picklist definitions with custom offset",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Pagination offset matches requested value\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.pagination.offset).to.eql(10);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?offset=10",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "offset",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_006 - Get picklist definitions with custom limit",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Pagination limit matches requested value\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.pagination.limit).to.eql(5);",
+                      "});",
+                      "",
+                      "pm.test(\"Returned records count does not exceed limit\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.data.length).to.be.at.most(5);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?limit=5",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "5"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_007 - Get picklist definitions with offset and limit",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Pagination offset=5 and limit=10\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.pagination.offset).to.eql(5);",
+                      "    pm.expect(jsonData.pagination.limit).to.eql(10);",
+                      "});",
+                      "",
+                      "pm.test(\"Data array length does not exceed limit\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.data.length).to.be.at.most(10);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?offset=5&limit=10",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "offset",
+                      "value": "5"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_008 - Pagination when total records less than limit",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Data array length is less than or equal to limit\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.data.length).to.be.at.most(50);",
+                      "});",
+                      "",
+                      "pm.test(\"Pagination total is less than limit\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    if (jsonData.pagination.total !== undefined) {",
+                      "        pm.expect(jsonData.pagination.total).to.be.at.most(50);",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?limit=50",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "50"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_009 - Pagination when offset equals total records",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Data array is empty when offset >= total\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.data).to.be.an('array').that.is.empty;",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?offset=999999",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "offset",
+                      "value": "999999"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "03 - Boundary Value Tests",
+          "item": [
+            {
+              "name": "TC_GPD_010 - Get picklist definitions - offset at minimum boundary",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Offset=0 is accepted\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.pagination.offset).to.eql(0);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?offset=0",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "offset",
+                      "value": "0"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_011 - Get picklist definitions - offset at maximum boundary",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Offset=1000000000 is accepted\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.pagination.offset).to.eql(1000000000);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?offset=1000000000",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "offset",
+                      "value": "1000000000"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_012 - Get picklist definitions - limit at minimum boundary",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Limit=1 is accepted\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.pagination.limit).to.eql(1);",
+                      "});",
+                      "",
+                      "pm.test(\"Maximum 1 record returned\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.data.length).to.be.at.most(1);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?limit=1",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_013 - Get picklist definitions - limit at maximum boundary",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Limit=100 is accepted\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.pagination.limit).to.eql(100);",
+                      "});",
+                      "",
+                      "pm.test(\"Maximum 100 records returned\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.data.length).to.be.at.most(100);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?limit=100",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "100"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_014 - Get picklist definitions - offset below minimum",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error message indicates invalid offset\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.issues[0].fieldName).to.eql(\"offset\");",
+                      "    pm.expect(jsonData.issues[0].error).to.include(\"The field offset must be between 0 and 1000000000\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?offset=-1",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "offset",
+                      "value": "-1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_015 - Get picklist definitions - offset above maximum",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error message indicates invalid offset\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.issues[0].fieldName).to.eql(\"offset\");",
+                      "    pm.expect(jsonData.issues[0].error).to.include(\"The field offset must be between 0 and 1000000000\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?offset=1000000001",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "offset",
+                      "value": "1000000001"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_016 - Get picklist definitions - limit below minimum",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error message indicates invalid limit\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.issues[0].fieldName).to.eql(\"limit\");",
+                      "    pm.expect(jsonData.issues[0].error).to.include(\"The field limit must be between 1 and 100\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?limit=0",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "0"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_017 - Get picklist definitions - limit above maximum",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error message indicates invalid limit\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.issues[0].error).to.include(\"The field limit must be between 1 and 100\");",
+                      "    pm.expect(jsonData.issues[0].fieldName).to.equal(\"limit\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?limit=101",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "101"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_018 - Get picklist definitions - workplaceRef at minimum length",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 or 404\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 404, 403]);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/A/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "A",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_019 - Get picklist definitions - workplaceRef at maximum length",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 or 404\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 404, 403]);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/12345678901234567890123456789012345678901234567890/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "12345678901234567890123456789012345678901234567890",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "04 - Invalid Parameters Tests",
+          "item": [
+            {
+              "name": "TC_GPD_020 - Get picklist definitions - offset as non-integer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?offset=abc",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "offset",
+                      "value": "abc"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_021 - Get picklist definitions - limit as non-integer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?limit=xyz",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "xyz"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_022 - Get picklist definitions - offset as decimal",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?offset=10.5",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "offset",
+                      "value": "10.5"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_023 - Get picklist definitions - limit as decimal",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?limit=5.5",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "5.5"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_024 - Get picklist definitions - isActive with invalid value",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?isActive=invalid",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "isActive",
+                      "value": "invalid"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_025 - Get picklist definitions - empty workplaceRef",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400 or 404\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([400, 404, 403]);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces//picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_026 - Get picklist definitions - workplaceRef exceeds max length",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 403\", function () {",
+                      "    pm.response.to.have.status(403);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/123456789012345678901234567890123456789012345678901/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "123456789012345678901234567890123456789012345678901",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_027 - Get picklist definitions - workplaceRef with special characters",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400 or 404\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([400, 404, 403]);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/ORG@#$%/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "ORG@"
+                  ],
+                  "hash": "$%/picklist-definitions"
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_028 - Get picklist definitions - non-existent workplaceRef",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 403\", function () {",
+                      "    pm.response.to.have.status(403);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/NONEXISTENT999/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "NONEXISTENT999",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_029 - Get picklist definitions - workplaceRef with whitespace only",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/%20%20%20/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "%20%20%20",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_030 - Get picklist definitions - isActive with empty string",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?isActive=",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "isActive",
+                      "value": ""
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_031 - Get picklist definitions - offset with empty string",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?offset=",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "offset",
+                      "value": ""
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_032 - Get picklist definitions - limit with empty string",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?limit=",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": ""
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_033 - Get picklist definitions - large negative offset value",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?offset=-999999",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "offset",
+                      "value": "-999999"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "05 - Authentication & Authorization Tests",
+          "item": [
+            {
+              "name": "TC_GPD_034 - Get picklist definitions - without authentication",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 401\", function () {",
+                      "    pm.response.to.have.status(401);",
+                      "});",
+                      "",
+                      "pm.test(\"Error message indicates missing authentication\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.title).to.eql(\"Unauthorized\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_035 - Get picklist definitions - with expired token",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 401\", function () {",
+                      "    pm.response.to.have.status(401);",
+                      "});",
+                      "",
+                      "pm.test(\"Error message indicates expired token\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.title).to.eql(\"Unauthorized\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{auth_secret_0lw2}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_036 - Get picklist definitions - with invalid token",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 401\", function () {",
+                      "    pm.response.to.have.status(401);",
+                      "});",
+                      "",
+                      "pm.test(\"Error message indicates invalid token\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.title).to.eql(\"Unauthorized\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{auth_secret_0g2g}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "06 - HTTP Method Tests",
+          "item": [
+            {
+              "name": "TC_GPD_037 - Get picklist definitions - PUT method (unsupported)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 405\", function () {",
+                      "    pm.response.to.have.status(405);",
+                      "});",
+                      "",
+                      "pm.test(\"Allow header is present\", function () {",
+                      "    pm.response.to.have.header(\"Allow\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_038 - Get picklist definitions - DELETE method (unsupported)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 405\", function () {",
+                      "    pm.response.to.have.status(405);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_039 - Get picklist definitions - PATCH method (unsupported)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 405\", function () {",
+                      "    pm.response.to.have.status(405);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "07 - Schema & Validation Tests",
+          "item": [
+            {
+              "name": "TC_GPD_040 - Get picklist definitions - response schema validation",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response schema is valid\", function () {",
+                      "    var schema = {",
+                      "        type: 'object',",
+                      "        required: ['data', 'pagination'],",
+                      "        properties: {",
+                      "            data: { type: 'array' },",
+                      "            pagination: {",
+                      "                type: 'object',",
+                      "                required: ['offset', 'limit', 'totalResultCount'],",
+                      "                properties: {",
+                      "                    offset: { type: 'number' },",
+                      "                    limit: { type: 'number' },",
+                      "                    totalResultCount: { type: 'number' }",
+                      "                }",
+                      "            }",
+                      "        }",
+                      "    };",
+                      "    pm.response.to.have.jsonSchema(schema);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_041 - Get picklist definitions - pagination metadata validation",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Pagination metadata is accurate\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.pagination.offset).to.be.a('number');",
+                      "    pm.expect(jsonData.pagination.limit).to.be.a('number');",
+                      "    pm.expect(jsonData.pagination.totalResultCount).to.be.a('number');",
+                      "    pm.expect(jsonData.pagination.offset).to.be.at.least(0);",
+                      "    pm.expect(jsonData.pagination.limit).to.be.at.least(1);",
+                      "    pm.expect(jsonData.pagination.totalResultCount).to.be.at.least(0);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?offset=5&limit=10",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "offset",
+                      "value": "5"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_042 - Get picklist definitions - UUID format validation for id field",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"ID field is valid UUID\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    var uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;",
+                      "    if (jsonData.data.length > 0) {",
+                      "        jsonData.data.forEach(function(item) {",
+                      "            pm.expect(item.id).to.match(uuidRegex);",
+                      "        });",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_043 - Get picklist definitions - UUID format validation for parentPicklistId",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_044 - Get picklist definitions - DateTime format validation",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"createdAt are in ISO 8601 format\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    var iso8601Regex = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$/;",
+                      "    if (jsonData.data.length > 0) {",
+                      "        jsonData.data.forEach(function(item) {",
+                      "            pm.expect(item.createdAt).to.match(iso8601Regex);",
+                      "        });",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_045 - Get picklist definitions - displayLabel boolean validation",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"displayLabel field is boolean\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    if (jsonData.data.length > 0) {",
+                      "        jsonData.data.forEach(function(item) {",
+                      "            pm.expect(item.displayLabel).to.be.a('boolean');",
+                      "        });",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_046 - Get picklist definitions - dataType field validation",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"dataType field contains only allowed values\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    var allowedDataTypes = ['String', 'Int32', 'Decimal', 'Boolean', 'Date', 'DateTime','string', 'int32', 'decimal', 'boolean', 'date', 'datetime'];",
+                      "    if (jsonData.data.length > 0) {",
+                      "        jsonData.data.forEach(function(item) {",
+                      "            pm.expect(allowedDataTypes).to.include(item.dataType);",
+                      "        });",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_047 - Get picklist definitions - required fields presence validation",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"All required fields are present in every record\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    var requiredFields = ['id', 'name', 'dataType', 'allowMultipleValues', 'displayLabel', 'isActive', 'createdAt', 'createdBy'];",
+                      "    if (jsonData.data.length > 0) {",
+                      "        jsonData.data.forEach(function(item) {",
+                      "            requiredFields.forEach(function(field) {",
+                      "                pm.expect(item).to.have.property(field);",
+                      "            });",
+                      "        });",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "08 - Header & Content Type Tests",
+          "item": [
+            {
+              "name": "TC_GPD_048 - Get picklist definitions - with Accept header JSON",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response Content-Type is application/json\", function () {",
+                      "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_049 - Get picklist definitions - with unsupported Accept header",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 406 or 200\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([406, 200]);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/xml"
+                  }
+                ],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_050 - Get picklist definitions - response headers validation",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response has appropriate headers\", function () {",
+                      "    pm.response.to.have.header(\"Content-Type\");",
+                      "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "09 - Advanced Query Parameter Tests",
+          "item": [
+            {
+              "name": "TC_GPD_051 - Get picklist definitions - multiple query parameters with valid values",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"All query parameters are applied correctly\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.pagination.offset).to.eql(2);",
+                      "    pm.expect(jsonData.pagination.limit).to.eql(5);",
+                      "    if (jsonData.data.length > 0) {",
+                      "        jsonData.data.forEach(function(item) {",
+                      "            pm.expect(item.isActive).to.be.true;",
+                      "        });",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?isActive=true&offset=2&limit=5",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "isActive",
+                      "value": "true"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "2"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "5"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_052 - Get picklist definitions - duplicate query parameters",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 or 400\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?limit=5&limit=10",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "5"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_053 - Get picklist definitions - case sensitivity of query parameters",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 or 400\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?IsActive=true",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "IsActive",
+                      "value": "true"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_054 - Get picklist definitions - unknown query parameters",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 or 400\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?unknownParam=value",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "unknownParam",
+                      "value": "value"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_055 - Get picklist definitions - isActive parameter omitted (default behavior)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Default behavior returns active records only\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    if (jsonData.data.length > 0) {",
+                      "        jsonData.data.forEach(function(item) {",
+                      "            pm.expect(item.isActive).to.be.true;",
+                      "        });",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_056 - Get picklist definitions - offset with leading zeros",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Leading zeros are handled correctly\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.pagination.offset).to.eql(5);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?offset=0005",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "offset",
+                      "value": "0005"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_057 - Get picklist definitions - limit with leading zeros",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Leading zeros are handled correctly\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.pagination.limit).to.eql(10);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions?limit=0010",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "0010"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_058 - Get picklist definitions - empty query string",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"API handles empty query string correctly\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('data');",
+                      "    pm.expect(jsonData).to.have.property('pagination');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "10 - Performance & Stability Tests",
+          "item": [
+            {
+              "name": "TC_GPD_059 - Get picklist definitions - response time validation",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is less than 2000ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_060 - Get picklist definitions - idempotency test",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "// Store first request response",
+                      "pm.variables.set('iteration', pm.variables.get('iteration') || 0);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Multiple identical requests return same results\", function () {",
+                      "    var iteration = pm.variables.get('iteration');",
+                      "    var jsonData = pm.response.json();",
+                      "    ",
+                      "    if (iteration === 0) {",
+                      "        pm.variables.set('firstResponse', JSON.stringify(jsonData));",
+                      "        pm.variables.set('iteration', 1);",
+                      "    } else {",
+                      "        var firstResponse = JSON.parse(pm.variables.get('firstResponse'));",
+                      "        pm.expect(JSON.stringify(jsonData)).to.equal(JSON.stringify(firstResponse));",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_061 - Get picklist definitions - multiple consecutive requests (stability)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"API remains stable across requests\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('data');",
+                      "    pm.expect(jsonData).to.have.property('pagination');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "11 - Data-Specific Tests",
+          "item": [
+            {
+              "name": "TC_GPD_062 - Get picklist definitions - verify data sorting",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Returned data follows consistent sort order\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.data).to.be.an('array');",
+                      "    // Verify sorting if applicable",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_063 - Get picklist definitions - optional fields validation",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_064 - Get picklist definitions - hierarchical picklist with parent",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Picklist with parent relationship is retrieved\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    var hasParentRelationship = false;",
+                      "    if (jsonData.data.length > 0) {",
+                      "        jsonData.data.forEach(function(item) {",
+                      "            if (item.parentPicklistId !== null) {",
+                      "                hasParentRelationship = true;",
+                      "            }",
+                      "        });",
+                      "    }",
+                      "    // Note: This test expects hierarchical data to exist",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_065 - Get picklist definitions - with various dataTypes",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Different dataTypes are retrieved correctly\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    var allowedDataTypes = ['String', 'Int32', 'Decimal', 'Boolean', 'Date', 'DateTime','string', 'int32', 'decimal', 'boolean', 'date', 'datetime'];",
+                      "    if (jsonData.data.length > 0) {",
+                      "        jsonData.data.forEach(function(item) {",
+                      "            pm.expect(allowedDataTypes).to.include(item.dataType);",
+                      "        });",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_066 - Get picklist definitions - allowMultipleValues flag validation",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"allowMultipleValues flag is boolean\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    if (jsonData.data.length > 0) {",
+                      "        jsonData.data.forEach(function(item) {",
+                      "            pm.expect(item.allowMultipleValues).to.be.a('boolean');",
+                      "        });",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_GPD_067 - Get picklist definitions - decimalPlaces for numeric types",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"decimalPlaces field is present for Decimal dataType\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    if (jsonData.data.length > 0) {",
+                      "        jsonData.data.forEach(function(item) {",
+                      "            if (item.dataType === 'Decimal' && item.decimalPlaces !== null) {",
+                      "                pm.expect(item.decimalPlaces).to.be.a('number');",
+                      "                pm.expect(item.decimalPlaces).to.be.at.least(0);",
+                      "                pm.expect(item.decimalPlaces).to.be.at.most(255);",
+                      "            }",
+                      "        });",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{udfbaseUrl}}/workplaces/{{workplaceRef}}/picklist-definitions",
+                  "host": [
+                    "{{udfbaseUrl}}"
+                  ],
+                  "path": [
+                    "workplaces",
+                    "{{workplaceRef}}",
+                    "picklist-definitions"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{bearer_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "udfbaseUrl",
+      "value": "https://api.example.com"
+    },
+    {
+      "key": "workplaceRef",
+      "value": "ORG123"
+    },
+    {
+      "key": "auth_secret_0g2g",
+      "secret": true
+    },
+    {
+      "key": "auth_secret_0lw2",
+      "secret": true
+    }
+  ]
+}

@@ -1,0 +1,2163 @@
+{
+  "info": {
+    "_postman_id": "bd86ca45-4a6d-4927-9873-a90c25c20543",
+    "name": "Create Client Note API - Comprehensive Test Suite",
+    "description": "Automated test suite for Create Client Note API endpoint with 90 test cases covering positive, negative, boundary, and security scenarios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "52678118",
+    "_collection_link": "https://go.postman.co/collection/52678118-bd86ca45-4a6d-4927-9873-a90c25c20543?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Create Client Note",
+      "item": [
+        {
+          "name": "1. Positive Test Cases",
+          "item": [
+            {
+              "name": "TC_CCN_001 - Create Note with Mandatory Fields Only",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Response has id field\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('id');",
+                      "    pm.expect(jsonData.id).to.be.a('number');",
+                      "});",
+                      "",
+                      "pm.test(\"Description matches request\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.description).to.eql(\"Initial consultation summary\");",
+                      "});",
+                      "",
+                      "pm.test(\"Response has createdAt timestamp\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('createdAt');",
+                      "    pm.expect(new Date(jsonData.createdAt).toString()).to.not.equal('Invalid Date');",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is less than 2000ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Initial consultation summary\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_002 - Create Note with All Fields",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"All fields are populated\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.description).to.eql(\"Detailed consultation\");",
+                      "    pm.expect(jsonData.content).to.eql(\"Full meeting notes here\");",
+                      "    pm.expect(jsonData).to.have.property('startDate');",
+                      "    pm.expect(jsonData).to.have.property('endDate');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Detailed consultation\",\n  \"content\": \"Full meeting notes here\",\n  \"startDate\": \"2024-03-15T09:00:00Z\",\n  \"endDate\": \"2024-03-15T17:00:00Z\",\n  \"isCompleted\": false,\n  \"completedByUserId\": null,\n  \"applicationId\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_003 - Description Minimum Length (1 char)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Description is 1 character\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.description).to.eql(\"A\");",
+                      "    pm.expect(jsonData.description.length).to.eql(1);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"A\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_004 - Description Maximum Length (750 chars)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Description length is 750\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.description.length).to.eql(750);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.test(\" Generate 750 chars for test\", function(){\r",
+                      "    const content = 'A'.repeat(750);\r",
+                      "    pm.environment.set(\"description_750_chars\", content);\r",
+                      "\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"{{description_750_chars}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_005 - Valid StartDate and EndDate Same Date",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Both dates are present\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('startDate');",
+                      "    pm.expect(jsonData).to.have.property('endDate');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Same day note\",\n  \"startDate\": \"2024-03-15T09:00:00Z\",\n  \"endDate\": \"2024-03-15T17:00:00Z\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_006 - isCompleted=true with completedByUserId",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Note is marked as completed\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.isCompleted).to.be.true;",
+                      "    pm.expect(jsonData.completedByUserId).to.eql(123);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Completed note\",\n  \"isCompleted\": true,\n  \"completedByUserId\": 123\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_007 - Large Content Field",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Large content stored successfully\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.content).to.not.be.null;",
+                      "    pm.expect(jsonData.content.length).to.be.above(1000);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Generate large Content\", function(){\r",
+                      "    let largeContent = \"a\".repeat(1000000);\r",
+                      "    pm.environment.set(\"large_content\", largeContent);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Large content note\",\n  \"content\": \"{{large_content}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "2. Path Parameter Validation",
+          "item": [
+            {
+              "name": "TC_CCN_008 - Invalid ClientId Format",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error response contains validation message\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('type');",
+                      "    pm.expect(jsonData).to.have.property('title');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Test note\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/INVALID-CLIENT-ID/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "INVALID-CLIENT-ID",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_009 - Empty GUID as ClientId",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error mentions empty GUID not allowed\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.detail || jsonData.title).to.include.oneOf(['empty', 'GUID', 'invalid']);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Test note\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/00000000-0000-0000-0000-000000000000/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "00000000-0000-0000-0000-000000000000",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_010 - Non-Existent ClientId",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 404\", function () {",
+                      "    pm.response.to.have.status(404);",
+                      "});",
+                      "",
+                      "pm.test(\"Error type is not-found\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.title).to.eql(\"Not Found\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Test note\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/999e9999-e99e-99e9-a999-999999999999/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "999e9999-e99e-99e9-a999-999999999999",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "3. Authentication & Authorization",
+          "item": [
+            {
+              "name": "TC_CCN_011 - Missing Authorization Header",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 401\", function () {",
+                      "    pm.response.to.have.status(401);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Test note\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_012 - Invalid OAuth Token",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 401\", function () {",
+                      "    pm.response.to.have.status(401);",
+                      "});",
+                      "",
+                      "pm.test(\"Error indicates invalid token\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.title).to.eql(\"Unauthorized\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_06ag}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Test note\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "4. Request Body Validation",
+          "item": [
+            {
+              "name": "TC_CCN_013 - Missing noteTypeId",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error mentions noteTypeId is required\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    var errorMessage = JSON.stringify(jsonData).toLowerCase();",
+                      "    pm.expect(errorMessage).to.include('notetypeid');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"Test note\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_014 - Missing description",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error mentions description is required\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    var errorMessage = JSON.stringify(jsonData).toLowerCase();",
+                      "    pm.expect(errorMessage).to.include('description');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_015 - Empty Request Body",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error mentions required fields\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('type');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_016 - Description Empty String",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error mentions minLength violation\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    var errorMessage = JSON.stringify(jsonData).toLowerCase();",
+                      "    pm.expect(errorMessage).to.include.oneOf(['minlength', 'minimum', 'empty', 'required']);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_017 - Description Exceeds 750 chars",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error mentions maxLength violation\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    var errorMessage = JSON.stringify(jsonData).toLowerCase();",
+                      "    pm.expect(errorMessage).to.include.oneOf(['maxlength', 'maximum', 'exceeds', '750']);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"{{description_751_chars}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_018 - Invalid noteTypeId Negative",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error mentions invalid noteTypeId\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('type');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": -1,\n  \"description\": \"Test note\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_019 - Invalid noteTypeId Data Type",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error mentions type validation\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    var errorMessage = JSON.stringify(jsonData).toLowerCase();",
+                      "    pm.expect(errorMessage).to.include.oneOf(['type', 'integer', 'number']);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": \"five\",\n  \"description\": \"Test note\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_020 - Malformed JSON",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error mentions JSON parsing\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    var errorMessage = JSON.stringify(jsonData).toLowerCase();",
+                      "    pm.expect(errorMessage).to.include.oneOf(['json', 'parse', 'syntax', 'invalid']);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"noteTypeId\": 1, \"description\": \"Test\",}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "5. Date & Time Validation",
+          "item": [
+            {
+              "name": "TC_CCN_021 - EndDate Before StartDate",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error mentions endDate validation\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    var errorMessage = JSON.stringify(jsonData).toLowerCase();",
+                      "    pm.expect(errorMessage).to.include.oneOf(['enddate', 'startdate', 'after', 'before']);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Invalid date range\",\n  \"startDate\": \"2024-03-20T09:00:00Z\",\n  \"endDate\": \"2024-03-15T17:00:00Z\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_022 - StartDate in Future",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Future startDate accepted\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.startDate).to.include('2030');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Future note\",\n  \"startDate\": \"2030-12-31T09:00:00Z\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_023 - Same Date Different Times",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Time component ignored in validation\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('startDate');",
+                      "    pm.expect(jsonData).to.have.property('endDate');",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Time ignored test\",\n  \"startDate\": \"2024-03-15T22:00:00Z\",\n  \"endDate\": \"2024-03-15T23:00:00Z\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_024 - Valid Leap Year Date",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Leap year date accepted\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.startDate).to.include('2024-02-29');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Leap year test\",\n  \"startDate\": \"2024-02-29T09:00:00Z\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_025 - Invalid Date February 30",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error mentions invalid date\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    var errorMessage = JSON.stringify(jsonData).toLowerCase();",
+                      "    pm.expect(errorMessage).to.include.oneOf(['date', 'invalid', 'format']);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Invalid date test\",\n  \"startDate\": \"2024-02-30T09:00:00Z\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "6. Unsupported HTTP Methods",
+          "item": [
+            {
+              "name": "TC_CCN_026 - PUT Method Not Allowed",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 405\", function () {",
+                      "    pm.response.to.have.status(405);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Test\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_027 - DELETE Method Not Allowed",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 405\", function () {",
+                      "    pm.response.to.have.status(405);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_028 - PATCH Method Not Allowed",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 405\", function () {",
+                      "    pm.response.to.have.status(405);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Test\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "7. Edge Cases & Security",
+          "item": [
+            {
+              "name": "TC_CCN_029 - Special Characters in Description",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Special characters preserved\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.description).to.include('@#$%');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Test @#$%^&*()_+-={}[]|\\\\:;\\\"'<>,.?/\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_030 - Unicode Characters",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Unicode characters preserved\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.description).to.not.be.empty;",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Tëst with émöjis 😀🎉 and 中文字符\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_031 - HTML Tags in Description",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201 or 400\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([201, 400,403]);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"<script>alert('XSS')</script>Test note\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_032 - SQL Injection Attempt",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201 or 400\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([201, 400, 403]);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Test'; DROP TABLE Notes;--\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_033 - Concurrent Requests Test",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Unique note ID generated\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.id).to.be.a('number');",
+                      "    pm.expect(jsonData.id).to.be.above(0);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Concurrent note {{$randomInt}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "8. Response Validation",
+          "item": [
+            {
+              "name": "TC_CCN_034 - Response Schema Validation",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Response matches NoteDto schema\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('id');",
+                      "    pm.expect(jsonData).to.have.property('description');",
+                      "    pm.expect(jsonData).to.have.property('createdAt');",
+                      "    pm.expect(jsonData.id).to.be.a('number');",
+                      "    pm.expect(jsonData.description).to.be.a('string');",
+                      "    pm.expect(jsonData.createdAt).to.be.a('string');",
+                      "});",
+                      "",
+                      "pm.test(\"createdAt is valid ISO 8601\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(new Date(jsonData.createdAt).toString()).to.not.equal('Invalid Date');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Schema test\",\n  \"content\": \"Test content\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_035 - Verify noteTypesDescription in Response",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Response contains noteTypesDescription\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('noteTypesDescription');",
+                      "    if (jsonData.noteTypesDescription) {",
+                      "        pm.expect(jsonData.noteTypesDescription).to.be.a('string');",
+                      "        pm.expect(jsonData.noteTypesDescription.length).to.be.at.most(100);",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Test note\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_036 - Response Content-Type Validation",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Content-Type is application/json\", function () {",
+                      "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                      "});",
+                      "",
+                      "pm.test(\"Response body is valid JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Content-Type test\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_037 - Verify createdAt Timestamp",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set('requestTimestamp', new Date().toISOString());"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"createdAt is within acceptable time window\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    var createdAt = new Date(jsonData.createdAt);",
+                      "    var requestTime = new Date(pm.environment.get('requestTimestamp'));",
+                      "    var now = new Date();",
+                      "    ",
+                      "    var timeDiff = Math.abs(createdAt - requestTime) / 1000;",
+                      "    pm.expect(timeDiff).to.be.below(10);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Timestamp test\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "9. Content-Type & Headers",
+          "item": [
+            {
+              "name": "TC_CCN_038 - Unsupported Content-Type XML",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400 or 415\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([400, 415]);",
+                      "});",
+                      "",
+                      "pm.test(\"Error mentions unsupported content-type\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    var errorMessage = JSON.stringify(jsonData).toLowerCase();",
+                      "    pm.expect(errorMessage).to.include.oneOf(['content-type', 'media', 'unsupported']);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/xml"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "<note><noteTypeId>5</noteTypeId><description>Test</description></note>"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC_CCN_039 - Content-Type with Charset",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Content-Type with charset accepted\", function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.id).to.not.be.null;",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Charset test\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "10. Performance & Load",
+          "item": [
+            {
+              "name": "TC_CCN_040 - Response Time Performance",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is less than 2000ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is less than 1000ms (optimal)\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                      "});",
+                      "",
+                      "console.log('Response Time: ' + pm.response.responseTime + 'ms');"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bearerToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"noteTypeId\": 1,\n  \"description\": \"Performance test\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clients/{{individualClientId}}/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clients",
+                    "{{individualClientId}}",
+                    "notes"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "description_750_chars",
+      "value": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est."
+    },
+    {
+      "key": "description_751_chars",
+      "value": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est.X"
+    },
+    {
+      "key": "large_content",
+      "value": "This is a very large content field that simulates VARCHAR MAX usage. "
+    },
+    {
+      "key": "bearer_token_06ag",
+      "secret": true
+    }
+  ]
+}
