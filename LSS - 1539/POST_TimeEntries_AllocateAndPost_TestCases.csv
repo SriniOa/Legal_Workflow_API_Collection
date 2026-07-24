@@ -1,0 +1,859 @@
+Test Case ID,Test Case Name,Test Summary,Pre-Requisites,Test Steps,Expected Result,Expected Status Code,Automation Assertion
+TC_AP_001,Allocate and Post Single Time Entry - Valid Request,"Verify that a single unallocated time entry can be successfully allocated to an active matter and posted to accounts","1. Valid OAuth/API Key authentication token available
+2. At least one unallocated time entry exists in dbo.TimeUnAlloc
+3. Target matter exists and is active (not archived, not completed, not marked for archiving)
+4. Posting date falls within an open accounting period for the relevant branch
+5. If matter has WorkType configured, billing code category matches matter's WorkType BillingCodeCategoryId","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header (OAuth/API Key)
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","Response body contains:
+- message: ""Time entries allocated and posted successfully""
+- allocatedCount: 1
+- skippedCount: 0
+- skipped: null
+Time entry moved from dbo.TimeUnAlloc to dbo.Time with TimePostedToAccounts set to posting date",201,"Assert status code = 201
+Assert response.allocatedCount = 1
+Assert response.skippedCount = 0
+Assert response.skipped = null
+Assert response.message contains ""successfully"""
+TC_AP_002,Allocate and Post Multiple Time Entries - Valid Request,"Verify that multiple unallocated time entries can be successfully allocated to an active matter and posted to accounts","1. Valid OAuth/API Key authentication token available
+2. At least three unallocated time entries exist in dbo.TimeUnAlloc (e.g., IDs: 101, 102, 103)
+3. Target matter exists and is active
+4. Posting date falls within an open accounting period
+5. If matter has WorkType configured, all billing code categories match","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101, 102, 103], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","Response body contains:
+- message: ""Time entries allocated and posted successfully""
+- allocatedCount: 3
+- skippedCount: 0
+- skipped: null
+All three time entries moved from dbo.TimeUnAlloc to dbo.Time",201,"Assert status code = 201
+Assert response.allocatedCount = 3
+Assert response.skippedCount = 0
+Assert response.skipped = null"
+TC_AP_003,Partial Success - Some Entries Not Found,"Verify that API handles partial success when some time entry IDs don't exist in dbo.TimeUnAlloc","1. Valid authentication token available
+2. At least one valid unallocated time entry exists (e.g., ID: 101)
+3. At least one non-existent time entry ID (e.g., ID: 999)
+4. Target matter exists and is active
+5. Posting date is valid","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101, 999], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","Response body contains:
+- message: ""Allocated 1 entry/entries, skipped 1""
+- allocatedCount: 1
+- skippedCount: 1
+- skipped: [{""timeId"": 999, ""reason"": ""Time entry not found""}]
+Valid entry is allocated, non-existent entry is skipped",201,"Assert status code = 201
+Assert response.allocatedCount = 1
+Assert response.skippedCount = 1
+Assert response.skipped is not null
+Assert response.skipped[0].timeId = 999
+Assert response.skipped[0].reason = ""Time entry not found"""
+TC_AP_004,Partial Success - Already Allocated and Posted Entry,"Verify that API handles partial success when some entries are already allocated and posted","1. Valid authentication token available
+2. At least one valid unallocated time entry exists (e.g., ID: 101)
+3. At least one already allocated and posted time entry (e.g., ID: 200) with TimePostedToAccounts not blank
+4. Target matter exists and is active
+5. Posting date is valid","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101, 200], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","Response body contains:
+- message: ""Allocated 1 entry/entries, skipped 1""
+- allocatedCount: 1
+- skippedCount: 1
+- skipped: [{""timeId"": 200, ""reason"": ""Already allocated and posted""}]",201,"Assert status code = 201
+Assert response.allocatedCount = 1
+Assert response.skippedCount = 1
+Assert response.skipped[0].reason = ""Already allocated and posted"""
+TC_AP_005,All Entries Skipped - No Valid Entries,"Verify that API handles scenario when all provided time entry IDs are invalid or already posted","1. Valid authentication token available
+2. All provided time entry IDs either don't exist or are already posted (e.g., IDs: 999, 998)
+3. Target matter exists and is active
+4. Posting date is valid","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [999, 998], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","Response body contains:
+- message: ""No valid entries to allocate""
+- allocatedCount: 0
+- skippedCount: 2
+- skipped: Array with both entries and their skip reasons",201,"Assert status code = 201
+Assert response.allocatedCount = 0
+Assert response.skippedCount = 2
+Assert response.skipped.length = 2
+Assert response.message contains ""No valid entries"""
+TC_AP_006,Invalid Request - Missing Required Field unallocatedTimeEntryIds,"Verify that API returns 400 Bad Request when unallocatedTimeEntryIds field is missing from request body","1. Valid authentication token available
+2. Valid matter ID available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response contains error details indicating required field is missing",400,"Assert status code = 400
+Assert response contains error message about missing required field
+Assert response.type or response.title indicates validation error"
+TC_AP_007,Invalid Request - Missing Required Field matterId,"Verify that API returns 400 Bad Request when matterId field is missing from request body","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response contains error details indicating matterId is required",400,"Assert status code = 400
+Assert response contains error message about missing matterId
+Assert response indicates validation error"
+TC_AP_008,Invalid Request - Missing Required Field postingDate,"Verify that API returns 400 Bad Request when postingDate field is missing from request body","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid matter ID available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6""}","API returns 400 Bad Request error
+Response contains error details indicating postingDate is required",400,"Assert status code = 400
+Assert response contains error message about missing postingDate
+Assert response indicates validation error"
+TC_AP_009,Invalid Request - Empty unallocatedTimeEntryIds Array,"Verify that API returns 400 Bad Request when unallocatedTimeEntryIds is an empty array (minItems: 1 validation)","1. Valid authentication token available
+2. Valid matter ID available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates validation error for minItems constraint (array must have at least 1 item)",400,"Assert status code = 400
+Assert response contains error message about minimum array items
+Assert response indicates validation error"
+TC_AP_010,Invalid Request - Invalid Data Type for unallocatedTimeEntryIds (String Instead of Array),"Verify that API returns 400 Bad Request when unallocatedTimeEntryIds is provided as string instead of array","1. Valid authentication token available
+2. Valid matter ID available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": ""101"", ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates type validation error (expected array, received string)",400,"Assert status code = 400
+Assert response contains error message about invalid data type
+Assert response indicates unallocatedTimeEntryIds must be array"
+TC_AP_011,Invalid Request - Invalid Data Type for unallocatedTimeEntryIds Elements (String Instead of Integer),"Verify that API returns 400 Bad Request when unallocatedTimeEntryIds contains string values instead of integers","1. Valid authentication token available
+2. Valid matter ID available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [""101"", ""102""], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates type validation error (expected integer, received string)",400,"Assert status code = 400
+Assert response contains error message about invalid element data type
+Assert response indicates array elements must be integers"
+TC_AP_012,Invalid Request - Invalid matterId Format (Not a Valid UUID),"Verify that API returns 400 Bad Request when matterId is not a valid UUID format","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""invalid-uuid-format"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates format validation error for matterId (expected UUID format)",400,"Assert status code = 400
+Assert response contains error message about invalid UUID format
+Assert response indicates matterId validation failed"
+TC_AP_013,Invalid Request - Invalid postingDate Format (Not ISO 8601),"Verify that API returns 400 Bad Request when postingDate is not in valid ISO 8601 date-time format","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid matter ID available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11""}","API returns 400 Bad Request error
+Response indicates format validation error for postingDate (expected ISO 8601 date-time format)",400,"Assert status code = 400
+Assert response contains error message about invalid date-time format
+Assert response indicates postingDate must be ISO 8601 format"
+TC_AP_014,Invalid Request - Negative Integer in unallocatedTimeEntryIds,"Verify that API handles negative integers in unallocatedTimeEntryIds array appropriately","1. Valid authentication token available
+2. Valid matter ID available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [-1, 101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request or treats negative ID as not found
+If 400: Response indicates invalid value for time entry ID
+If 201: Negative ID appears in skipped array with reason ""Time entry not found""",400 or 201,"Assert status code = 400 OR (status code = 201 AND response.skipped contains entry with timeId = -1)
+Assert appropriate error handling for negative integers"
+TC_AP_015,Invalid Request - Zero in unallocatedTimeEntryIds,"Verify that API handles zero value in unallocatedTimeEntryIds array appropriately","1. Valid authentication token available
+2. Valid matter ID available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [0, 101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request or treats zero as not found
+If 400: Response indicates invalid value for time entry ID
+If 201: Zero appears in skipped array with reason ""Time entry not found""",400 or 201,"Assert status code = 400 OR (status code = 201 AND response.skipped contains entry with timeId = 0)
+Assert appropriate error handling for zero value"
+TC_AP_016,Invalid Request - Maximum Integer Value in unallocatedTimeEntryIds,"Verify that API handles maximum int32 value (2147483647) in unallocatedTimeEntryIds array","1. Valid authentication token available
+2. Valid matter ID available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [2147483647], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API accepts the request and processes it
+Maximum value is treated as valid integer
+Response shows entry in skipped array if not found, or allocates if exists",201,"Assert status code = 201
+Assert API processes maximum int32 value without error
+Assert response.skippedCount = 1 (assuming ID doesn't exist)
+Assert response.skipped[0].timeId = 2147483647"
+TC_AP_017,Invalid Request - Value Exceeding Maximum int32 in unallocatedTimeEntryIds,"Verify that API returns 400 Bad Request when value exceeds maximum int32 (2147483648)","1. Valid authentication token available
+2. Valid matter ID available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [2147483648], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates value exceeds int32 range",400,"Assert status code = 400
+Assert response contains error message about value exceeding int32 range"
+TC_AP_018,Business Rule Validation - Matter Not Found,"Verify that API returns 404 Not Found when provided matterId does not exist in the system","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid posting date available
+4. matterId used does not exist in system (e.g., ""00000000-0000-0000-0000-000000000000"")","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""00000000-0000-0000-0000-000000000000"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 404 Not Found error
+Response indicates matter not found",404,"Assert status code = 404
+Assert response contains error message about matter not found
+Assert response.type or response.title indicates resource not found"
+TC_AP_019,Business Rule Validation - Matter is Archived,"Verify that API returns 400 Bad Request when target matter is archived","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid posting date available
+4. Target matter exists but is archived","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""<archived-matter-id>"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates matter is archived and cannot accept time allocations",400,"Assert status code = 400
+Assert response contains error message about matter being archived
+Assert response indicates business rule violation"
+TC_AP_020,Business Rule Validation - Matter is Completed,"Verify that API returns 400 Bad Request when target matter is completed","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid posting date available
+4. Target matter exists but is marked as completed","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""<completed-matter-id>"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates matter is completed and cannot accept time allocations",400,"Assert status code = 400
+Assert response contains error message about matter being completed
+Assert response indicates business rule violation"
+TC_AP_021,Business Rule Validation - Matter Marked for Archiving,"Verify that API returns 400 Bad Request when target matter is marked for archiving","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid posting date available
+4. Target matter exists but is marked for archiving","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""<matter-marked-for-archiving-id>"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates matter is marked for archiving and cannot accept time allocations",400,"Assert status code = 400
+Assert response contains error message about matter marked for archiving
+Assert response indicates business rule violation"
+TC_AP_022,Business Rule Validation - Billing Code Category Mismatch with Matter WorkType,"Verify that API returns 400 Bad Request when matter has WorkType configured and time entry's BillingCodeId category doesn't match matter's WorkType BillingCodeCategoryId","1. Valid authentication token available
+2. Valid unallocated time entry exists with BillingCodeId that has different category than matter's WorkType
+3. Valid posting date available
+4. Target matter is active and has WorkType configured","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [<entry-with-mismatched-billing-code>], ""matterId"": ""<matter-with-worktype-id>"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates billing code category mismatch with matter's WorkType",400,"Assert status code = 400
+Assert response contains error message about billing code category mismatch
+Assert response indicates validation failed for WorkType requirement"
+TC_AP_023,Business Rule Validation - Time Entry with No BillingCodeId When Matter Has WorkType,"Verify that API returns 400 Bad Request when matter has WorkType configured and time entry has no BillingCodeId set","1. Valid authentication token available
+2. Valid unallocated time entry exists with no BillingCodeId set (null/blank)
+3. Valid posting date available
+4. Target matter is active and has WorkType configured","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [<entry-with-no-billing-code>], ""matterId"": ""<matter-with-worktype-id>"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates time entry must have BillingCodeId when matter has WorkType configured",400,"Assert status code = 400
+Assert response contains error message about missing BillingCodeId
+Assert response indicates validation failed for WorkType requirement"
+TC_AP_024,Business Rule Validation - PostingDate Outside Open Accounting Period,"Verify that API returns 400 Bad Request when postingDate does not fall within an open accounting period for the relevant branch","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid matter ID available
+4. postingDate falls outside open accounting period (e.g., past closed period or future unopened period)","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2020-01-01T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates posting date is outside open accounting period",400,"Assert status code = 400
+Assert response contains error message about accounting period
+Assert response indicates posting date validation failed"
+TC_AP_025,Authentication - Missing Authorization Header,"Verify that API returns 401 Unauthorized when Authorization header is missing","1. Valid unallocated time entry IDs available
+2. Valid matter ID available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. DO NOT set Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 401 Unauthorized error
+Response indicates authentication is required",401,"Assert status code = 401
+Assert response contains error message about missing or invalid authentication
+Assert response.type or response.title indicates authentication error"
+TC_AP_026,Authentication - Invalid OAuth Token,"Verify that API returns 401 Unauthorized when provided OAuth token is invalid or expired","1. Valid unallocated time entry IDs available
+2. Valid matter ID available
+3. Valid posting date available
+4. Invalid or expired OAuth token","1. Send POST request to /time-entries/allocate-and-post
+2. Set Authorization header with invalid OAuth token
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 401 Unauthorized error
+Response indicates token is invalid or expired",401,"Assert status code = 401
+Assert response contains error message about invalid or expired token"
+TC_AP_027,Authentication - Invalid API Key,"Verify that API returns 401 Unauthorized when provided API Key is invalid","1. Valid unallocated time entry IDs available
+2. Valid matter ID available
+3. Valid posting date available
+4. Invalid API Key","1. Send POST request to /time-entries/allocate-and-post
+2. Set Authorization header with invalid API Key
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 401 Unauthorized error
+Response indicates API Key is invalid",401,"Assert status code = 401
+Assert response contains error message about invalid API Key"
+TC_AP_028,Authorization - Insufficient Permissions,"Verify that API returns 403 Forbidden when authenticated user lacks permissions to allocate and post time entries","1. Valid authentication token with limited permissions (no access to time allocation operations)
+2. Valid unallocated time entry IDs available
+3. Valid matter ID available
+4. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set Authorization header with token having insufficient permissions
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 403 Forbidden error
+Response indicates user lacks required permissions",403,"Assert status code = 403
+Assert response contains error message about insufficient permissions
+Assert response.type or response.title indicates authorization error"
+TC_AP_029,Content-Type Validation - Missing Content-Type Header,"Verify that API returns 415 Unsupported Media Type when Content-Type header is missing","1. Valid authentication token available
+2. Valid request payload available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. DO NOT set Content-Type header
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 415 Unsupported Media Type error
+Response indicates Content-Type header is required",415,"Assert status code = 415
+Assert response contains error message about missing or unsupported Content-Type"
+TC_AP_030,Content-Type Validation - Invalid Content-Type (application/xml),"Verify that API returns 415 Unsupported Media Type when Content-Type is not application/json","1. Valid authentication token available
+2. Valid request payload available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/xml
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 415 Unsupported Media Type error
+Response indicates only application/json is supported",415,"Assert status code = 415
+Assert response contains error message about unsupported media type"
+TC_AP_031,Content-Type Validation - Invalid Content-Type (text/plain),"Verify that API returns 415 Unsupported Media Type when Content-Type is text/plain","1. Valid authentication token available
+2. Valid request payload available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: text/plain
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 415 Unsupported Media Type error
+Response indicates only application/json is supported",415,"Assert status code = 415
+Assert response contains error message about unsupported media type"
+TC_AP_032,Malformed JSON - Invalid JSON Syntax,"Verify that API returns 400 Bad Request when request body contains malformed JSON","1. Valid authentication token available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""","API returns 400 Bad Request error
+Response indicates JSON parsing error",400,"Assert status code = 400
+Assert response contains error message about malformed JSON or parsing error"
+TC_AP_033,Malformed JSON - Extra Comma in Array,"Verify that API returns 400 Bad Request when JSON contains trailing comma in array","1. Valid authentication token available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101, 102,], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates JSON parsing error due to trailing comma",400,"Assert status code = 400
+Assert response contains error message about JSON syntax error"
+TC_AP_034,Empty Request Body,"Verify that API returns 400 Bad Request when request body is completely empty","1. Valid authentication token available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: (empty)","API returns 400 Bad Request error
+Response indicates request body is required",400,"Assert status code = 400
+Assert response contains error message about missing or empty request body"
+TC_AP_035,Null Request Body,"Verify that API returns 400 Bad Request when request body is null","1. Valid authentication token available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: null","API returns 400 Bad Request error
+Response indicates request body must be an object with required fields",400,"Assert status code = 400
+Assert response contains error message about invalid request body"
+TC_AP_036,Extra Unexpected Fields in Request Body,"Verify that API handles or rejects request when unexpected additional fields are present in request body","1. Valid authentication token available
+2. Valid unallocated time entry IDs, matter ID, and posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z"", ""extraField"": ""unexpected""}","API either:
+Option 1: Accepts request and ignores extra fields, returns 201 with successful allocation
+Option 2: Returns 400 Bad Request indicating unexpected fields not allowed",201 or 400,"Assert status code = 201 OR 400
+If 201: Assert extra fields are ignored and allocation succeeds
+If 400: Assert response indicates unexpected fields error"
+TC_AP_037,Large Array - Many Time Entry IDs (100 entries),"Verify that API handles allocation of large number of time entries (100 IDs in array)","1. Valid authentication token available
+2. At least 100 unallocated time entries exist in dbo.TimeUnAlloc
+3. Valid matter ID available
+4. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body with unallocatedTimeEntryIds containing 100 valid time entry IDs","API successfully processes request
+Response shows allocatedCount = 100 or appropriate split between allocated and skipped
+Performance is within acceptable limits",201,"Assert status code = 201
+Assert response.allocatedCount + response.skippedCount = 100
+Assert response received within acceptable timeout"
+TC_AP_038,Duplicate Time Entry IDs in Array,"Verify that API handles duplicate time entry IDs in the unallocatedTimeEntryIds array","1. Valid authentication token available
+2. Valid unallocated time entry exists (e.g., ID: 101)
+3. Valid matter ID available
+4. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101, 101, 101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API either:
+Option 1: Processes only unique IDs, allocates entry once
+Option 2: Returns 400 Bad Request indicating duplicates not allowed
+Option 3: Attempts to allocate multiple times, first succeeds, others skipped as already posted",201 or 400,"Assert status code = 201 OR 400
+If 201: Verify entry is allocated only once
+Assert appropriate handling of duplicate IDs"
+TC_AP_039,Null Value in unallocatedTimeEntryIds Array,"Verify that API returns 400 Bad Request when unallocatedTimeEntryIds array contains null value","1. Valid authentication token available
+2. Valid matter ID available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101, null, 102], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates array contains invalid null value",400,"Assert status code = 400
+Assert response contains error message about invalid array element (null not allowed)"
+TC_AP_040,Null Value for matterId,"Verify that API returns 400 Bad Request when matterId is null","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": null, ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates matterId is required and cannot be null",400,"Assert status code = 400
+Assert response contains error message about matterId being null or missing"
+TC_AP_041,Null Value for postingDate,"Verify that API returns 400 Bad Request when postingDate is null","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid matter ID available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": null}","API returns 400 Bad Request error
+Response indicates postingDate is required and cannot be null",400,"Assert status code = 400
+Assert response contains error message about postingDate being null or missing"
+TC_AP_042,Empty String for matterId,"Verify that API returns 400 Bad Request when matterId is empty string","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": """", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates matterId must be valid UUID, empty string not allowed",400,"Assert status code = 400
+Assert response contains error message about invalid matterId format"
+TC_AP_043,Empty String for postingDate,"Verify that API returns 400 Bad Request when postingDate is empty string","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid matter ID available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": """"}","API returns 400 Bad Request error
+Response indicates postingDate must be valid ISO 8601 date-time, empty string not allowed",400,"Assert status code = 400
+Assert response contains error message about invalid postingDate format"
+TC_AP_044,Future PostingDate - Valid Scenario,"Verify that API accepts valid future date for postingDate when it falls within an open accounting period","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid matter ID available
+4. Future date that falls within an open accounting period","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-12-31T00:00:00Z""}","API successfully processes request
+Time entries allocated and posted with future posting date",201,"Assert status code = 201
+Assert response.allocatedCount = 1
+Assert posting date accepted"
+TC_AP_045,Past PostingDate - Valid Scenario,"Verify that API accepts valid past date for postingDate when it falls within an open accounting period","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid matter ID available
+4. Past date that falls within an open accounting period","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-01-01T00:00:00Z""}","API successfully processes request
+Time entries allocated and posted with past posting date",201,"Assert status code = 201
+Assert response.allocatedCount = 1
+Assert posting date accepted"
+TC_AP_046,PostingDate with Timezone Offset - Positive Offset,"Verify that API accepts ISO 8601 date-time with positive timezone offset","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid matter ID available
+4. Valid posting date with timezone","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T14:30:00+05:30""}","API successfully processes request
+Timezone offset is handled correctly
+Time entries allocated and posted",201,"Assert status code = 201
+Assert response.allocatedCount = 1
+Assert ISO 8601 with timezone offset accepted"
+TC_AP_047,PostingDate with Timezone Offset - Negative Offset,"Verify that API accepts ISO 8601 date-time with negative timezone offset","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid matter ID available
+4. Valid posting date with timezone","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T14:30:00-08:00""}","API successfully processes request
+Timezone offset is handled correctly
+Time entries allocated and posted",201,"Assert status code = 201
+Assert response.allocatedCount = 1
+Assert ISO 8601 with negative timezone offset accepted"
+TC_AP_048,PostingDate with Milliseconds,"Verify that API accepts ISO 8601 date-time with milliseconds precision","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid matter ID available
+4. Valid posting date with milliseconds","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00.123Z""}","API successfully processes request
+Milliseconds precision is handled correctly
+Time entries allocated and posted",201,"Assert status code = 201
+Assert response.allocatedCount = 1
+Assert ISO 8601 with milliseconds accepted"
+TC_AP_049,Rate Limiting - Too Many Requests,"Verify that API returns 429 Too Many Requests when rate limit is exceeded","1. Valid authentication token available
+2. Valid request payload available
+3. Rate limit threshold known","1. Send multiple POST requests to /time-entries/allocate-and-post in quick succession to exceed rate limit
+2. Set valid Authorization header for each request
+3. Set Content-Type: application/json
+4. Valid request body for each request","After rate limit is exceeded, API returns 429 Too Many Requests error
+Response may include Retry-After header indicating when to retry",429,"Assert status code = 429
+Assert response contains rate limiting information
+Verify Retry-After header presence (if applicable)"
+TC_AP_050,Server Error Simulation - 500 Internal Server Error,"Verify that API returns 500 Internal Server Error when unexpected server error occurs","1. Valid authentication token available
+2. Scenario that triggers internal server error (e.g., database connection failure, internal exception)","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body with valid payload that triggers server error","API returns 500 Internal Server Error
+Response contains error details indicating server-side issue
+Error is logged appropriately",500,"Assert status code = 500
+Assert response contains error information about server error
+Assert response.type or response.title indicates server error"
+TC_AP_051,Unsupported HTTP Method - GET,"Verify that API returns 405 Method Not Allowed when GET method is used instead of POST","1. Valid authentication token available
+2. Valid query parameters (if endpoint were to support GET)","1. Send GET request to /time-entries/allocate-and-post
+2. Set valid Authorization header","API returns 405 Method Not Allowed error
+Response indicates only POST method is supported
+Allow header may indicate supported methods",405,"Assert status code = 405
+Assert response contains error message about unsupported method
+Verify Allow header contains POST"
+TC_AP_052,Unsupported HTTP Method - PUT,"Verify that API returns 405 Method Not Allowed when PUT method is used instead of POST","1. Valid authentication token available
+2. Valid request payload","1. Send PUT request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body with valid payload","API returns 405 Method Not Allowed error
+Response indicates only POST method is supported
+Allow header may indicate supported methods",405,"Assert status code = 405
+Assert response contains error message about unsupported method
+Verify Allow header contains POST"
+TC_AP_053,Unsupported HTTP Method - PATCH,"Verify that API returns 405 Method Not Allowed when PATCH method is used instead of POST","1. Valid authentication token available
+2. Valid request payload","1. Send PATCH request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body with valid payload","API returns 405 Method Not Allowed error
+Response indicates only POST method is supported
+Allow header may indicate supported methods",405,"Assert status code = 405
+Assert response contains error message about unsupported method
+Verify Allow header contains POST"
+TC_AP_054,Unsupported HTTP Method - DELETE,"Verify that API returns 405 Method Not Allowed when DELETE method is used instead of POST","1. Valid authentication token available","1. Send DELETE request to /time-entries/allocate-and-post
+2. Set valid Authorization header","API returns 405 Method Not Allowed error
+Response indicates only POST method is supported
+Allow header may indicate supported methods",405,"Assert status code = 405
+Assert response contains error message about unsupported method
+Verify Allow header contains POST"
+TC_AP_055,Case Sensitivity - Endpoint Path with Different Case,"Verify API behavior when endpoint path is provided with different casing (e.g., /Time-Entries/Allocate-And-Post)","1. Valid authentication token available
+2. Valid request payload","1. Send POST request to /Time-Entries/Allocate-And-Post (different casing)
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body with valid payload","API behavior depends on server configuration:
+Option 1: Case-insensitive - Returns 201 with successful allocation
+Option 2: Case-sensitive - Returns 404 Not Found",201 or 404,"Assert status code = 201 OR 404
+Verify consistent behavior with API's case sensitivity policy"
+TC_AP_056,Special Characters in matterId UUID,"Verify that API validates UUID format and rejects matterId with special characters","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6#@!"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates invalid UUID format due to special characters",400,"Assert status code = 400
+Assert response contains error message about invalid UUID format"
+TC_AP_057,Very Large Array - Boundary Test (1000 Time Entry IDs),"Verify API behavior with very large array of time entry IDs (stress test)","1. Valid authentication token available
+2. Valid matter ID available
+3. Valid posting date available
+4. System has capacity for large requests","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body with unallocatedTimeEntryIds containing 1000 time entry IDs","API either:
+Option 1: Successfully processes all IDs (within timeout)
+Option 2: Returns 400 Bad Request if array size exceeds maximum allowed
+Option 3: Returns 500 or timeout if server cannot handle load",201 or 400 or 500,"Assert appropriate status code based on system limits
+If 201: Verify all entries processed
+If 400: Verify error message about array size limit
+Monitor response time and server performance"
+TC_AP_058,SQL Injection Attempt in unallocatedTimeEntryIds,"Verify that API properly sanitizes input and prevents SQL injection through integer array","1. Valid authentication token available
+2. Valid matter ID available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [""101 OR 1=1""], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates invalid data type (string instead of integer)
+SQL injection attempt is blocked by type validation",400,"Assert status code = 400
+Assert response indicates type validation error
+Verify no SQL injection occurred"
+TC_AP_059,XSS Attempt in matterId,"Verify that API properly handles XSS attempt in matterId field","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""<script>alert('XSS')</script>"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates invalid UUID format
+XSS payload is not executed and is treated as invalid input",400,"Assert status code = 400
+Assert response indicates UUID format validation error
+Verify XSS payload not executed or reflected"
+TC_AP_060,Concurrent Requests - Same Time Entry IDs,"Verify API behavior when multiple concurrent requests attempt to allocate the same time entry IDs","1. Valid authentication token available
+2. Valid unallocated time entry exists (e.g., ID: 101)
+3. Valid matter ID available
+4. Valid posting date available","1. Send two or more POST requests to /time-entries/allocate-and-post simultaneously
+2. All requests use same unallocatedTimeEntryIds: [101]
+3. Set valid Authorization headers
+4. Set Content-Type: application/json
+5. Same request body for all concurrent requests","API handles race condition appropriately:
+First request succeeds with 201, allocates entry
+Subsequent requests either:
+- Return 201 with entry in skipped array (already posted)
+- Handle concurrency with appropriate locking mechanism",201,"Assert all requests return 201
+Assert only one request shows allocatedCount = 1
+Assert other requests show entry in skipped array with ""Already allocated and posted"" reason
+Verify data integrity maintained"
+TC_AP_061,Mixed Valid and Invalid Time Entry IDs,"Verify API handles mix of valid, non-existent, and already posted time entry IDs in single request","1. Valid authentication token available
+2. At least one valid unallocated time entry exists (e.g., ID: 101)
+3. At least one non-existent time entry ID (e.g., ID: 999)
+4. At least one already posted time entry (e.g., ID: 200)
+5. Valid matter ID available
+6. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101, 999, 200], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","Response body contains:
+- message: ""Allocated 1 entry/entries, skipped 2""
+- allocatedCount: 1
+- skippedCount: 2
+- skipped: Array with 2 entries, each with different skip reasons (""Time entry not found"" and ""Already allocated and posted"")
+Valid entry is allocated, invalid entries are properly categorized in skipped array",201,"Assert status code = 201
+Assert response.allocatedCount = 1
+Assert response.skippedCount = 2
+Assert response.skipped.length = 2
+Assert skipped array contains both reason types
+Verify each skipped entry has correct timeId and reason"
+TC_AP_062,Minimum Valid Array Size - Single Entry,"Verify API accepts minimum valid array size with exactly 1 time entry ID (minItems boundary)","1. Valid authentication token available
+2. At least one valid unallocated time entry exists (e.g., ID: 101)
+3. Valid matter ID available
+4. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API successfully processes request with single entry array
+Response shows allocatedCount = 1
+minItems constraint (1) is satisfied",201,"Assert status code = 201
+Assert response.allocatedCount = 1
+Assert single entry array is accepted"
+TC_AP_063,Floating Point Number in unallocatedTimeEntryIds Array,"Verify that API returns 400 Bad Request when unallocatedTimeEntryIds contains floating point numbers","1. Valid authentication token available
+2. Valid matter ID available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101.5, 102.7], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates type validation error (expected integer, received float/decimal)",400,"Assert status code = 400
+Assert response contains error message about invalid data type
+Assert response indicates array elements must be integers (int32)"
+TC_AP_064,Invalid Date Format - Date Only Without Time,"Verify that API returns 400 Bad Request when postingDate contains only date without time component","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid matter ID available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11""}","API returns 400 Bad Request error
+Response indicates format validation error (ISO 8601 date-time format requires time component)",400,"Assert status code = 400
+Assert response contains error message about invalid date-time format
+Assert ISO 8601 date-time format is enforced"
+TC_AP_065,Invalid Date Format - Using Forward Slashes,"Verify that API returns 400 Bad Request when postingDate uses forward slashes (MM/DD/YYYY) instead of ISO 8601","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid matter ID available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""06/11/2026 00:00:00""}","API returns 400 Bad Request error
+Response indicates format validation error (expected ISO 8601 format)",400,"Assert status code = 400
+Assert response contains error message about invalid date-time format"
+TC_AP_066,Invalid Date - February 30th,"Verify that API returns 400 Bad Request when postingDate contains invalid calendar date","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid matter ID available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-02-30T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates invalid date (February 30th does not exist)",400,"Assert status code = 400
+Assert response contains error message about invalid date"
+TC_AP_067,Invalid Time - Hour Value Exceeding 23,"Verify that API returns 400 Bad Request when postingDate time component has invalid hour (>23)","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid matter ID available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T25:00:00Z""}","API returns 400 Bad Request error
+Response indicates invalid time (hour must be 0-23)",400,"Assert status code = 400
+Assert response contains error message about invalid time format"
+TC_AP_068,UUID with Uppercase Letters in matterId,"Verify that API accepts UUID with uppercase letters (UUIDs are case-insensitive)","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3FA85F64-5717-4562-B3FC-2C963F66AFA6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API accepts uppercase UUID format
+Request is processed successfully if matter exists
+UUIDs are case-insensitive per RFC 4122",201 or 404,"Assert status code = 201 OR 404
+If 201: Assert uppercase UUID accepted and processed
+If 404: Assert matter not found (unrelated to case)
+Verify UUID case-insensitivity"
+TC_AP_069,UUID with Mixed Case in matterId,"Verify that API accepts UUID with mixed case letters","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3Fa85f64-5717-4562-B3fC-2c963F66aFa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API accepts mixed case UUID format
+Request is processed successfully if matter exists
+UUIDs are case-insensitive per RFC 4122",201 or 404,"Assert status code = 201 OR 404
+If 201: Assert mixed case UUID accepted
+If 404: Assert matter not found (unrelated to case)
+Verify UUID case-insensitivity"
+TC_AP_070,UUID Without Hyphens in matterId,"Verify that API returns 400 Bad Request when matterId UUID is provided without hyphens","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f6457174562b3fc2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates invalid UUID format (hyphens are required in standard UUID format)",400,"Assert status code = 400
+Assert response contains error message about invalid UUID format"
+TC_AP_071,UUID with Extra Hyphens in matterId,"Verify that API returns 400 Bad Request when matterId UUID contains extra hyphens","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-57-17-45-62-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates invalid UUID format (incorrect hyphen placement)",400,"Assert status code = 400
+Assert response contains error message about invalid UUID format"
+TC_AP_072,Very Long String in matterId,"Verify that API returns 400 Bad Request when matterId contains string longer than UUID format","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6-extra-characters"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates invalid UUID format (length mismatch)",400,"Assert status code = 400
+Assert response contains error message about invalid UUID format"
+TC_AP_073,Short UUID String in matterId,"Verify that API returns 400 Bad Request when matterId contains string shorter than UUID format","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates invalid UUID format (incomplete UUID)",400,"Assert status code = 400
+Assert response contains error message about invalid UUID format"
+TC_AP_074,Boolean Value in unallocatedTimeEntryIds Array,"Verify that API returns 400 Bad Request when unallocatedTimeEntryIds array contains boolean values","1. Valid authentication token available
+2. Valid matter ID available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [true, false], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates type validation error (expected integer, received boolean)",400,"Assert status code = 400
+Assert response contains error message about invalid data type
+Assert array elements must be integers"
+TC_AP_075,Object in unallocatedTimeEntryIds Array,"Verify that API returns 400 Bad Request when unallocatedTimeEntryIds array contains object instead of integer","1. Valid authentication token available
+2. Valid matter ID available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [{""id"": 101}], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates type validation error (expected integer, received object)",400,"Assert status code = 400
+Assert response contains error message about invalid data type"
+TC_AP_076,Response Validation - Verify Response Schema for Successful Request,"Verify that response for successful allocation matches schema definition with all required fields present","1. Valid authentication token available
+2. Valid unallocated time entry IDs available (e.g., IDs: 101, 102)
+3. Valid matter ID available
+4. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101, 102], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 201 with response containing:
+- message (string, required)
+- allocatedCount (integer, required)
+- skippedCount (integer, required)
+- skipped (array or null)
+All required fields are present
+Response matches AllocateAndPostTimeResponse schema",201,"Assert status code = 201
+Assert response.message is string type
+Assert response.allocatedCount is integer type
+Assert response.skippedCount is integer type
+Assert response.skipped is null or array
+Assert all required fields present
+Validate response against schema"
+TC_AP_077,Response Validation - Verify Skipped Array Structure When Entries Are Skipped,"Verify that skipped array structure matches schema when some entries are skipped","1. Valid authentication token available
+2. At least one non-existent time entry ID (e.g., ID: 999)
+3. Valid matter ID available
+4. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [999], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 201 with skipped array containing:
+- Each element is an object
+- Each object has timeId (integer, required)
+- Each object has reason (string, required)
+- Reason values match documented values: ""Time entry not found"" or ""Already allocated and posted""
+skipped array structure matches schema",201,"Assert status code = 201
+Assert response.skipped is array (not null)
+Assert response.skipped.length = response.skippedCount
+Assert each skipped entry has timeId property (integer)
+Assert each skipped entry has reason property (string)
+Assert reason values are from allowed set"
+TC_AP_078,Content-Type with Charset Parameter,"Verify that API accepts Content-Type with charset parameter (e.g., application/json; charset=utf-8)","1. Valid authentication token available
+2. Valid request payload available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json; charset=utf-8
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API accepts Content-Type with charset parameter
+Request is processed successfully
+application/json with charset is valid media type",201,"Assert status code = 201
+Assert Content-Type with charset parameter is accepted
+Verify request processed successfully"
+TC_AP_079,Accept Header - Verify Response Content-Type,"Verify that API returns response with Content-Type: application/json header","1. Valid authentication token available
+2. Valid request payload available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Set Accept: application/json
+5. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns response with Content-Type: application/json header
+Response body is valid JSON",201,"Assert status code = 201
+Assert response Content-Type header contains ""application/json""
+Verify response body is valid JSON"
+TC_AP_080,Matter Without WorkType - Any BillingCodeId Should Be Accepted,"Verify that when matter has no WorkType configured, time entries with any BillingCodeId (or no BillingCodeId) are accepted","1. Valid authentication token available
+2. Valid unallocated time entry with any BillingCodeId or no BillingCodeId
+3. Target matter exists, is active, and has NO WorkType configured
+4. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [<entry-with-any-or-no-billing-code>], ""matterId"": ""<matter-without-worktype-id>"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API successfully processes request
+Time entry is allocated without BillingCodeId validation
+When matter has no WorkType, BillingCodeId is not validated",201,"Assert status code = 201
+Assert response.allocatedCount = 1
+Verify BillingCodeId validation is skipped when matter has no WorkType"
+TC_AP_081,Matter With WorkType - Matching BillingCodeId Category Should Succeed,"Verify that when matter has WorkType configured, time entry with matching BillingCodeId category is accepted","1. Valid authentication token available
+2. Valid unallocated time entry with BillingCodeId that matches matter's WorkType BillingCodeCategoryId
+3. Target matter exists, is active, and has WorkType configured
+4. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [<entry-with-matching-billing-code>], ""matterId"": ""<matter-with-worktype-id>"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API successfully processes request
+Time entry is allocated because BillingCodeId category matches matter's WorkType BillingCodeCategoryId
+Validation passes for matching category",201,"Assert status code = 201
+Assert response.allocatedCount = 1
+Verify BillingCodeId category validation passes for matching category"
+TC_AP_082,Multiple Entries - All With Different Skip Reasons,"Verify that API correctly categorizes multiple skipped entries with different skip reasons","1. Valid authentication token available
+2. Multiple time entry IDs with different states (non-existent, already posted)
+3. Valid matter ID available
+4. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [999, 998, <already-posted-id-1>, <already-posted-id-2>], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 201 with detailed skipped array
+Each skipped entry has appropriate reason
+Some entries have ""Time entry not found"" reason
+Some entries have ""Already allocated and posted"" reason
+All skipped entries are properly categorized",201,"Assert status code = 201
+Assert response.skippedCount = 4
+Assert response.skipped.length = 4
+Assert skipped array contains entries with ""Time entry not found"" reason
+Assert skipped array contains entries with ""Already allocated and posted"" reason
+Verify each entry has correct reason based on its state"
+TC_AP_083,Request Timeout Scenario,"Verify API behavior when request processing exceeds expected timeout duration","1. Valid authentication token available
+2. Scenario that may cause long processing time (very large array or database slowness)
+3. Valid matter ID available
+4. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body with scenario that may cause timeout
+5. Monitor request duration","API either:
+Option 1: Processes request within acceptable timeout
+Option 2: Returns 500 Internal Server Error if processing exceeds timeout
+Option 3: Returns 503 Service Unavailable if server is overloaded
+Timeout is handled gracefully",201 or 500 or 503,"Assert appropriate status code
+If timeout occurs, verify graceful error handling
+Monitor request duration against expected SLA"
+TC_AP_084,Whitespace in matterId UUID,"Verify that API returns 400 Bad Request when matterId contains leading/trailing whitespace","1. Valid authentication token available
+2. Valid unallocated time entry IDs available
+3. Valid posting date available","1. Send POST request to /time-entries/allocate-and-post
+2. Set valid Authorization header
+3. Set Content-Type: application/json
+4. Request body: {""unallocatedTimeEntryIds"": [101], ""matterId"": "" 3fa85f64-5717-4562-b3fc-2c963f66afa6 "", ""postingDate"": ""2026-06-11T00:00:00Z""}","API returns 400 Bad Request error
+Response indicates invalid UUID format due to whitespace
+Whitespace should not be accepted in UUID",400,"Assert status code = 400
+Assert response contains error message about invalid UUID format"
+TC_AP_085,Verify Database Transaction Integrity - Partial Allocation,"Verify that allocated entries are correctly moved from dbo.TimeUnAlloc to dbo.Time table","1. Valid authentication token available
+2. Valid unallocated time entries exist in dbo.TimeUnAlloc (e.g., IDs: 101, 102)
+3. Valid matter ID available
+4. Valid posting date available
+5. Database access to verify table state","1. Query dbo.TimeUnAlloc table before request to verify entries exist
+2. Send POST request to /time-entries/allocate-and-post
+3. Set valid Authorization header
+4. Set Content-Type: application/json
+5. Request body: {""unallocatedTimeEntryIds"": [101, 102], ""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""postingDate"": ""2026-06-11T00:00:00Z""}
+6. Query dbo.TimeUnAlloc and dbo.Time tables after request","API returns 201 success
+Allocated entries are removed from dbo.TimeUnAlloc
+Same entries appear in dbo.Time with:
+- Correct ProjectId (matterId)
+- TimePostedToAccounts set to provided postingDate
+Data integrity maintained across tables",201,"Assert status code = 201
+Assert entries removed from dbo.TimeUnAlloc
+Assert entries added to dbo.Time
+Assert dbo.Time records have correct ProjectId
+Assert TimePostedToAccounts matches postingDate
+Verify transaction integrity"

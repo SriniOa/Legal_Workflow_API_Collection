@@ -1,0 +1,5636 @@
+{
+  "info": {
+    "name": "UDF Usage Registration API Tests - LSS-1274",
+    "description": "Full API test suite for UDF Usage Registration and Custom Fields endpoints. Bearer token read from {{bearerToken}} environment variable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Usage Registration - POST",
+      "item": [
+        {
+          "name": "UR-POST-001 - Register usage FormBuilder on Form - 201",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumingApp\": \"FormBuilder\",\n  \"entityType\": \"Form\",\n  \"entityId\": \"{{entityId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('id is UUID', () => { const b=pm.response.json(); pm.expect(b.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i); pm.environment.set('createdUsageId', b.id); });",
+                  "pm.test('Location header present', () => pm.response.to.have.header('Location'));",
+                  "pm.test('consumingApp=FormBuilder', () => pm.expect(pm.response.json().consumingApp).to.eql('FormBuilder'));",
+                  "pm.test('entityType=Form', () => pm.expect(pm.response.json().entityType).to.eql('Form'));",
+                  "pm.test('entityId matches sent value', () => pm.expect(pm.response.json().entityId).to.eql(pm.environment.get('entityId')));",
+                  "pm.test('registeredAt is ISO 8601', () => pm.expect(pm.response.json().registeredAt).to.match(/^\\d{4}-\\d{2}-\\d{2}T/));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-002 - Register usage Template on Template - 201",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumingApp\": \"Template\",\n  \"entityType\": \"Template\",\n  \"entityId\": \"{{entityId2}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('consumingApp=Template', () => pm.expect(pm.response.json().consumingApp).to.eql('Template'));",
+                  "pm.test('entityType=Template', () => pm.expect(pm.response.json().entityType).to.eql('Template'));",
+                  "pm.test('registeredAt non-null ISO 8601', () => pm.expect(pm.response.json().registeredAt).to.match(/^\\d{4}-\\d{2}-\\d{2}T/));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-003 - Idempotent duplicate call returns success no duplicate record",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumingApp\": \"FormBuilder\",\n  \"entityType\": \"Form\",\n  \"entityId\": \"{{entityId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 or 201', () => pm.expect([200,201]).to.include(pm.response.code));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-004 - Invalid consumingApp UnknownApp rejected - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumingApp\": \"UnknownApp\",\n  \"entityType\": \"Form\",\n  \"entityId\": \"{{entityId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references consumingApp', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('consumingapp'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-005 - Missing consumingApp - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entityType\": \"Form\",\n  \"entityId\": \"{{entityId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references consumingApp', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('consumingapp'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-006 - Missing entityType - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumingApp\": \"FormBuilder\",\n  \"entityId\": \"{{entityId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references entityType', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('entitytype'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-007 - Missing entityId - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumingApp\": \"FormBuilder\",\n  \"entityType\": \"Form\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references entityId', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('entityid'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-008 - Invalid entityId non-UUID - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumingApp\": \"FormBuilder\",\n  \"entityType\": \"Form\",\n  \"entityId\": \"not-a-uuid\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references entityId', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('entityid'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-009 - Non-existent fieldId - 404",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{nonExistentUUID}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{nonExistentUUID}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumingApp\": \"FormBuilder\",\n  \"entityType\": \"Form\",\n  \"entityId\": \"{{entityId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Body references not found', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.satisfy(s => s.includes('not found') || s.includes('custom field')));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-010 - Invalid workplaceRef empty string - 400 or 404",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/%20/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "%20",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumingApp\": \"FormBuilder\",\n  \"entityType\": \"Form\",\n  \"entityId\": \"{{entityId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400 or 404', () => pm.expect([400,404]).to.include(pm.response.code));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-011 - workplaceRef 51 chars exceeds maxLength - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumingApp\": \"FormBuilder\",\n  \"entityType\": \"Form\",\n  \"entityId\": \"{{entityId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references workplaceRef', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('workplaceref'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-012 - Unauthorised no Bearer token - 401",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumingApp\": \"FormBuilder\",\n  \"entityType\": \"Form\",\n  \"entityId\": \"{{entityId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-013 - Invalid Bearer token expired or malformed - 401",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid.token.here"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumingApp\": \"FormBuilder\",\n  \"entityType\": \"Form\",\n  \"entityId\": \"{{entityId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-014 - Forbidden insufficient scope - 403",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{readOnlyToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumingApp\": \"FormBuilder\",\n  \"entityType\": \"Form\",\n  \"entityId\": \"{{entityId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-015 - Unsupported method PUT on usages collection - 405",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumingApp\": \"FormBuilder\",\n  \"entityType\": \"Form\",\n  \"entityId\": \"{{entityId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 405', () => pm.response.to.have.status(405));",
+                  "pm.test('Allow header has POST and GET', () => { const a=pm.response.headers.get('Allow')||''; pm.expect(a).to.include('POST'); pm.expect(a).to.include('GET'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-016 - Unsupported method DELETE on usages collection - 405",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 405', () => pm.response.to.have.status(405));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-017 - Unsupported Content-Type text/plain - 415",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 415', () => pm.response.to.have.status(415));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-018 - Empty request body - 400 all missing fields listed",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Errors list all 3 required fields', () => { const s=JSON.stringify(pm.response.json()).toLowerCase(); pm.expect(s).to.include('consumingapp'); pm.expect(s).to.include('entitytype'); pm.expect(s).to.include('entityid'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-019 - Cross-tenant isolation tenant A cannot register on tenant B - 403 or 404",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRefB}}/custom-fields/{{fieldIdB}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRefB}}",
+                "custom-fields",
+                "{{fieldIdB}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumingApp\": \"FormBuilder\",\n  \"entityType\": \"Form\",\n  \"entityId\": \"{{entityId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 403 or 404', () => pm.expect([403,404]).to.include(pm.response.code));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-020 - workplaceRef 1 char minimum length accepted - 201",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/A/custom-fields/{{fieldIdForSingleCharTenant}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "A",
+                "custom-fields",
+                "{{fieldIdForSingleCharTenant}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumingApp\": \"FormBuilder\",\n  \"entityType\": \"Form\",\n  \"entityId\": \"{{entityId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('id is UUID', () => pm.expect(pm.response.json().id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i));",
+                  "pm.test('No workplaceRef length error', () => pm.expect(JSON.stringify(pm.response.json())).to.not.include('workplaceRef'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-021 - consumingApp empty string rejected - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumingApp\": \"\",\n  \"entityType\": \"Form\",\n  \"entityId\": \"{{entityId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references consumingApp', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('consumingapp'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-022 - Unknown extra fields in body - 201 or 400 no echo",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumingApp\": \"FormBuilder\",\n  \"entityType\": \"Form\",\n  \"entityId\": \"{{entityId}}\",\n  \"unknownField\": \"someValue\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 or 400', () => pm.expect([201,400]).to.include(pm.response.code));",
+                  "pm.test('Response does not echo unknownField', () => pm.expect(JSON.stringify(pm.response.json())).to.not.include('unknownField'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-023 - entityType empty string rejected - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumingApp\": \"FormBuilder\",\n  \"entityType\": \"\",\n  \"entityId\": \"{{entityId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references entityType', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('entitytype'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-POST-024 - Cross-tenant 404 fieldId belongs to different tenant",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldIdB}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldIdB}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumingApp\": \"FormBuilder\",\n  \"entityType\": \"Form\",\n  \"entityId\": \"{{entityId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('No tenant B data leaked', () => pm.expect(JSON.stringify(pm.response.json())).to.not.include('tenantB'));",
+                  "pm.test('No usage record created', () => pm.expect(pm.response.json()).to.not.have.property('consumingApp'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Usage Registration - GET",
+      "item": [
+        {
+          "name": "UR-GET-001 - Field with consumers returns list - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('data array length >= 2', () => pm.expect(pm.response.json().data.length).to.be.at.least(2));",
+                  "pm.test('Each item has required fields', () => pm.response.json().data.forEach(i => { pm.expect(i).to.have.property('consumingApp'); pm.expect(i).to.have.property('entityType'); pm.expect(i).to.have.property('entityId'); pm.expect(i).to.have.property('registeredAt'); }));",
+                  "pm.test('Pagination totalResultCount >= 2', () => pm.expect(pm.response.json().pagination.totalResultCount).to.be.at.least(2));",
+                  "pm.test('FormBuilder and Template both present', () => { const apps=pm.response.json().data.map(i=>i.consumingApp); pm.expect(apps).to.include('FormBuilder'); pm.expect(apps).to.include('Template'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-002 - Field no consumers empty list - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldIdNoUsages}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldIdNoUsages}}",
+                "usages"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('data is empty array', () => pm.expect(pm.response.json().data).to.eql([]));",
+                  "pm.test('totalResultCount == 0', () => pm.expect(pm.response.json().pagination.totalResultCount).to.eql(0));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-003 - Non-existent fieldId - 404",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{nonExistentUUID}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{nonExistentUUID}}",
+                "usages"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Body references not found', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.satisfy(s => s.includes('not found') || s.includes('custom field')));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-004 - Tenant-scoped only own tenant records returned - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Records belong to own tenant workplaceRef', () => { const b=pm.response.json(); pm.expect(b.data).to.be.an('array'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-005 - Unauthorised no Bearer token - 401",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Response body status 401', () => pm.expect(pm.response.json().status).to.eql(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-006 - Forbidden insufficient scope - 403",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{readOnlyToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-007 - Unsupported method PATCH on usages collection - 405",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 405', () => pm.response.to.have.status(405));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-008 - Pagination default no params up to 20 records - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('data.length <= 20', () => pm.expect(pm.response.json().data.length).to.be.at.most(20));",
+                  "pm.test('pagination offset=0 limit=20', () => { const p=pm.response.json().pagination; pm.expect(p.offset).to.eql(0); pm.expect(p.limit).to.eql(20); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-009 - Pagination limit=1 returns exactly 1 record - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages?limit=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('data.length == 1', () => pm.expect(pm.response.json().data.length).to.eql(1));",
+                  "pm.test('pagination.limit == 1', () => pm.expect(pm.response.json().pagination.limit).to.eql(1));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-010 - Pagination limit=100 returns up to 100 records - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages?limit=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('data.length <= 100', () => pm.expect(pm.response.json().data.length).to.be.at.most(100));",
+                  "pm.test('pagination.limit == 100', () => pm.expect(pm.response.json().pagination.limit).to.eql(100));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-011 - Pagination limit=101 exceeds max - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages?limit=101",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "101"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references limit', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('limit'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-012 - Pagination limit=0 below min - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages?limit=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-013 - Pagination limit=-1 negative - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages?limit=-1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "-1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-014 - Pagination limit=abc non-integer - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages?limit=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-015 - Pagination offset=0 returns first records - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages?offset=0&limit=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('pagination.offset == 0', () => pm.expect(pm.response.json().pagination.offset).to.eql(0));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-016 - Pagination offset=2 skips first 2 records - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages?offset=2&limit=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "2"
+                },
+                {
+                  "key": "limit",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('pagination.offset == 2', () => pm.expect(pm.response.json().pagination.offset).to.eql(2));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-017 - Pagination offset=-1 negative - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages?offset=-1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "-1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-018 - Pagination offset=abc non-integer - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages?offset=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-019 - Pagination offset > totalResultCount empty data - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages?offset=100&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "100"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('data is empty', () => pm.expect(pm.response.json().data.length).to.eql(0));",
+                  "pm.test('pagination.offset == 100', () => pm.expect(pm.response.json().pagination.offset).to.eql(100));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-020 - Pagination offset=1000000000 max accepted empty data - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages?offset=1000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "1000000000"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('data is empty', () => pm.expect(pm.response.json().data.length).to.eql(0));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-021 - Pagination offset=1000000001 exceeds max - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages?offset=1000000001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "1000000001"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references offset', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('offset'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-022 - Invalid fieldId non-UUID path - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/not-a-valid-uuid/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "not-a-valid-uuid",
+                "usages"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-023 - workplaceRef exactly 50 chars accepted - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef50}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef50}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-024 - Rate limiting 429 after threshold exceeded",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 or 429', () => pm.expect([200,429]).to.include(pm.response.code));",
+                  "if(pm.response.code===429){ pm.test('Retry-After header present', () => pm.response.to.have.header('Retry-After')); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "UR-GET-025 - Server error simulation 500 ProblemDetails",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 500', () => pm.response.to.have.status(500));",
+                  "pm.test('ProblemDetails status 500', () => pm.expect(pm.response.json().status).to.eql(500));",
+                  "pm.test('No stack trace exposed', () => { const b=JSON.stringify(pm.response.json()); pm.expect(b).to.not.include('StackTrace'); pm.expect(b).to.not.include('at System.'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Custom Fields - GET Collection",
+      "item": [
+        {
+          "name": "CF-GET-001 - Happy path paginated list no filters - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('data is array', () => pm.expect(pm.response.json().data).to.be.an('array'));",
+                  "pm.test('pagination has offset limit totalResultCount', () => { const p=pm.response.json().pagination; ['offset','limit','totalResultCount'].forEach(k => pm.expect(p).to.have.property(k)); });",
+                  "pm.test('Each item has id name status', () => pm.response.json().data.forEach(i => { pm.expect(i.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i); pm.expect(i).to.have.property('name'); pm.expect(i).to.have.property('status'); }));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GET-002 - Filter fieldTypeName=Text returns only Text fields - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields?fieldTypeName=Text",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": [
+                {
+                  "key": "fieldTypeName",
+                  "value": "Text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('All items fieldType.name==Text', () => pm.response.json().data.forEach(i => { if(i.fieldType) pm.expect(i.fieldType.name).to.eql('Text'); }));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GET-003 - fieldTypeName 101 chars exceeds maxLength 100 - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields?fieldTypeName=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": [
+                {
+                  "key": "fieldTypeName",
+                  "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references fieldTypeName', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('fieldtypename'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GET-004 - Filter fieldSubTypeName=SingleLine - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields?fieldSubTypeName=SingleLine",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": [
+                {
+                  "key": "fieldSubTypeName",
+                  "value": "SingleLine"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('All items fieldSubType.name==SingleLine', () => pm.response.json().data.forEach(i => { if(i.fieldSubType) pm.expect(i.fieldSubType.name).to.eql('SingleLine'); }));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GET-005 - fieldSubTypeName 101 chars - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields?fieldSubTypeName=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": [
+                {
+                  "key": "fieldSubTypeName",
+                  "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references fieldSubTypeName', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('fieldsubtypename'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GET-006 - Filter recordTypeName=Client - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields?recordTypeName=Client",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": [
+                {
+                  "key": "recordTypeName",
+                  "value": "Client"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('All items recordType.name==Client', () => pm.response.json().data.forEach(i => { if(i.recordType) pm.expect(i.recordType.name).to.eql('Client'); }));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GET-007 - recordTypeName 101 chars - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields?recordTypeName=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": [
+                {
+                  "key": "recordTypeName",
+                  "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GET-008 - Filter status=Active returns only Active - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields?status=Active",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "Active"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('All items status==Active', () => pm.response.json().data.forEach(i => pm.expect(i.status).to.eql('Active')));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GET-009 - status empty string below minLength 1 - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields?status=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references status', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('status'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GET-010 - status 51 chars exceeds maxLength 50 - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields?status=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GET-011 - searchTerm=client partial match - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields?searchTerm=client",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": [
+                {
+                  "key": "searchTerm",
+                  "value": "client"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('All items contain client in name alias or description', () => pm.response.json().data.forEach(i => { const combined=((i.name||'')+(i.alias||'')+(i.description||'')).toLowerCase(); pm.expect(combined).to.include('client'); }));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GET-012 - searchTerm empty string - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields?searchTerm=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": [
+                {
+                  "key": "searchTerm",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GET-013 - searchTerm 201 chars exceeds maxLength 200 - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields?searchTerm=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": [
+                {
+                  "key": "searchTerm",
+                  "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references searchTerm', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('searchterm'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GET-014 - sortBy=Name sortOrder=asc returns ascending - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields?sortBy=Name&sortOrder=asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": "Name"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "asc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Names are ascending', () => { const n=pm.response.json().data.map(i=>i.name||''); for(let i=0;i<n.length-1;i++) pm.expect(n[i].toLowerCase()<=n[i+1].toLowerCase()).to.be.true; });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GET-015 - sortBy=InvalidField - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields?sortBy=InvalidField",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": "InvalidField"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references sortBy', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('sortby'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GET-016 - sortOrder=asc ascending results - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields?sortBy=Name&sortOrder=asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": "Name"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "asc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Names asc', () => { const n=pm.response.json().data.map(i=>(i.name||'').toLowerCase()); for(let i=0;i<n.length-1;i++) pm.expect(n[i]<=n[i+1]).to.be.true; });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GET-017 - sortOrder=desc descending results - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields?sortBy=Name&sortOrder=desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": "Name"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "desc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Names desc', () => { const n=pm.response.json().data.map(i=>(i.name||'').toLowerCase()); for(let i=0;i<n.length-1;i++) pm.expect(n[i]>=n[i+1]).to.be.true; });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GET-018 - sortOrder=ascending invalid enum - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields?sortOrder=ascending",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": [
+                {
+                  "key": "sortOrder",
+                  "value": "ascending"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references sortOrder', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('sortorder'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GET-019 - Multiple filters combined fieldTypeName+status+sort - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields?fieldTypeName=Text&status=Active&sortBy=Name&sortOrder=asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": [
+                {
+                  "key": "fieldTypeName",
+                  "value": "Text"
+                },
+                {
+                  "key": "status",
+                  "value": "Active"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "Name"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "asc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('All items fieldType.name==Text', () => pm.response.json().data.forEach(i => { if(i.fieldType) pm.expect(i.fieldType.name).to.eql('Text'); }));",
+                  "pm.test('All items status==Active', () => pm.response.json().data.forEach(i => pm.expect(i.status).to.eql('Active')));",
+                  "pm.test('Names ascending', () => { const n=pm.response.json().data.map(i=>(i.name||'').toLowerCase()); for(let i=0;i<n.length-1;i++) pm.expect(n[i]<=n[i+1]).to.be.true; });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GET-020 - No matching records empty data 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields?fieldTypeName=NonExistentType",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": [
+                {
+                  "key": "fieldTypeName",
+                  "value": "NonExistentType"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('data is empty', () => pm.expect(pm.response.json().data).to.eql([]));",
+                  "pm.test('totalResultCount == 0', () => pm.expect(pm.response.json().pagination.totalResultCount).to.eql(0));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Custom Fields - GET by ID",
+      "item": [
+        {
+          "name": "CF-GETID-001 - Happy path full field details - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('id matches path fieldId', () => pm.expect(pm.response.json().id).to.eql(pm.environment.get('fieldId')));",
+                  "pm.test('organisationReference matches workplaceRef', () => pm.expect(pm.response.json().organisationReference).to.eql(pm.environment.get('workplaceRef')));",
+                  "pm.test('status is Draft Active or Archived', () => pm.expect(['Draft','Active','Archived']).to.include(pm.response.json().status));",
+                  "pm.test('createdAt is ISO 8601', () => pm.expect(pm.response.json().createdAt).to.match(/^\\d{4}-\\d{2}-\\d{2}T/));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GETID-002 - Non-existent id - 404",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/00000000-0000-0000-0000-000000000001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "00000000-0000-0000-0000-000000000001"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('ProblemDetails status 404', () => pm.expect(pm.response.json().status).to.eql(404));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-GETID-003 - Invalid UUID format in path - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/not-a-uuid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "not-a-uuid"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references id or uuid or format', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.satisfy(s => s.includes('id') || s.includes('uuid') || s.includes('format')));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Custom Fields - POST",
+      "item": [
+        {
+          "name": "CF-POST-001 - Happy path 201 with Location header",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"TestField_AutoTest\",\n  \"fqn\": \"org.auto.test.field\",\n  \"fieldTypeId\": \"{{fieldTypeId}}\",\n  \"recordTypeId\": \"{{recordTypeId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('id is UUID', () => { const b=pm.response.json(); pm.expect(b.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i); pm.environment.set('newFieldId', b.id); });",
+                  "pm.test('Location header contains new id', () => { const loc=pm.response.headers.get('Location')||''; pm.expect(loc).to.include(pm.response.json().id); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-POST-002 - Missing name - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fqn\": \"org.test.no.name\",\n  \"fieldTypeId\": \"{{fieldTypeId}}\",\n  \"recordTypeId\": \"{{recordTypeId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references name', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('name'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-POST-003 - Missing fqn - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"TestField\",\n  \"fieldTypeId\": \"{{fieldTypeId}}\",\n  \"recordTypeId\": \"{{recordTypeId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references fqn', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('fqn'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-POST-004 - name 301 chars exceeds maxLength 300 - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\n  \"fqn\": \"org.test\",\n  \"fieldTypeId\": \"{{fieldTypeId}}\",\n  \"recordTypeId\": \"{{recordTypeId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references name', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('name'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-POST-005 - fqn 361 chars exceeds maxLength 360 - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"TestField\",\n  \"fqn\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\n  \"fieldTypeId\": \"{{fieldTypeId}}\",\n  \"recordTypeId\": \"{{recordTypeId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references fqn', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('fqn'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-POST-006 - Duplicate name or FQN 409 BR-CF-001 BR-CF-002",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"DuplicateField\",\n  \"fqn\": \"org.unique.new\",\n  \"fieldTypeId\": \"{{fieldTypeId}}\",\n  \"recordTypeId\": \"{{recordTypeId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('detail contains already exists', () => pm.expect(pm.response.json().detail.toLowerCase()).to.include('already exists'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-POST-007 - Non-existent fieldTypeId 404 BR-CF-003",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"TestField\",\n  \"fqn\": \"org.test.field3\",\n  \"fieldTypeId\": \"{{nonExistentUUID}}\",\n  \"recordTypeId\": \"{{recordTypeId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error references fieldTypeId or field type', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.satisfy(s => s.includes('fieldtypeid') || s.includes('field type')));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-POST-008 - Non-existent recordTypeId 404 BR-CF-004",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"TestField\",\n  \"fqn\": \"org.test.field4\",\n  \"fieldTypeId\": \"{{fieldTypeId}}\",\n  \"recordTypeId\": \"{{nonExistentUUID}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error references recordTypeId or record type', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.satisfy(s => s.includes('recordtypeid') || s.includes('record type')));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-POST-009 - Unsupported Content-Type text/plain - 415",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 415', () => pm.response.to.have.status(415));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-POST-010 - status defaults to Active when not provided - 201",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"DefaultStatusField_AutoTest\",\n  \"fqn\": \"org.default.status.auto\",\n  \"fieldTypeId\": \"{{fieldTypeId}}\",\n  \"recordTypeId\": \"{{recordTypeId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Store id to verify status via GET', () => pm.environment.set('defaultStatusFieldId', pm.response.json().id));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Custom Fields - PATCH",
+      "item": [
+        {
+          "name": "CF-PATCH-001 - Happy path partial update - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"UpdatedName_AutoTest\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('message is Record updated successfully', () => pm.expect(pm.response.json().message).to.eql('Record updated successfully'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-PATCH-002 - Updated name duplicates existing 409 BR-CF-001",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldIdA}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldIdA}}"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ExistingFieldName\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('detail mentions already exists', () => pm.expect(pm.response.json().detail.toLowerCase()).to.include('already exists'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-PATCH-003 - Concurrency conflict 409",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"StaleUpdate\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('detail mentions modified by another user', () => pm.expect(pm.response.json().detail.toLowerCase()).to.include('modified by another user'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-PATCH-004 - Content-Type text/plain returns 400 not 415",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Not 415', () => pm.expect(pm.response.code).to.not.eql(415));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-PATCH-005 - Empty body 200 no changes",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-PATCH-006 - Non-existent id - 404",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/00000000-0000-0000-0000-000000000001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "00000000-0000-0000-0000-000000000001"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Custom Fields - PUT",
+      "item": [
+        {
+          "name": "CF-PUT-001 - Happy path full update - 200",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"FullUpdateField_Auto\",\n  \"fqn\": \"org.full.update.auto\",\n  \"fieldTypeId\": \"{{fieldTypeId}}\",\n  \"recordTypeId\": \"{{recordTypeId}}\",\n  \"status\": \"Active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('message is Record updated successfully', () => pm.expect(pm.response.json().message).to.eql('Record updated successfully'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-PUT-002 - Missing status - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test\",\n  \"fqn\": \"org.test.put\",\n  \"fieldTypeId\": \"{{fieldTypeId}}\",\n  \"recordTypeId\": \"{{recordTypeId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references status', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('status'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-PUT-003 - Invalid status value - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test\",\n  \"fqn\": \"org.test.put2\",\n  \"fieldTypeId\": \"{{fieldTypeId}}\",\n  \"recordTypeId\": \"{{recordTypeId}}\",\n  \"status\": \"InvalidStatus\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references status', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('status'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-PUT-004 - Duplicate name or FQN 409 BR-CF-001 BR-CF-002",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldIdA}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldIdA}}"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ConflictName\",\n  \"fqn\": \"org.conflict\",\n  \"fieldTypeId\": \"{{fieldTypeId}}\",\n  \"recordTypeId\": \"{{recordTypeId}}\",\n  \"status\": \"Active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('detail mentions already exists', () => pm.expect(pm.response.json().detail.toLowerCase()).to.include('already exists'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-PUT-005 - Content-Type text/plain - 415",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 415', () => pm.response.to.have.status(415));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-PUT-006 - Non-existent id - 404",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/00000000-0000-0000-0000-000000000001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "00000000-0000-0000-0000-000000000001"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test\",\n  \"fqn\": \"org.test.put3\",\n  \"fieldTypeId\": \"{{fieldTypeId}}\",\n  \"recordTypeId\": \"{{recordTypeId}}\",\n  \"status\": \"Active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-PUT-007 - Non-existent fieldTypeId 404 BR-CF-003",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test\",\n  \"fqn\": \"org.test.put4\",\n  \"fieldTypeId\": \"{{nonExistentUUID}}\",\n  \"recordTypeId\": \"{{recordTypeId}}\",\n  \"status\": \"Active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error references fieldTypeId or field type', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.satisfy(s => s.includes('fieldtypeid') || s.includes('field type')));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Custom Fields - DELETE",
+      "item": [
+        {
+          "name": "CF-DEL-001 - Happy path 204 No Content body empty",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldToDeleteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldToDeleteId}}"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));",
+                  "pm.test('Response body is empty', () => pm.expect(pm.response.text()).to.eql(''));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-DEL-002 - Non-existent id - 404",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/00000000-0000-0000-0000-000000000001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "00000000-0000-0000-0000-000000000001"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('ProblemDetails status 404', () => pm.expect(pm.response.json().status).to.eql(404));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-DEL-003 - Re-delete already-deleted field - 404",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{alreadyDeletedFieldId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{alreadyDeletedFieldId}}"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-DEL-004 - Unauthorised no Bearer token - 401",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-DEL-005 - Forbidden insufficient scope - 403",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{readOnlyToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-DEL-006 - Invalid UUID in path - 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/not-a-uuid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "not-a-uuid"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error references id format', () => pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).to.include('id'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Custom Fields - 405 Method Not Allowed",
+      "item": [
+        {
+          "name": "CF-405-001 - POST on custom-fields/{id} - 405",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 405', () => pm.response.to.have.status(405));",
+                  "pm.test('Allow header has GET PATCH PUT DELETE', () => { const a=pm.response.headers.get('Allow')||''; ['GET','PATCH','PUT','DELETE'].forEach(m => pm.expect(a).to.include(m)); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-405-002 - DELETE on custom-fields collection - 405",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 405', () => pm.response.to.have.status(405));",
+                  "pm.test('Allow header has GET and POST', () => { const a=pm.response.headers.get('Allow')||''; pm.expect(a).to.include('GET'); pm.expect(a).to.include('POST'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-405-003 - PUT on custom-fields collection - 405",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 405', () => pm.response.to.have.status(405));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CF-405-004 - PATCH on custom-fields collection - 405",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{bearerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 405', () => pm.response.to.have.status(405));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

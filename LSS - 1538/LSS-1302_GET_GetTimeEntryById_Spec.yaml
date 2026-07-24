@@ -1,0 +1,601 @@
+openapi: 3.0.2
+info:
+  title: Practice And Case Management System API
+  description: Integration API for the PCMS application — Time Entries domain
+  version: 0.10.31
+  contact:
+    name: OneAdvanced Legal
+servers:
+  - url: https://app-adv-uks-nonprod-api-001.azurewebsites.net/v1
+    description: Non-production environment
+
+tags:
+  - name: Time
+    description: Time types and time entries for recording billable and non-billable work
+
+paths:
+  /time-entries/{timeId}:
+    get:
+      tags:
+        - Time
+      summary: Get a single time entry by ID
+      description: >
+        Retrieves the full details of a specific time entry by its unique identifier.
+        Returns time entries in any state: allocated (posted, unposted, or reversed)
+        or unallocated (not yet assigned to a matter).
+        Returns 404 if the time entry does not exist.
+        Restricted to user context — integrators are not permitted.
+      operationId: getTimeEntryById
+      security:
+        - oAuth: []
+        - apiKey: []
+      parameters:
+        - name: timeId
+          in: path
+          required: true
+          description: The unique identifier (GUID) of the time entry to retrieve.
+          schema:
+            type: string
+            format: uuid
+            pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+      responses:
+        '200':
+          description: Time entry retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeEntrySearchItem'
+              examples:
+                unpostedAllocated:
+                  summary: Unposted allocated time entry
+                  value:
+                    timeId: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+                    status: "Unposted"
+                    timeDate: "2026-06-10T00:00:00Z"
+                    timeElapsed: 60
+                    units: 10
+                    minutesPerUnit: 6
+                    notes: "Initial client consultation"
+                    startTime: "2026-06-10T09:00:00Z"
+                    endTime: "2026-06-10T10:00:00Z"
+                    cost: 125.00
+                    charge: 150.00
+                    postedDate: null
+                    feeEarner:
+                      id: "a1b2c3d4-0000-0000-0000-000000000001"
+                      reference: "JB001"
+                      name: "John Brown"
+                    matter:
+                      id: "b2c3d4e5-0000-0000-0000-000000000002"
+                      reference: "MAT001/001"
+                      description: "Smith v Jones"
+                    timeType:
+                      timeTypeId: "c3d4e5f6-0000-0000-0000-000000000003"
+                      timeTypeCode: "ATT"
+                      timeTypeDescription: "Attendance"
+                    chargeRate:
+                      chargeDescId: "d4e5f6a7-0000-0000-0000-000000000004"
+                      chargeDesc: "Partner Rate"
+                    billingCode:
+                      billingCodeId: 10
+                      billingCodeCode: "BC01"
+                    department:
+                      id: 5
+                      reference: "D005"
+                    branch:
+                      orgId: "e5f6a7b8-0000-0000-0000-000000000005"
+                      branchRef: "BR001"
+                    recordedBy:
+                      userId: 42
+                      name: "Jane Smith"
+                    jCodePhase: null
+                    jCodeTask: null
+                    jCodeActivity: null
+                postedAllocated:
+                  summary: Posted allocated time entry
+                  value:
+                    timeId: "b2c3d4e5-f6a7-8901-bcde-f12345678901"
+                    status: "Posted"
+                    timeDate: "2026-05-01T00:00:00Z"
+                    timeElapsed: 30
+                    units: 5
+                    minutesPerUnit: 6
+                    notes: null
+                    startTime: null
+                    endTime: null
+                    cost: 62.50
+                    charge: 75.00
+                    postedDate: "2026-05-15T08:30:00Z"
+                    feeEarner:
+                      id: "a1b2c3d4-0000-0000-0000-000000000001"
+                      reference: "JB001"
+                      name: "John Brown"
+                    matter:
+                      id: "b2c3d4e5-0000-0000-0000-000000000002"
+                      reference: "MAT001/001"
+                      description: "Smith v Jones"
+                    timeType:
+                      timeTypeId: "c3d4e5f6-0000-0000-0000-000000000003"
+                      timeTypeCode: "LTR"
+                      timeTypeDescription: "Letter"
+                    chargeRate:
+                      chargeDescId: "d4e5f6a7-0000-0000-0000-000000000004"
+                      chargeDesc: "Partner Rate"
+                    billingCode:
+                      billingCodeId: 10
+                      billingCodeCode: "BC01"
+                    department:
+                      id: 5
+                      reference: "D005"
+                    branch:
+                      orgId: "e5f6a7b8-0000-0000-0000-000000000005"
+                      branchRef: "BR001"
+                    recordedBy:
+                      userId: 42
+                      name: "Jane Smith"
+                    jCodePhase: null
+                    jCodeTask: null
+                    jCodeActivity: null
+                unallocatedEntry:
+                  summary: Unallocated time entry (no matter)
+                  value:
+                    timeId: "c3d4e5f6-a7b8-9012-cdef-123456789012"
+                    status: "Unallocated"
+                    timeDate: "2026-06-11T00:00:00Z"
+                    timeElapsed: 45
+                    units: 8
+                    minutesPerUnit: 6
+                    notes: "Research — matter not yet assigned"
+                    startTime: null
+                    endTime: null
+                    cost: 93.75
+                    charge: 112.50
+                    postedDate: null
+                    clientName: null
+                    workType: null
+                    feeEarner:
+                      id: "a1b2c3d4-0000-0000-0000-000000000001"
+                      reference: "JB001"
+                      name: "John Brown"
+                    timeType:
+                      timeTypeId: "c3d4e5f6-0000-0000-0000-000000000003"
+                      timeTypeCode: "ATT"
+                      timeTypeDescription: "Attendance"
+                    chargeRate:
+                      chargeDescId: "d4e5f6a7-0000-0000-0000-000000000004"
+                      chargeDesc: "Partner Rate"
+                    billingCode:
+                      billingCodeId: 10
+                      billingCodeCode: "BC01"
+                    recordedBy:
+                      userId: 42
+                      name: "Jane Smith"
+                reversedEntry:
+                  summary: Reversed time entry
+                  value:
+                    timeId: "d4e5f6a7-b8c9-0123-def0-234567890123"
+                    status: "Reversed"
+                    timeDate: "2026-04-10T00:00:00Z"
+                    timeElapsed: 60
+                    units: 10
+                    minutesPerUnit: 6
+                    notes: "Entered in error"
+                    startTime: null
+                    endTime: null
+                    cost: 125.00
+                    charge: 150.00
+                    postedDate: "2026-04-15T09:00:00Z"
+                    feeEarner:
+                      id: "a1b2c3d4-0000-0000-0000-000000000001"
+                      reference: "JB001"
+                      name: "John Brown"
+                    matter:
+                      id: "b2c3d4e5-0000-0000-0000-000000000002"
+                      reference: "MAT001/001"
+                      description: "Smith v Jones"
+                    timeType:
+                      timeTypeId: "c3d4e5f6-0000-0000-0000-000000000003"
+                      timeTypeCode: "ATT"
+                      timeTypeDescription: "Attendance"
+                    chargeRate:
+                      chargeDescId: "d4e5f6a7-0000-0000-0000-000000000004"
+                      chargeDesc: "Partner Rate"
+                    billingCode:
+                      billingCodeId: 10
+                      billingCodeCode: "BC01"
+                    department:
+                      id: 5
+                      reference: "D005"
+                    branch:
+                      orgId: "e5f6a7b8-0000-0000-0000-000000000005"
+                      branchRef: "BR001"
+                    recordedBy:
+                      userId: 42
+                      name: "Jane Smith"
+                    jCodePhase: null
+                    jCodeTask: null
+                    jCodeActivity: null
+        '400':
+          description: Bad Request — timeId is not a valid GUID.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 400
+                title: "Bad Request"
+                detail: "The value 'abc' is not valid for timeId."
+        '401':
+          description: Unauthorized — missing or invalid JWT bearer token, or no valid user context.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 401
+                title: "Unauthorized"
+                detail: "Unauthorized - Invalid or missing authentication"
+        '403':
+          description: Forbidden — integrators are not permitted to access time entries.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 403
+                title: "Forbidden"
+                detail: "Integrators are not allowed to access."
+        '404':
+          description: Not Found — time entry with the given ID does not exist.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 404
+                title: "Not Found"
+                detail: "Time entry a1b2c3d4-e5f6-7890-abcd-ef1234567890 not found"
+        '429':
+          description: Too Many Requests — rate limit exceeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 429
+                title: "Too Many Requests"
+                detail: "Rate limit exceeded. Please retry after some time."
+        '500':
+          description: Internal Server Error — unexpected server-side failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 500
+                title: "Internal Server Error"
+                detail: "An unexpected error occurred. Please try again later."
+
+components:
+  securitySchemes:
+    oAuth:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/token
+          scopes: {}
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-API-KEY
+
+  schemas:
+    TimeEntrySearchItem:
+      type: object
+      description: >
+        Full detail of a single time entry. The `status` field indicates the entry state:
+        `Unposted` (allocated, not yet posted to accounts),
+        `Posted` (allocated, posted to accounts),
+        `Reversed` (allocated, subsequently reversed — takes priority over Posted),
+        `Unallocated` (not yet linked to a matter).
+        This schema is shared with POST /v1/time-entries/search.
+      required:
+        - timeId
+        - status
+        - timeDate
+        - timeElapsed
+        - units
+        - minutesPerUnit
+        - cost
+        - charge
+      properties:
+        timeId:
+          type: string
+          format: uuid
+          description: Unique identifier (GUID) of the time entry.
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        status:
+          type: string
+          description: >
+            Current status of the time entry.
+            Priority order for allocated entries: Reversed > Posted > Unposted.
+          enum:
+            - Unposted
+            - Posted
+            - Unallocated
+            - Reversed
+          example: "Unposted"
+        timeDate:
+          type: string
+          format: date-time
+          description: Date the time was recorded (ISO 8601).
+          example: "2026-06-10T00:00:00Z"
+        timeElapsed:
+          type: integer
+          format: int32
+          description: Total time elapsed in minutes.
+          example: 60
+        units:
+          type: integer
+          format: int32
+          description: Number of billing units, calculated as timeElapsed / minutesPerUnit.
+          example: 10
+        minutesPerUnit:
+          type: integer
+          format: int32
+          description: Minutes per billing unit (e.g. 6 minutes = 1 unit).
+          example: 6
+        notes:
+          type: string
+          nullable: true
+          maxLength: 2000
+          description: Time entry notes or comments. Null if not recorded.
+          example: "Initial client consultation"
+        startTime:
+          type: string
+          format: date-time
+          nullable: true
+          description: Optional start time of the work (ISO 8601). Null if not recorded.
+          example: "2026-06-10T09:00:00Z"
+        endTime:
+          type: string
+          format: date-time
+          nullable: true
+          description: Optional end time of the work (ISO 8601). Null if not recorded.
+          example: "2026-06-10T10:00:00Z"
+        cost:
+          type: number
+          format: decimal
+          description: Cost value of the time entry in the working currency.
+          example: 125.00
+        charge:
+          type: number
+          format: decimal
+          description: Charge value of the time entry in the working currency.
+          example: 150.00
+        postedDate:
+          type: string
+          format: date-time
+          nullable: true
+          description: >
+            Date the entry was posted to accounts (ISO 8601).
+            Null for Unposted and Unallocated entries.
+            Populated for Posted entries; may also be populated for Reversed entries
+            that were posted before reversal.
+          example: null
+        clientName:
+          type: string
+          nullable: true
+          description: Primary client name (uvw_MatterPrimaryClient.ClientName). Null for Unallocated entries.
+          example: "Acme Corporation"
+        workType:
+          type: string
+          nullable: true
+          description: Work type description (WorkTypes.WorkTypeDescription). Null for Unallocated entries.
+          example: "Private"
+        feeEarner:
+          type: object
+          nullable: true
+          description: Fee earner who performed the work.
+          allOf:
+            - $ref: '#/components/schemas/FeeEarnerDto'
+        matter:
+          type: object
+          nullable: true
+          description: Matter the time is allocated to. Null for Unallocated entries.
+          allOf:
+            - $ref: '#/components/schemas/MatterDto'
+        timeType:
+          type: object
+          nullable: true
+          description: Time type (activity category) applied to this entry.
+          allOf:
+            - $ref: '#/components/schemas/TimeTypeDto'
+        chargeRate:
+          type: object
+          nullable: true
+          description: Charge rate applied to this entry.
+          allOf:
+            - $ref: '#/components/schemas/ChargeDescriptionDto'
+        billingCode:
+          type: object
+          nullable: true
+          description: Billing code for this entry.
+          allOf:
+            - $ref: '#/components/schemas/BillingCodeDto'
+        department:
+          type: object
+          nullable: true
+          description: Department associated with the time entry. Null for Unallocated entries.
+          allOf:
+            - $ref: '#/components/schemas/DepartmentDto'
+        branch:
+          type: object
+          nullable: true
+          description: Branch associated with the time entry. Null for Unallocated entries.
+          allOf:
+            - $ref: '#/components/schemas/BranchDto'
+        recordedBy:
+          type: object
+          nullable: true
+          description: User who recorded the time entry.
+          allOf:
+            - $ref: '#/components/schemas/UserDto'
+        jCodePhase:
+          type: string
+          nullable: true
+          description: J-Code phase code. Populated for J-Code matters only.
+          example: null
+        jCodeTask:
+          type: string
+          nullable: true
+          description: J-Code task code. Populated for J-Code matters only.
+          example: null
+        jCodeActivity:
+          type: string
+          nullable: true
+          description: J-Code activity code. Populated for J-Code matters only.
+          example: null
+
+    FeeEarnerDto:
+      type: object
+      description: Summary of the fee earner associated with a time entry.
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier of the fee earner (dbo.Earners.MemberId).
+          example: "a1b2c3d4-0000-0000-0000-000000000001"
+        reference:
+          type: string
+          description: Fee earner reference code.
+          example: "JB001"
+        name:
+          type: string
+          description: Full name of the fee earner (PersonName + PersonSurname from dbo.Persons).
+          example: "John Brown"
+
+    MatterDto:
+      type: object
+      description: Summary of the matter the time entry is allocated to.
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier of the matter (dbo.Matter.ProjectId).
+          example: "b2c3d4e5-0000-0000-0000-000000000002"
+        reference:
+          type: string
+          description: Matter reference number.
+          example: "MAT001/001"
+        description:
+          type: string
+          description: Matter description.
+          example: "Smith v Jones"
+
+    TimeTypeDto:
+      type: object
+      description: Time type (activity category) reference data.
+      properties:
+        timeTypeId:
+          type: string
+          format: uuid
+          description: Unique identifier of the time type.
+          example: "c3d4e5f6-0000-0000-0000-000000000003"
+        timeTypeCode:
+          type: string
+          description: Short code for the time type (e.g. ATT, LTR).
+          example: "ATT"
+        timeTypeDescription:
+          type: string
+          description: Human-readable description of the time type.
+          example: "Attendance"
+
+    ChargeDescriptionDto:
+      type: object
+      description: Charge rate applied to the time entry.
+      properties:
+        chargeDescId:
+          type: string
+          format: uuid
+          description: Unique identifier of the charge rate (dbo.ChargeDescription.ChargeDescId).
+          example: "d4e5f6a7-0000-0000-0000-000000000004"
+        chargeDesc:
+          type: string
+          description: Description of the charge rate.
+          example: "Partner Rate"
+
+    BillingCodeDto:
+      type: object
+      description: Billing code associated with the time entry.
+      properties:
+        billingCodeId:
+          type: integer
+          format: int32
+          description: Integer primary key of the billing code.
+          example: 10
+        billingCodeCode:
+          type: string
+          description: Billing code reference string.
+          example: "BC01"
+
+    DepartmentDto:
+      type: object
+      description: Department associated with an allocated time entry.
+      properties:
+        id:
+          type: integer
+          format: int32
+          description: Integer primary key of the department.
+          example: 5
+        reference:
+          type: string
+          description: Department reference number.
+          example: "D005"
+
+    BranchDto:
+      type: object
+      description: Branch associated with an allocated time entry.
+      properties:
+        orgId:
+          type: string
+          format: uuid
+          description: Unique identifier of the branch (dbo.Branch.OrgId).
+          example: "e5f6a7b8-0000-0000-0000-000000000005"
+        branchRef:
+          type: string
+          description: Branch reference code.
+          example: "BR001"
+
+    UserDto:
+      type: object
+      description: User who recorded the time entry.
+      properties:
+        userId:
+          type: integer
+          format: int32
+          description: Integer user ID (dbo.Users.UserId / TimeUsId).
+          example: 42
+        name:
+          type: string
+          description: Full name of the user (PersonName + PersonSurname from dbo.Persons).
+          example: "Jane Smith"
+
+    ErrorResponse:
+      type: object
+      description: Standard error response body.
+      properties:
+        status:
+          type: integer
+          format: int32
+          description: HTTP status code.
+          example: 404
+        title:
+          type: string
+          description: Short error title.
+          example: "Not Found"
+        detail:
+          type: string
+          description: Human-readable error detail. Does not expose internal system information.
+          example: "Time entry 12345 not found"

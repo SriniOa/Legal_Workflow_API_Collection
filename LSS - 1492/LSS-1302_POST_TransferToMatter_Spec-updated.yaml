@@ -1,0 +1,320 @@
+openapi: 3.0.3
+info:
+  title: PCMS Integration API - Transfer To Matter
+  description: >
+    Standalone YAML specification for the POST /v1/time-entries/transfer-to-matter endpoint.
+    Transfers allocated time entries (dbo.Time) from their current matter to a target matter
+    by updating dbo.Time.ProjectId. Unallocated time (dbo.TimeUnAlloc) is not supported.
+    LSS-1302 | Author: Rachana | Created: 2026-06-10
+  version: 1.0.0
+  contact:
+    name: OneAdvanced Legal Engineering
+
+servers:
+  - url: https://localhost:7186
+    description: Local development server
+
+security:
+  - bearerAuth: []
+
+paths:
+  /v1/time-entries/transfer-to-matter:
+    post:
+      operationId: transferToMatter
+      summary: Transfer allocated time entries to a matter
+      description: >
+        Reassigns the matter reference on allocated time entries in dbo.Time by updating
+        ProjectId to the specified target matter. Only allocated time entries (in dbo.Time)
+        can be transferred — unallocated time (in dbo.TimeUnAlloc) is not supported.
+        All entries must not be reversed, billed, written off, or claimed. The source and
+        target matters must share the same funding type (LA vs private) and matter type.
+        The target matter must be active (not archived, completed, or marked for archiving).
+        An audit record is inserted per transferred entry. The operation is atomic — if any
+        entry fails validation, the entire batch is rejected with no changes persisted.
+        The CanTransferTime permission is required. Integrators are not permitted.
+      tags:
+        - Time Entries
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferToMatterRequest'
+            example:
+              matterId: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+              timeEntryIds: [201, 202, 203]
+      responses:
+        '200':
+          description: Time entries transferred successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferToMatterResponse'
+              example:
+                message: "Time entries transferred successfully"
+                transferredCount: 3
+        '400':
+          description: >
+            Bad Request — validation failure or business rule violation.
+            Examples: target matter archived/completed/marked for archiving;
+            entries already on target matter; entries are reversed/billed/written off;
+            funding type mismatch (LA vs private); matter type mismatch;
+            billing code category incompatible with target matter;
+            related contact not associated with target matter;
+            required field missing or list is empty.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetailsModel'
+              examples:
+                matter_archived:
+                  summary: Target matter is archived
+                  value:
+                    type: "https://tools.ietf.org/html/rfc7231#section-6.5.1"
+                    title: "Bad Request"
+                    status: 400
+                    detail: "Cannot transfer — target matter is archived"
+                matter_completed:
+                  summary: Target matter is completed
+                  value:
+                    type: "https://tools.ietf.org/html/rfc7231#section-6.5.1"
+                    title: "Bad Request"
+                    status: 400
+                    detail: "Cannot transfer — target matter is completed"
+                matter_marked_for_archiving:
+                  summary: Target matter is marked for archiving
+                  value:
+                    type: "https://tools.ietf.org/html/rfc7231#section-6.5.1"
+                    title: "Bad Request"
+                    status: 400
+                    detail: "Cannot transfer — target matter is marked for archiving"
+                already_on_target:
+                  summary: Entry already on target matter
+                  value:
+                    type: "https://tools.ietf.org/html/rfc7231#section-6.5.1"
+                    title: "Bad Request"
+                    status: 400
+                    detail: "One or more time entries are already assigned to the target matter"
+                entry_reversed:
+                  summary: Entry is reversed
+                  value:
+                    type: "https://tools.ietf.org/html/rfc7231#section-6.5.1"
+                    title: "Bad Request"
+                    status: 400
+                    detail: "One or more time entries are reversed and cannot be transferred"
+                entry_billed:
+                  summary: Entry is billed
+                  value:
+                    type: "https://tools.ietf.org/html/rfc7231#section-6.5.1"
+                    title: "Bad Request"
+                    status: 400
+                    detail: "One or more time entries are billed and cannot be transferred"
+                entry_written_off:
+                  summary: Entry is written off
+                  value:
+                    type: "https://tools.ietf.org/html/rfc7231#section-6.5.1"
+                    title: "Bad Request"
+                    status: 400
+                    detail: "One or more time entries are written off and cannot be transferred"
+                funding_type_mismatch:
+                  summary: Funding type mismatch
+                  value:
+                    type: "https://tools.ietf.org/html/rfc7231#section-6.5.1"
+                    title: "Bad Request"
+                    status: 400
+                    detail: "Cannot transfer — source and target matters have different funding types (LA vs private)"
+                matter_type_mismatch:
+                  summary: Matter type mismatch
+                  value:
+                    type: "https://tools.ietf.org/html/rfc7231#section-6.5.1"
+                    title: "Bad Request"
+                    status: 400
+                    detail: "Cannot transfer — source and target matters have different matter types"
+                billing_code_mismatch:
+                  summary: Billing code category incompatible
+                  value:
+                    type: "https://tools.ietf.org/html/rfc7231#section-6.5.1"
+                    title: "Bad Request"
+                    status: 400
+                    detail: "Billing code category of one or more entries is not compatible with the target matter"
+                contact_not_associated:
+                  summary: Related contact not on target matter
+                  value:
+                    type: "https://tools.ietf.org/html/rfc7231#section-6.5.1"
+                    title: "Bad Request"
+                    status: 400
+                    detail: "Related contact on one or more entries is not associated with the target matter"
+                validation_failure:
+                  summary: Required field missing
+                  value:
+                    type: "https://tools.ietf.org/html/rfc7231#section-6.5.1"
+                    title: "Bad Request"
+                    status: 400
+                    detail: "At least one time entry ID is required"
+        '401':
+          description: Unauthorized — invalid or missing JWT Bearer token, or invalid user context
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetailsModel'
+              example:
+                type: "https://tools.ietf.org/html/rfc7235#section-3.1"
+                title: "Unauthorized"
+                status: 401
+                detail: "Unauthorized - Invalid or missing authentication"
+        '403':
+          description: >
+            Forbidden — integrator context is not permitted, or user lacks the
+            CanTransferTime permission.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetailsModel'
+              examples:
+                integrator_blocked:
+                  summary: Integrator blocked
+                  value:
+                    type: "https://tools.ietf.org/html/rfc7231#section-6.5.3"
+                    title: "Forbidden"
+                    status: 403
+                    detail: "Integrators are not allowed to access."
+                permission_denied:
+                  summary: Missing CanTransferTime permission
+                  value:
+                    type: "https://tools.ietf.org/html/rfc7231#section-6.5.3"
+                    title: "Forbidden"
+                    status: 403
+                    detail: "Access denied - Missing required permission: CanTransferTime"
+        '404':
+          description: >
+            Not Found — target matter not found, or one or more time entries not found
+            in allocated time (dbo.Time). Note: passing TimeIds from dbo.TimeUnAlloc
+            (unallocated time) will also produce this error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetailsModel'
+              examples:
+                matter_not_found:
+                  summary: Target matter not found
+                  value:
+                    type: "https://tools.ietf.org/html/rfc7231#section-6.5.4"
+                    title: "Not Found"
+                    status: 404
+                    detail: "Target matter 3fa85f64-5717-4562-b3fc-2c963f66afa6 not found"
+                entries_not_found:
+                  summary: Time entries not found in allocated time
+                  value:
+                    type: "https://tools.ietf.org/html/rfc7231#section-6.5.4"
+                    title: "Not Found"
+                    status: 404
+                    detail: "One or more time entries not found in allocated time"
+        '415':
+          description: Unsupported Media Type — Content-Type must be application/json
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetailsModel'
+        '429':
+          description: Too Many Requests
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetailsModel'
+        '500':
+          description: Internal Server Error — unexpected database or application error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetailsModel'
+              example:
+                type: "https://tools.ietf.org/html/rfc7231#section-6.6.1"
+                title: "Internal Server Error"
+                status: 500
+                detail: "An unexpected error occurred"
+
+components:
+  schemas:
+
+    TransferToMatterRequest:
+      type: object
+      description: >
+        Request payload to transfer one or more allocated time entries to a different matter.
+        All entries must exist in dbo.Time (allocated time — unallocated dbo.TimeUnAlloc entries
+        are not supported). The operation is atomic — all entries are validated before any are
+        transferred.
+      required:
+        - matterId
+        - timeEntryIds
+      properties:
+        matterId:
+          type: string
+          format: uuid
+          description: >
+            Target matter ID (ProjectId GUID) to which the time entries will be reassigned.
+            Must exist and be active (not archived, completed, or marked for archiving).
+            Must share the same funding type (LA vs private) and matter type as the source
+            matters of all submitted time entries.
+          example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+        timeEntryIds:
+          type: array
+          description: >
+            List of allocated time entry IDs (dbo.Time.TimeId integers) to transfer to the
+            target matter. Must contain at least one entry. All entries must exist in
+            dbo.Time (allocated time). Entries from dbo.TimeUnAlloc (unallocated time) are
+            not supported and will result in a 404. Each entry must not be reversed, billed,
+            written off, or already assigned to the target matter.
+          items:
+            type: integer
+            format: int32
+          minItems: 1
+          example: [201, 202, 203]
+
+    TransferToMatterResponse:
+      type: object
+      description: Response returned when allocated time entries are successfully transferred to the target matter
+      properties:
+        message:
+          type: string
+          description: Human-readable confirmation message
+          example: "Time entries transferred successfully"
+        transferredCount:
+          type: integer
+          format: int32
+          description: >
+            Number of time entries successfully transferred (dbo.Time.ProjectId updated).
+            Should equal the number of IDs submitted in the request.
+          example: 3
+
+    ProblemDetailsModel:
+      type: object
+      description: RFC 7807 problem details response for error responses
+      properties:
+        type:
+          type: string
+          description: URI reference identifying the problem type
+          example: "https://tools.ietf.org/html/rfc7231#section-6.5.1"
+        title:
+          type: string
+          description: Short human-readable summary of the problem type
+          example: "Bad Request"
+        status:
+          type: integer
+          format: int32
+          description: HTTP status code
+          example: 400
+        detail:
+          type: string
+          description: Human-readable explanation specific to this occurrence of the problem
+          example: "Cannot transfer — target matter is archived"
+        instance:
+          type: string
+          description: URI reference identifying the specific occurrence of the problem
+          nullable: true
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT Bearer token obtained from the authentication service

@@ -1,0 +1,1002 @@
+Test Case ID,Test Case Name,Test Summary,Pre-Requisites,Test Steps,Expected Result,Expected Status Code,Automation Assertion
+TC_TTM_001,Valid Transfer - Single Time Entry,Verify successful transfer of a single allocated time entry to an active target matter,"1. Authenticated user with CanTransferTime permission
+2. Active source matter with one allocated time entry (not reversed, not billed, not written off)
+3. Active target matter exists (not archived, not completed, not marked for archiving)
+4. Source and target matters have same funding type (LA or private)
+5. Source and target matters have same matter type
+6. Billing code category compatible with target matter
+7. Related contact (if any) associated with target matter","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token in Authorization header
+4. Request body: {""matterId"": ""<valid-target-matter-uuid>"", ""timeEntryIds"": [<valid-time-entry-id>]}","Response body contains:
+- message: ""Time entries transferred successfully""
+- transferredCount: 1
+Audit record created for the transferred entry
+Time entry's matter reference (ProjectId) updated to target matter in dbo.Time",200,Assert status code = 200; Assert response.message = ""Time entries transferred successfully""; Assert response.transferredCount = 1
+TC_TTM_002,Valid Transfer - Multiple Time Entries,Verify successful transfer of multiple allocated time entries to an active target matter,"1. Authenticated user with CanTransferTime permission
+2. Active source matter(s) with multiple allocated time entries (not reversed, not billed, not written off)
+3. Active target matter exists
+4. All source and target matters have same funding type
+5. All source and target matters have same matter type
+6. All billing code categories compatible with target matter
+7. All related contacts (if any) associated with target matter","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token in Authorization header
+4. Request body: {""matterId"": ""<valid-target-matter-uuid>"", ""timeEntryIds"": [<id1>, <id2>, <id3>]}","Response body contains:
+- message: ""Time entries transferred successfully""
+- transferredCount: 3
+Audit records created for all transferred entries
+All time entries' matter reference updated to target matter",200,Assert status code = 200; Assert response.transferredCount = 3; Verify all time entry ProjectIds updated in database
+TC_TTM_003,Valid Transfer - Maximum Batch Size,Verify successful transfer of large batch of time entries,"1. Authenticated user with CanTransferTime permission
+2. Large number of valid allocated time entries (e.g., 1000 entries)
+3. Active target matter exists
+4. All validation rules satisfied for all entries","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token in Authorization header
+4. Request body with large array of timeEntryIds","Response body contains successful transfer message with correct count
+All entries transferred atomically
+Audit records created for all entries",200,Assert status code = 200; Assert response.transferredCount matches request count; Verify transaction atomicity
+TC_TTM_004,Unauthorized - Missing Bearer Token,Verify API rejects request without authentication token,"1. Valid target matter exists
+2. Valid time entry IDs available
+3. No authentication token provided","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Do NOT include Authorization header
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7235#section-3.1""
+- title: ""Unauthorized""
+- status: 401
+- detail: ""Unauthorized - Invalid or missing authentication""
+No changes persisted",401,Assert status code = 401; Assert response.title = ""Unauthorized""; Verify no database changes
+TC_TTM_005,Unauthorized - Invalid Bearer Token,Verify API rejects request with invalid authentication token,"1. Valid target matter exists
+2. Valid time entry IDs available
+3. Invalid/expired Bearer token","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include invalid Bearer token in Authorization header (e.g., ""Bearer invalid_token_xyz"")
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- status: 401
+- title: ""Unauthorized""
+No changes persisted",401,Assert status code = 401; Assert response.status = 401; Verify no database changes
+TC_TTM_006,Forbidden - Integrator User,Verify API rejects request from integrator user,"1. Authenticated integrator user (not regular user)
+2. Valid target matter exists
+3. Valid time entry IDs available","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include integrator Bearer token in Authorization header
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7231#section-6.5.3""
+- title: ""Forbidden""
+- status: 403
+- detail: ""Integrators are not allowed to access.""
+No changes persisted",403,Assert status code = 403; Assert response.detail contains ""Integrators are not allowed""; Verify no database changes
+TC_TTM_007,Forbidden - Missing CanTransferTime Permission,Verify API rejects request from user without CanTransferTime permission,"1. Authenticated user WITHOUT CanTransferTime permission
+2. Valid target matter exists
+3. Valid time entry IDs available","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token for user without permission
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7231#section-6.5.3""
+- title: ""Forbidden""
+- status: 403
+- detail: ""Access denied - Missing required permission: CanTransferTime""
+No changes persisted",403,Assert status code = 403; Assert response.detail = ""Access denied - Missing required permission: CanTransferTime""; Verify no database changes
+TC_TTM_008,Not Found - Target Matter Does Not Exist,Verify API rejects request when target matter ID does not exist,"1. Authenticated user with CanTransferTime permission
+2. Valid time entry IDs available
+3. Non-existent target matter UUID","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""00000000-0000-0000-0000-000000000000"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7231#section-6.5.4""
+- title: ""Not Found""
+- status: 404
+- detail: ""Target matter 00000000-0000-0000-0000-000000000000 not found""
+No changes persisted",404,Assert status code = 404; Assert response.detail contains ""Target matter"" and ""not found""; Verify no database changes
+TC_TTM_009,Not Found - Time Entry Does Not Exist,Verify API rejects request when one or more time entries do not exist in dbo.Time,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists
+3. Non-existent time entry ID(s)","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [99999999]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7231#section-6.5.4""
+- title: ""Not Found""
+- status: 404
+- detail: ""One or more time entries not found in allocated time""
+No changes persisted",404,Assert status code = 404; Assert response.detail = ""One or more time entries not found in allocated time""; Verify no database changes
+TC_TTM_010,Not Found - Unallocated Time Entry (dbo.TimeUnAlloc),Verify API rejects request when time entry exists in dbo.TimeUnAlloc instead of dbo.Time,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists
+3. Time entry ID from dbo.TimeUnAlloc (unallocated time)","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<unallocated-time-id>]}","Response body (application/problem+json):
+- status: 404
+- detail: ""One or more time entries not found in allocated time""
+No changes persisted (unallocated time cannot be transferred)",404,Assert status code = 404; Assert response.detail contains ""not found in allocated time""; Verify no database changes
+TC_TTM_011,Bad Request - Target Matter Archived,Verify API rejects transfer when target matter is archived,"1. Authenticated user with CanTransferTime permission
+2. Valid time entry IDs available
+3. Target matter is archived","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<archived-matter-uuid>"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7231#section-6.5.1""
+- title: ""Bad Request""
+- status: 400
+- detail: ""Cannot transfer — target matter is archived""
+No changes persisted",400,Assert status code = 400; Assert response.detail = ""Cannot transfer — target matter is archived""; Verify no database changes
+TC_TTM_012,Bad Request - Target Matter Completed,Verify API rejects transfer when target matter is completed,"1. Authenticated user with CanTransferTime permission
+2. Valid time entry IDs available
+3. Target matter is completed","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<completed-matter-uuid>"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7231#section-6.5.1""
+- title: ""Bad Request""
+- status: 400
+- detail: ""Cannot transfer — target matter is completed""
+No changes persisted",400,Assert status code = 400; Assert response.detail = ""Cannot transfer — target matter is completed""; Verify no database changes
+TC_TTM_013,Bad Request - Target Matter Marked for Archiving,Verify API rejects transfer when target matter is marked for archiving,"1. Authenticated user with CanTransferTime permission
+2. Valid time entry IDs available
+3. Target matter is marked for archiving","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<marked-for-archiving-matter-uuid>"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7231#section-6.5.1""
+- title: ""Bad Request""
+- status: 400
+- detail: ""Cannot transfer — target matter is marked for archiving""
+No changes persisted",400,Assert status code = 400; Assert response.detail = ""Cannot transfer — target matter is marked for archiving""; Verify no database changes
+TC_TTM_014,Bad Request - Time Entry Already on Target Matter,Verify API rejects transfer when time entry is already assigned to target matter,"1. Authenticated user with CanTransferTime permission
+2. Time entry already assigned to target matter
+3. Valid target matter exists","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<target-matter-uuid>"", ""timeEntryIds"": [<already-assigned-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7231#section-6.5.1""
+- title: ""Bad Request""
+- status: 400
+- detail: ""One or more time entries are already assigned to the target matter""
+No changes persisted",400,Assert status code = 400; Assert response.detail = ""One or more time entries are already assigned to the target matter""; Verify no database changes
+TC_TTM_015,Bad Request - Time Entry is Reversed,Verify API rejects transfer when time entry is reversed,"1. Authenticated user with CanTransferTime permission
+2. Time entry marked as reversed
+3. Valid target matter exists","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<reversed-entry-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7231#section-6.5.1""
+- title: ""Bad Request""
+- status: 400
+- detail: ""One or more time entries are reversed and cannot be transferred""
+No changes persisted",400,Assert status code = 400; Assert response.detail contains ""reversed and cannot be transferred""; Verify no database changes
+TC_TTM_016,Bad Request - Time Entry is Billed,Verify API rejects transfer when time entry is billed,"1. Authenticated user with CanTransferTime permission
+2. Time entry marked as billed
+3. Valid target matter exists","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<billed-entry-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7231#section-6.5.1""
+- title: ""Bad Request""
+- status: 400
+- detail: ""One or more time entries are billed and cannot be transferred""
+No changes persisted",400,Assert status code = 400; Assert response.detail contains ""billed and cannot be transferred""; Verify no database changes
+TC_TTM_017,Bad Request - Time Entry is Written Off,Verify API rejects transfer when time entry is written off,"1. Authenticated user with CanTransferTime permission
+2. Time entry marked as written off
+3. Valid target matter exists","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<written-off-entry-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7231#section-6.5.1""
+- title: ""Bad Request""
+- status: 400
+- detail: ""One or more time entries are written off and cannot be transferred""
+No changes persisted",400,Assert status code = 400; Assert response.detail contains ""written off and cannot be transferred""; Verify no database changes
+TC_TTM_018,Bad Request - Funding Type Mismatch (LA vs Private),Verify API rejects transfer when source and target matters have different funding types,"1. Authenticated user with CanTransferTime permission
+2. Source matter with LA funding type
+3. Target matter with private funding type (or vice versa)
+4. Valid time entry from source matter","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<different-funding-type-matter-uuid>"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7231#section-6.5.1""
+- title: ""Bad Request""
+- status: 400
+- detail: ""Cannot transfer — source and target matters have different funding types (LA vs private)""
+No changes persisted",400,Assert status code = 400; Assert response.detail = ""Cannot transfer — source and target matters have different funding types (LA vs private)""; Verify no database changes
+TC_TTM_019,Bad Request - Matter Type Mismatch,Verify API rejects transfer when source and target matters have different matter types,"1. Authenticated user with CanTransferTime permission
+2. Source matter with matter type A
+3. Target matter with matter type B
+4. Valid time entry from source matter","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<different-matter-type-uuid>"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7231#section-6.5.1""
+- title: ""Bad Request""
+- status: 400
+- detail: ""Cannot transfer — source and target matters have different matter types""
+No changes persisted",400,Assert status code = 400; Assert response.detail = ""Cannot transfer — source and target matters have different matter types""; Verify no database changes
+TC_TTM_020,Bad Request - Incompatible Billing Code Category,Verify API rejects transfer when billing code category is not compatible with target matter,"1. Authenticated user with CanTransferTime permission
+2. Valid time entry with billing code category incompatible with target matter
+3. Valid target matter exists","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<incompatible-billing-code-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7231#section-6.5.1""
+- title: ""Bad Request""
+- status: 400
+- detail: ""Billing code category of one or more entries is not compatible with the target matter""
+No changes persisted",400,Assert status code = 400; Assert response.detail contains ""Billing code category"" and ""not compatible""; Verify no database changes
+TC_TTM_021,Bad Request - Related Contact Not Associated with Target Matter,Verify API rejects transfer when related contact on time entry is not associated with target matter,"1. Authenticated user with CanTransferTime permission
+2. Valid time entry with related contact
+3. Related contact is NOT associated with target matter
+4. Valid target matter exists","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<entry-with-unrelated-contact-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7231#section-6.5.1""
+- title: ""Bad Request""
+- status: 400
+- detail: ""Related contact on one or more entries is not associated with the target matter""
+No changes persisted",400,Assert status code = 400; Assert response.detail contains ""Related contact"" and ""not associated""; Verify no database changes
+TC_TTM_022,Bad Request - Missing Required Field matterId,Verify API rejects request when matterId field is missing,"1. Authenticated user with CanTransferTime permission
+2. Valid time entry IDs available","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- title: ""Bad Request""
+- status: 400
+- detail contains validation error about missing required field
+No changes persisted",400,Assert status code = 400; Assert response.status = 400; Verify error mentions missing matterId; Verify no database changes
+TC_TTM_023,Bad Request - Missing Required Field timeEntryIds,Verify API rejects request when timeEntryIds field is missing,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>""}","Response body (application/problem+json):
+- title: ""Bad Request""
+- status: 400
+- detail contains validation error about missing required field
+No changes persisted",400,Assert status code = 400; Assert response.status = 400; Verify error mentions missing timeEntryIds; Verify no database changes
+TC_TTM_024,Bad Request - Empty timeEntryIds Array,Verify API rejects request when timeEntryIds array is empty,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": []}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7231#section-6.5.1""
+- title: ""Bad Request""
+- status: 400
+- detail: ""At least one time entry ID is required""
+No changes persisted",400,Assert status code = 400; Assert response.detail = ""At least one time entry ID is required""; Verify no database changes
+TC_TTM_025,Bad Request - Invalid UUID Format for matterId,Verify API rejects request when matterId is not a valid UUID format,"1. Authenticated user with CanTransferTime permission
+2. Valid time entry IDs available","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""invalid-uuid-format"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- title: ""Bad Request""
+- status: 400
+- detail contains validation error about invalid UUID format
+No changes persisted",400,Assert status code = 400; Assert response.status = 400; Verify error mentions invalid UUID format; Verify no database changes
+TC_TTM_026,Bad Request - Null matterId,Verify API rejects request when matterId is null,"1. Authenticated user with CanTransferTime permission
+2. Valid time entry IDs available","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": null, ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- title: ""Bad Request""
+- status: 400
+- detail contains validation error
+No changes persisted",400,Assert status code = 400; Assert response.status = 400; Verify no database changes
+TC_TTM_027,Bad Request - Null timeEntryIds,Verify API rejects request when timeEntryIds is null,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": null}","Response body (application/problem+json):
+- title: ""Bad Request""
+- status: 400
+- detail contains validation error
+No changes persisted",400,Assert status code = 400; Assert response.status = 400; Verify no database changes
+TC_TTM_028,Bad Request - Invalid Data Type for timeEntryIds (String instead of Integer),Verify API rejects request when timeEntryIds contains strings instead of integers,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [""201"", ""202""]}","Response body (application/problem+json):
+- title: ""Bad Request""
+- status: 400
+- detail contains validation error about invalid data type
+No changes persisted",400,Assert status code = 400; Assert response.status = 400; Verify error mentions data type mismatch; Verify no database changes
+TC_TTM_029,Bad Request - Negative Integer in timeEntryIds,Verify API rejects request when timeEntryIds contains negative integers,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [-1, -2]}","Response body (application/problem+json):
+- status: 400 or 404 (depending on validation order)
+- detail contains error about invalid time entry IDs
+No changes persisted",400,Assert status code = 400 OR 404; Verify no database changes
+TC_TTM_030,Bad Request - Zero in timeEntryIds,Verify API rejects request when timeEntryIds contains zero,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [0]}","Response body (application/problem+json):
+- status: 400 or 404 (depending on validation order)
+- detail contains error about invalid or not found time entry
+No changes persisted",400,Assert status code = 400 OR 404; Verify no database changes
+TC_TTM_031,Bad Request - Duplicate Time Entry IDs,Verify API handles duplicate time entry IDs in request,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists
+3. Valid time entry ID","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [201, 201, 201]}","Response depends on implementation:
+Either successful transfer counting entry once, or validation error about duplicates
+If successful: transferredCount should reflect actual unique entries transferred",200 or 400,Assert status code = 200 or 400; If 200: verify entry transferred only once; Verify audit records match actual transfers
+TC_TTM_032,Atomic Transaction - Partial Failure Scenario,Verify all-or-nothing behavior when batch contains mix of valid and invalid entries,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists
+3. Multiple time entry IDs where at least one fails validation (e.g., one is billed)","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id1>, <billed-id>, <valid-id2>]}","Response body (application/problem+json):
+- status: 400
+- detail describes the validation failure
+NO time entries transferred (atomic rollback)
+No audit records created
+All entries remain on original matters",400,Assert status code = 400; Verify transferredCount = 0 or not present; Query database to confirm NO entries were transferred; Verify no audit records created
+TC_TTM_033,Unsupported Media Type - Missing Content-Type Header,Verify API rejects request without Content-Type header,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists
+3. Valid time entry IDs available","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Do NOT set Content-Type header
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- title: ""Unsupported Media Type""
+- status: 415
+No changes persisted",415,Assert status code = 415; Assert response.status = 415; Verify no database changes
+TC_TTM_034,Unsupported Media Type - Incorrect Content-Type (application/xml),Verify API rejects request with non-JSON Content-Type,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists
+3. Valid time entry IDs available","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/xml
+3. Include valid Bearer token
+4. Request body in JSON format: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- title: ""Unsupported Media Type""
+- status: 415
+No changes persisted",415,Assert status code = 415; Assert response.status = 415; Verify no database changes
+TC_TTM_035,Unsupported Media Type - Incorrect Content-Type (text/plain),Verify API rejects request with text/plain Content-Type,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists
+3. Valid time entry IDs available","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to text/plain
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- title: ""Unsupported Media Type""
+- status: 415
+No changes persisted",415,Assert status code = 415; Assert response.status = 415; Verify no database changes
+TC_TTM_036,Unsupported HTTP Method - GET,Verify API rejects GET method on endpoint,"1. Endpoint URL available
+2. Valid parameters","1. Send GET request to /v1/time-entries/transfer-to-matter
+2. Include valid Bearer token","Response:
+- status: 405 (Method Not Allowed) or 404 (Not Found)
+- Allow header may list supported methods (POST)
+No changes persisted",405,Assert status code = 405 or 404; Verify no database changes
+TC_TTM_037,Unsupported HTTP Method - PUT,Verify API rejects PUT method on endpoint,"1. Endpoint URL available
+2. Valid parameters","1. Send PUT request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id>]}","Response:
+- status: 405 (Method Not Allowed) or 404 (Not Found)
+No changes persisted",405,Assert status code = 405 or 404; Verify no database changes
+TC_TTM_038,Unsupported HTTP Method - PATCH,Verify API rejects PATCH method on endpoint,"1. Endpoint URL available
+2. Valid parameters","1. Send PATCH request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id>]}","Response:
+- status: 405 (Method Not Allowed) or 404 (Not Found)
+No changes persisted",405,Assert status code = 405 or 404; Verify no database changes
+TC_TTM_039,Unsupported HTTP Method - DELETE,Verify API rejects DELETE method on endpoint,"1. Endpoint URL available
+2. Valid parameters","1. Send DELETE request to /v1/time-entries/transfer-to-matter
+2. Include valid Bearer token","Response:
+- status: 405 (Method Not Allowed) or 404 (Not Found)
+No changes persisted",405,Assert status code = 405 or 404; Verify no database changes
+TC_TTM_040,Invalid Request - Malformed JSON,Verify API rejects request with malformed JSON body,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body with malformed JSON: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [201, 202}","Response body (application/problem+json):
+- title: ""Bad Request""
+- status: 400
+- detail describes JSON parsing error
+No changes persisted",400,Assert status code = 400; Assert response.status = 400; Verify error mentions JSON parse failure; Verify no database changes
+TC_TTM_041,Invalid Request - Empty Request Body,Verify API rejects request with empty body,"1. Authenticated user with CanTransferTime permission","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: (empty)","Response body (application/problem+json):
+- title: ""Bad Request""
+- status: 400
+- detail describes missing required fields
+No changes persisted",400,Assert status code = 400; Assert response.status = 400; Verify no database changes
+TC_TTM_042,Invalid Request - Extra/Unknown Fields in Request Body,Verify API behavior when request contains extra fields not in schema,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists
+3. Valid time entry IDs available","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id>], ""extraField"": ""value"", ""unknownParam"": 123}","Response depends on implementation:
+Either successful transfer (extra fields ignored) OR 400 Bad Request
+If successful: verify extra fields had no effect on transfer",200 or 400,Assert status code = 200 or 400; If 200: verify correct transfer behavior; Verify extra fields did not affect logic
+TC_TTM_043,Boundary - Maximum Integer Value for timeEntryId,Verify API handles maximum integer value in timeEntryIds,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [2147483647]}","Response:
+If entry exists: successful transfer (200) or other business rule validation
+If entry doesn't exist: 404 Not Found
+No crashes or 500 errors",200 or 404,Assert status code = 200 or 404 (not 500); Verify system handles max int32 value gracefully
+TC_TTM_044,Boundary - Single Time Entry (Minimum Array Size),Verify API handles minimum valid array size (one entry),"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists
+3. One valid time entry ID","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id>]}","Response body:
+- message: ""Time entries transferred successfully""
+- status: 200
+- transferredCount: 1
+Entry transferred successfully",200,Assert status code = 200; Assert response.transferredCount = 1; Verify entry transferred in database
+TC_TTM_045,Query Parameters - Verify No Query Parameters Supported,Verify API ignores or rejects query parameters on URL,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists
+3. Valid time entry IDs available","1. Send POST request to /v1/time-entries/transfer-to-matter?param1=value1&param2=value2
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id>]}","Response depends on implementation:
+Either successful transfer (query params ignored) OR 400 Bad Request
+No pagination or filtering should occur based on query params",200 or 400,Assert status code = 200 or 400; Verify query parameters had no effect on transfer logic; Verify all entries in body processed
+TC_TTM_046,Audit Trail Verification,Verify audit records are created for successful transfer,"1. Authenticated user with CanTransferTime permission
+2. Valid source and target matters
+3. Valid time entry IDs
+4. Access to audit table/logs","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id1>, <valid-id2>]}
+5. Query audit table after successful response","Response: 200 OK with transferredCount: 2
+Audit records created with:
+- Each transferred time entry ID
+- Source matter ID (old ProjectId)
+- Target matter ID (new ProjectId)
+- Timestamp
+- User who performed transfer",200,Assert status code = 200; Query audit table; Assert audit records exist for each transferred entry; Verify audit data contains source and target matter IDs
+TC_TTM_047,Database Consistency - Verify ProjectId Update,Verify time entries' ProjectId field is correctly updated in dbo.Time table,"1. Authenticated user with CanTransferTime permission
+2. Valid source and target matters
+3. Valid time entry IDs
+4. Database access to verify dbo.Time table","1. Record original ProjectId values for time entries before transfer
+2. Send POST request to /v1/time-entries/transfer-to-matter
+3. Set Content-Type header to application/json
+4. Include valid Bearer token
+5. Request body: {""matterId"": ""<target-uuid>"", ""timeEntryIds"": [<valid-ids>]}
+6. Query dbo.Time table after successful response","Response: 200 OK
+Database verification:
+- ProjectId for all specified time entries updated to target matter UUID
+- No other fields modified
+- All entries remain in dbo.Time (not moved to TimeUnAlloc)",200,Assert status code = 200; Query dbo.Time table; Assert ProjectId = target matterId for all transferred entries; Verify other time entry fields unchanged
+TC_TTM_048,Mixed Validation Failures - One Billed and One Reversed,Verify atomic rollback when multiple different validation failures occur,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists
+3. Mix of time entries: one valid, one billed, one reversed","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id>, <billed-id>, <reversed-id>]}","Response body (application/problem+json):
+- status: 400
+- detail describes at least one validation failure
+NO entries transferred (all-or-nothing)
+All entries remain on original matters",400,Assert status code = 400; Verify transferredCount = 0 or not present; Verify NO entries were transferred in database; Verify no audit records created
+TC_TTM_049,Rate Limiting - Too Many Requests,Verify API handles rate limiting appropriately (if implemented),"1. Authenticated user with CanTransferTime permission
+2. Valid target matter and time entries
+3. Ability to send multiple rapid requests","1. Send POST request to /v1/time-entries/transfer-to-matter multiple times rapidly
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id>]}","If rate limiting implemented:
+Response body (application/problem+json):
+- status: 429
+- title: ""Too Many Requests""
+- May include Retry-After header
+If not implemented: all requests process normally",429,Assert status code = 429 (if rate limiting exists); Verify Retry-After header presence; Verify appropriate error message
+TC_TTM_050,Internal Server Error - Simulate Database Connection Failure,Verify API returns 500 error gracefully during unexpected errors,"1. Authenticated user with CanTransferTime permission
+2. Valid request payload
+3. Simulated database connection failure or unexpected error condition","1. Send POST request to /v1/time-entries/transfer-to-matter during simulated failure
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7231#section-6.6.1""
+- title: ""Internal Server Error""
+- status: 500
+- detail: ""An unexpected error occurred""
+No changes persisted (transaction rolled back)",500,Assert status code = 500; Assert response.title = ""Internal Server Error""; Verify no partial updates in database; Verify error logged on server
+TC_TTM_051,Case Sensitivity - matterId UUID with Uppercase,Verify API handles UUID with uppercase characters correctly,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter UUID
+3. Valid time entry IDs","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""3FA85F64-5717-4562-B3FC-2C963F66AFA6"", ""timeEntryIds"": [<valid-id>]}","Response:
+- status: 200 (UUID comparison should be case-insensitive)
+- Successful transfer
+OR implementation-specific behavior",200,Assert status code = 200 or appropriate response; Verify UUID case handling matches RFC 4122 (case-insensitive)
+TC_TTM_052,Special Characters - Matter UUID with Hyphens,Verify API handles standard UUID format with hyphens,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter UUID with standard hyphen format
+3. Valid time entry IDs","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"", ""timeEntryIds"": [<valid-id>]}","Response: 200 OK
+Successful transfer with standard UUID format",200,Assert status code = 200; Verify transfer completed successfully
+TC_TTM_053,Large Payload - Maximum Realistic Batch,Verify API handles large but realistic batch of time entries,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists
+3. Large number of valid time entries (e.g., 500-1000 entries)","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body with 500-1000 time entry IDs: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<500-1000 valid IDs>]}","Response: 200 OK
+- transferredCount matches number of entries
+All entries transferred successfully
+Reasonable response time (no timeout)
+All audit records created",200,Assert status code = 200; Assert response.transferredCount = request count; Verify reasonable response time (<30s); Verify all entries transferred; Verify all audit records created
+TC_TTM_054,Response Headers - Verify Content-Type,Verify response Content-Type header is application/problem+json for errors,"1. Authenticated user with CanTransferTime permission
+2. Scenario that triggers error response (e.g., missing field)","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>""}  (missing timeEntryIds)
+5. Check response headers","Response:
+- status: 400
+- Content-Type header: application/problem+json (for error)
+For success (200): Content-Type: application/json",400,Assert status code = 400; Assert Content-Type header = ""application/problem+json"" or ""application/json""; Verify response body matches ProblemDetailsModel schema
+TC_TTM_055,Response Headers - Verify Content-Type for Success,Verify response Content-Type header is application/json for successful transfer,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter and time entry","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id>]}
+5. Check response headers","Response:
+- status: 200
+- Content-Type header: application/json
+Response body matches TransferToMatterResponse schema",200,Assert status code = 200; Assert Content-Type header = ""application/json""; Verify response.message and response.transferredCount present
+TC_TTM_056,Concurrent Requests - Same Time Entry,Verify API handles concurrent transfer requests for same time entry,"1. Authenticated user with CanTransferTime permission
+2. Valid time entry
+3. Two different target matters
+4. Ability to send concurrent requests","1. Send two POST requests concurrently to /v1/time-entries/transfer-to-matter
+2. Both requests attempt to transfer the same time entry to different target matters
+3. Include valid Bearer token in both
+4. Request 1 body: {""matterId"": ""<target-matter-1>"", ""timeEntryIds"": [<same-id>]}
+5. Request 2 body: {""matterId"": ""<target-matter-2>"", ""timeEntryIds"": [<same-id>]}","One request succeeds (200), one fails (400 or 404)
+OR both handled with proper database locking
+Final state: time entry on only ONE target matter
+No data corruption",200 and 400,Assert one request returns 200, other returns 400/404; Verify time entry transferred to only one target matter; Verify data consistency; Verify proper transaction isolation
+TC_TTM_057,Whitespace Handling - Leading/Trailing Spaces in UUID,Verify API handles UUIDs with whitespace,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter UUID
+3. Valid time entry IDs","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": "" 3fa85f64-5717-4562-b3fc-2c963f66afa6 "", ""timeEntryIds"": [<valid-id>]}","Response depends on implementation:
+Either successful transfer (whitespace trimmed) OR 400/404 Bad Request
+Verify behavior is consistent",200 or 400,Assert status code = 200 or 400 or 404; Verify consistent handling of whitespace; Document actual behavior
+TC_TTM_058,NULL vs Empty - Distinguish Between Empty Array and Missing Field,Verify API properly distinguishes between empty array and missing timeEntryIds,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists","1. Test Case A: Send request with empty array: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": []}
+2. Test Case B: Send request with missing field: {""matterId"": ""<valid-uuid>""}
+3. Set Content-Type header to application/json
+4. Include valid Bearer token","Both should return 400 Bad Request but may have different error messages:
+Empty array: ""At least one time entry ID is required""
+Missing field: ""Required field timeEntryIds is missing"" (or similar)",400,Assert status code = 400 for both; Verify error messages distinguish between empty vs missing; Verify no database changes
+TC_TTM_059,Response Schema Validation - Success Response,Verify successful response matches TransferToMatterResponse schema,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter and time entries","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-ids>]}
+5. Validate response structure","Response body must contain:
+- message (string): ""Time entries transferred successfully""
+- transferredCount (integer): matches number of entries
+No additional unexpected fields",200,Assert status code = 200; Assert response.message is string; Assert response.transferredCount is integer; Verify schema compliance
+TC_TTM_060,Response Schema Validation - Error Response,Verify error response matches ProblemDetailsModel schema,"1. Authenticated user with CanTransferTime permission
+2. Scenario that triggers error (e.g., archived matter)","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<archived-matter-uuid>"", ""timeEntryIds"": [<valid-id>]}
+5. Validate response structure","Response body (application/problem+json) must contain:
+- type (string URI)
+- title (string)
+- status (integer)
+- detail (string)
+- instance (string, nullable)
+Follows RFC 7807 problem details format",400,Assert status code = 400; Assert response contains required fields (type, title, status, detail); Verify schema compliance with RFC 7807
+TC_TTM_061,Valid Transfer - Multiple Time Entries from Different Source Matters,Verify successful transfer of time entries from different source matters to single target matter,"1. Authenticated user with CanTransferTime permission
+2. Multiple source matters (Matter A, Matter B, Matter C)
+3. Time entries from each source matter (not reversed, not billed, not written off)
+4. Active target matter exists
+5. All matters have same funding type and matter type
+6. All billing code categories compatible
+7. All related contacts associated with target matter","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<target-matter-uuid>"", ""timeEntryIds"": [<id-from-matter-A>, <id-from-matter-B>, <id-from-matter-C>]}","Response body contains:
+- message: ""Time entries transferred successfully""
+- transferredCount: 3
+All time entries from different source matters transferred to target matter
+Audit records created for all transferred entries",200,Assert status code = 200; Assert response.transferredCount = 3; Verify all entries from different source matters transferred to target matter; Verify audit records created
+TC_TTM_062,Bad Request - Time Entry Claimed,Verify API rejects transfer when time entry is claimed,"1. Authenticated user with CanTransferTime permission
+2. Time entry marked as claimed
+3. Valid target matter exists","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<claimed-entry-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7231#section-6.5.1""
+- title: ""Bad Request""
+- status: 400
+- detail: ""One or more time entries are claimed and cannot be transferred"" (or similar message)
+No changes persisted",400,Assert status code = 400; Assert response.detail contains ""claimed"" or similar message; Verify no database changes
+TC_TTM_063,Valid Transfer - LA Funded Matters (Source LA to Target LA),Verify successful transfer between LA funded matters,"1. Authenticated user with CanTransferTime permission
+2. Source matter with LA funding type
+3. Target matter with LA funding type
+4. Valid allocated time entry
+5. Same matter types
+6. All other validation rules satisfied","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<LA-target-matter-uuid>"", ""timeEntryIds"": [<LA-source-entry-id>]}","Response body contains:
+- message: ""Time entries transferred successfully""
+- transferredCount: 1
+Time entry transferred successfully between LA funded matters
+Audit record created",200,Assert status code = 200; Assert response.transferredCount = 1; Verify transfer between LA matters successful
+TC_TTM_064,Valid Transfer - Private Funded Matters (Source Private to Target Private),Verify successful transfer between private funded matters,"1. Authenticated user with CanTransferTime permission
+2. Source matter with private funding type
+3. Target matter with private funding type
+4. Valid allocated time entry
+5. Same matter types
+6. All other validation rules satisfied","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<private-target-matter-uuid>"", ""timeEntryIds"": [<private-source-entry-id>]}","Response body contains:
+- message: ""Time entries transferred successfully""
+- transferredCount: 1
+Time entry transferred successfully between private funded matters
+Audit record created",200,Assert status code = 200; Assert response.transferredCount = 1; Verify transfer between private matters successful
+TC_TTM_065,Bad Request - Funding Type Mismatch (Private to LA),Verify API rejects transfer from private funded matter to LA funded matter,"1. Authenticated user with CanTransferTime permission
+2. Source matter with private funding type
+3. Target matter with LA funding type
+4. Valid time entry from private source matter","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<LA-target-matter-uuid>"", ""timeEntryIds"": [<private-source-entry-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7231#section-6.5.1""
+- title: ""Bad Request""
+- status: 400
+- detail: ""Cannot transfer — source and target matters have different funding types (LA vs private)""
+No changes persisted",400,Assert status code = 400; Assert response.detail = ""Cannot transfer — source and target matters have different funding types (LA vs private)""; Verify no database changes
+TC_TTM_066,Bad Request - Funding Type Mismatch (LA to Private),Verify API rejects transfer from LA funded matter to private funded matter,"1. Authenticated user with CanTransferTime permission
+2. Source matter with LA funding type
+3. Target matter with private funding type
+4. Valid time entry from LA source matter","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<private-target-matter-uuid>"", ""timeEntryIds"": [<LA-source-entry-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7231#section-6.5.1""
+- title: ""Bad Request""
+- status: 400
+- detail: ""Cannot transfer — source and target matters have different funding types (LA vs private)""
+No changes persisted",400,Assert status code = 400; Assert response.detail = ""Cannot transfer — source and target matters have different funding types (LA vs private)""; Verify no database changes
+TC_TTM_067,Mixed Validation - Multiple Entries with Mixed Valid and Already on Target,Verify atomic rollback when some entries already on target matter,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists
+3. Multiple time entry IDs: some valid for transfer, some already on target matter","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<target-uuid>"", ""timeEntryIds"": [<valid-id1>, <already-on-target-id>, <valid-id2>]}","Response body (application/problem+json):
+- status: 400
+- detail: ""One or more time entries are already assigned to the target matter""
+NO time entries transferred (atomic rollback)
+All valid entries remain on original matters",400,Assert status code = 400; Verify transferredCount = 0 or not present; Verify NO entries were transferred; Verify atomic transaction behavior
+TC_TTM_068,Mixed Validation - Multiple Entries with Different Source Matter Types,Verify atomic rollback when entries from different matter types included,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter with specific matter type
+3. Time entries from different matter types: one matching target, one not matching","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<target-uuid>"", ""timeEntryIds"": [<matching-type-id>, <different-type-id>]}","Response body (application/problem+json):
+- status: 400
+- detail: ""Cannot transfer — source and target matters have different matter types""
+NO time entries transferred (atomic rollback)
+All entries remain on original matters",400,Assert status code = 400; Verify NO entries were transferred; Verify atomic transaction behavior
+TC_TTM_069,Mixed Validation - Multiple Entries with Different Source Funding Types,Verify atomic rollback when entries from different funding types included,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter with specific funding type (e.g., LA)
+3. Time entries: one from LA matter, one from private matter","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<LA-target-uuid>"", ""timeEntryIds"": [<LA-source-id>, <private-source-id>]}","Response body (application/problem+json):
+- status: 400
+- detail: ""Cannot transfer — source and target matters have different funding types (LA vs private)""
+NO time entries transferred (atomic rollback)
+All entries remain on original matters",400,Assert status code = 400; Verify NO entries were transferred; Verify atomic transaction behavior
+TC_TTM_070,Mixed Validation - Valid Entry and Entry with Incompatible Billing Code,Verify atomic rollback when one entry has incompatible billing code,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists
+3. Multiple time entries: one with compatible billing code, one with incompatible billing code","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<target-uuid>"", ""timeEntryIds"": [<valid-billing-id>, <incompatible-billing-id>]}","Response body (application/problem+json):
+- status: 400
+- detail: ""Billing code category of one or more entries is not compatible with the target matter""
+NO time entries transferred (atomic rollback)
+All entries remain on original matters",400,Assert status code = 400; Verify NO entries were transferred; Verify atomic transaction behavior
+TC_TTM_071,Mixed Validation - Valid Entry and Entry with Unrelated Contact,Verify atomic rollback when one entry has contact not associated with target matter,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists
+3. Multiple time entries: one without related contact or with valid contact, one with unrelated contact","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<target-uuid>"", ""timeEntryIds"": [<valid-contact-id>, <unrelated-contact-id>]}","Response body (application/problem+json):
+- status: 400
+- detail: ""Related contact on one or more entries is not associated with the target matter""
+NO time entries transferred (atomic rollback)
+All entries remain on original matters",400,Assert status code = 400; Verify NO entries were transferred; Verify atomic transaction behavior
+TC_TTM_072,Mixed Validation - Valid Entry and Non-Existent Entry,Verify atomic rollback when batch includes non-existent entry,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists
+3. Mix of valid existing time entry and non-existent time entry ID","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<target-uuid>"", ""timeEntryIds"": [<valid-existing-id>, 99999999]}","Response body (application/problem+json):
+- status: 404
+- detail: ""One or more time entries not found in allocated time""
+NO time entries transferred (atomic rollback)
+Valid entry remains on original matter",404,Assert status code = 404; Verify NO entries were transferred; Verify valid entry not transferred due to atomic transaction
+TC_TTM_073,Authorization - Expired Bearer Token,Verify API rejects request with expired JWT token,"1. Valid target matter exists
+2. Valid time entry IDs available
+3. Expired Bearer token","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include expired Bearer token in Authorization header
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7235#section-3.1""
+- title: ""Unauthorized""
+- status: 401
+- detail: ""Unauthorized - Invalid or missing authentication"" or ""Token expired""
+No changes persisted",401,Assert status code = 401; Assert response.title = ""Unauthorized""; Verify no database changes
+TC_TTM_074,Authorization - Malformed Bearer Token Format,Verify API rejects request with malformed Bearer token format,"1. Valid target matter exists
+2. Valid time entry IDs available","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include malformed Bearer token (e.g., ""Bearer"" without token, or ""InvalidFormat token"")
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- status: 401
+- title: ""Unauthorized""
+No changes persisted",401,Assert status code = 401; Assert response.status = 401; Verify no database changes
+TC_TTM_075,Authorization - User Context Invalid,Verify API rejects request when user context is invalid,"1. Valid target matter exists
+2. Valid time entry IDs available
+3. Bearer token with invalid user context","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include Bearer token with invalid user context
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- type: ""https://tools.ietf.org/html/rfc7235#section-3.1""
+- title: ""Unauthorized""
+- status: 401
+- detail: ""Unauthorized - Invalid or missing authentication""
+No changes persisted",401,Assert status code = 401; Assert response.detail contains ""Invalid"" or ""Unauthorized""; Verify no database changes
+TC_TTM_076,Boundary - UUID with Minimum Valid Value,Verify API handles UUID with all zeros (minimum value) for non-existent matter,"1. Authenticated user with CanTransferTime permission
+2. Valid time entry IDs available","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""00000000-0000-0000-0000-000000000000"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- status: 404
+- detail: ""Target matter 00000000-0000-0000-0000-000000000000 not found""
+No changes persisted",404,Assert status code = 404; Assert response.detail contains ""Target matter"" and ""not found""; Verify no database changes
+TC_TTM_077,Boundary - UUID with Maximum Valid Value,Verify API handles UUID with all Fs (maximum value),"1. Authenticated user with CanTransferTime permission
+2. Valid time entry IDs available","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""ffffffff-ffff-ffff-ffff-ffffffffffff"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- status: 404 (matter likely doesn't exist)
+- detail: ""Target matter ffffffff-ffff-ffff-ffff-ffffffffffff not found""
+No crashes or 500 errors",404,Assert status code = 404 (not 500); Verify system handles max UUID value gracefully
+TC_TTM_078,Invalid Request - UUID Without Hyphens,Verify API handles UUID without hyphens,"1. Authenticated user with CanTransferTime permission
+2. Valid time entry IDs available","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""3fa85f6457174562b3fc2c963f66afa6"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- status: 400 or 404
+- detail describes invalid UUID format or matter not found
+No changes persisted",400,Assert status code = 400 or 404; Verify error handling for UUID without hyphens
+TC_TTM_079,Invalid Request - UUID with Extra Characters,Verify API rejects UUID with extra characters,"1. Authenticated user with CanTransferTime permission
+2. Valid time entry IDs available","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6-extra"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- status: 400
+- detail describes invalid UUID format
+No changes persisted",400,Assert status code = 400; Verify error mentions invalid UUID format
+TC_TTM_080,Invalid Request - UUID with Invalid Characters,Verify API rejects UUID with invalid characters,"1. Authenticated user with CanTransferTime permission
+2. Valid time entry IDs available","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""3fa85f64-5717-4562-ZZZZ-2c963f66afa6"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- status: 400
+- detail describes invalid UUID format
+No changes persisted",400,Assert status code = 400; Verify error mentions invalid UUID format
+TC_TTM_081,Boundary - Float Value in timeEntryIds Array,Verify API rejects float/decimal values in timeEntryIds,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [201.5, 202.7]}","Response body (application/problem+json):
+- status: 400
+- detail describes validation error about invalid data type (integer expected)
+No changes persisted",400,Assert status code = 400; Verify error mentions invalid data type or integer expected
+TC_TTM_082,Boundary - Boolean Value in timeEntryIds Array,Verify API rejects boolean values in timeEntryIds,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [true, false]}","Response body (application/problem+json):
+- status: 400
+- detail describes validation error about invalid data type
+No changes persisted",400,Assert status code = 400; Verify error mentions invalid data type
+TC_TTM_083,Boundary - Object in timeEntryIds Array,Verify API rejects object values in timeEntryIds array,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter exists","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [{""id"": 201}]}","Response body (application/problem+json):
+- status: 400
+- detail describes validation error about invalid data type
+No changes persisted",400,Assert status code = 400; Verify error mentions invalid data type or structure
+TC_TTM_084,Valid Transfer - Time Entry Without Related Contact,Verify successful transfer of time entry that has no related contact,"1. Authenticated user with CanTransferTime permission
+2. Source matter with time entry that has no related contact
+3. Active target matter exists
+4. Same funding type and matter type
+5. Billing code compatible","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<target-uuid>"", ""timeEntryIds"": [<entry-without-contact-id>]}","Response body contains:
+- message: ""Time entries transferred successfully""
+- transferredCount: 1
+Time entry transferred successfully
+Audit record created",200,Assert status code = 200; Assert response.transferredCount = 1; Verify entry without contact transferred successfully
+TC_TTM_085,Valid Transfer - Time Entry With Related Contact Associated with Target Matter,Verify successful transfer when related contact is associated with target matter,"1. Authenticated user with CanTransferTime permission
+2. Source matter with time entry having a related contact
+3. Related contact IS associated with target matter
+4. Active target matter exists
+5. Same funding type and matter type
+6. Billing code compatible","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<target-uuid>"", ""timeEntryIds"": [<entry-with-valid-contact-id>]}","Response body contains:
+- message: ""Time entries transferred successfully""
+- transferredCount: 1
+Time entry with related contact transferred successfully
+Audit record created",200,Assert status code = 200; Assert response.transferredCount = 1; Verify entry with valid related contact transferred
+TC_TTM_086,Unsupported HTTP Method - HEAD,Verify API rejects HEAD method on endpoint,"1. Endpoint URL available","1. Send HEAD request to /v1/time-entries/transfer-to-matter
+2. Include valid Bearer token","Response:
+- status: 405 (Method Not Allowed) or 404 (Not Found)
+No changes persisted",405,Assert status code = 405 or 404; Verify no database changes
+TC_TTM_087,Unsupported HTTP Method - OPTIONS,Verify API handles OPTIONS method (CORS preflight),"1. Endpoint URL available","1. Send OPTIONS request to /v1/time-entries/transfer-to-matter
+2. Check CORS headers if applicable","Response:
+- status: 200 (if CORS supported) or 405 (Method Not Allowed)
+- May include Allow header with supported methods
+- May include CORS headers (Access-Control-Allow-Methods, etc.)
+No changes persisted",200 or 405,Assert status code = 200 or 405; Verify appropriate CORS or method headers if present
+TC_TTM_088,Performance - Response Time for Single Entry Transfer,Verify API response time meets performance requirements for single entry,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter and single time entry
+3. Performance monitoring tools","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<valid-id>]}
+5. Measure response time","Response: 200 OK
+Transfer completed successfully
+Response time within acceptable limits (e.g., < 2 seconds)
+Performance SLA met",200,Assert status code = 200; Measure and assert response time < 2s (or defined SLA); Verify transfer completed
+TC_TTM_089,Performance - Response Time for Batch Transfer (100 entries),Verify API response time for moderate batch size,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter and 100 valid time entries
+3. Performance monitoring tools","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body with 100 time entry IDs: {""matterId"": ""<valid-uuid>"", ""timeEntryIds"": [<100 valid IDs>]}
+5. Measure response time","Response: 200 OK
+- transferredCount: 100
+All entries transferred successfully
+Response time within acceptable limits (e.g., < 10 seconds)
+Performance SLA met",200,Assert status code = 200; Assert response.transferredCount = 100; Measure and assert response time < 10s (or defined SLA)
+TC_TTM_090,Error Message Clarity - Multiple Validation Failures,Verify error message provides clear information when multiple validations fail,"1. Authenticated user with CanTransferTime permission
+2. Valid target matter
+3. Time entry that fails multiple validations (e.g., both billed AND written off - if possible)","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<target-uuid>"", ""timeEntryIds"": [<multi-violation-entry-id>]}","Response body (application/problem+json):
+- status: 400
+- detail provides clear error message (may report first validation failure encountered or multiple failures)
+Error message is actionable and helps identify the issue
+No changes persisted",400,Assert status code = 400; Verify error message is clear and actionable; Verify detail field is not empty or generic
+TC_TTM_091,Idempotency - Verify Non-Idempotent Behavior,Verify that duplicate successful requests are not idempotent (second request fails as expected),"1. Authenticated user with CanTransferTime permission
+2. Valid target matter and valid time entry
+3. Ability to send same request twice","1. Send POST request to /v1/time-entries/transfer-to-matter (Request 1)
+2. Request body: {""matterId"": ""<target-uuid>"", ""timeEntryIds"": [<valid-id>]}
+3. Verify successful transfer (200 OK)
+4. Send exact same POST request again (Request 2)
+5. Request body: {""matterId"": ""<target-uuid>"", ""timeEntryIds"": [<same-id>]}","Request 1: 200 OK - Transfer successful
+Request 2: 400 Bad Request - ""One or more time entries are already assigned to the target matter""
+This confirms non-idempotent behavior (state changed after first request)
+Entry remains on target matter after both requests",200 then 400,Assert Request 1 status = 200; Assert Request 2 status = 400; Verify entry transferred only once; Verify appropriate error on second request
+TC_TTM_092,Audit Trail - Verify Audit Record Content and Structure,Verify audit record contains all required information with correct structure,"1. Authenticated user with CanTransferTime permission
+2. Valid source and target matters
+3. Valid time entry
+4. Direct access to audit table/log","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Include valid Bearer token
+3. Request body: {""matterId"": ""<target-uuid>"", ""timeEntryIds"": [<valid-id>]}
+4. After successful transfer, query audit table
+5. Verify audit record structure and content","Response: 200 OK
+Audit record contains:
+- Time entry ID (TimeId)
+- Source matter ID (old ProjectId)
+- Target matter ID (new ProjectId)
+- Action/operation type (e.g., ""Transfer"")
+- Timestamp (when transfer occurred)
+- User ID (who performed the transfer)
+- Any additional audit metadata
+Audit record structure matches expected schema",200,Assert status code = 200; Query audit table; Assert audit record exists; Verify all required fields present (TimeId, old ProjectId, new ProjectId, timestamp, user); Verify audit schema compliance
+TC_TTM_093,Security - SQL Injection Attempt in matterId,Verify API is protected against SQL injection in matterId parameter,"1. Authenticated user with CanTransferTime permission
+2. Valid time entry IDs","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6'; DROP TABLE Time; --"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- status: 400 (validation error for invalid UUID format)
+No SQL injection executed
+Database tables remain intact
+No changes persisted",400,Assert status code = 400 or 404 (not 500); Verify no SQL injection occurred; Verify database integrity maintained; Verify parameterized queries used
+TC_TTM_094,Security - XSS Attempt in Request Body,Verify API does not execute or reflect XSS payloads,"1. Authenticated user with CanTransferTime permission
+2. Valid time entry IDs","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<script>alert('XSS')</script>"", ""timeEntryIds"": [<valid-id>]}","Response body (application/problem+json):
+- status: 400 (validation error for invalid UUID format)
+XSS payload not executed or reflected in response
+Response properly encoded
+No changes persisted",400,Assert status code = 400; Verify XSS payload not executed; Verify response is properly encoded; Verify no script execution
+TC_TTM_095,Edge Case - Transfer Same Entry Back to Original Matter,Verify transfer of entry back to its original source matter after initial transfer,"1. Authenticated user with CanTransferTime permission
+2. Valid time entry originally on Matter A
+3. Two valid target matters: Matter B and Matter A (original)
+4. All matters have same funding type and matter type","1. Send POST request to transfer from Matter A to Matter B
+2. Verify successful transfer (200 OK)
+3. Send POST request to transfer same entry from Matter B back to Matter A (original)
+4. Request body: {""matterId"": ""<matter-A-uuid>"", ""timeEntryIds"": [<entry-id>]}","Both transfers succeed:
+First transfer: 200 OK - Entry moved from A to B
+Second transfer: 200 OK - Entry moved back from B to A
+Two audit records created (A→B and B→A)
+Entry ends up back on original matter",200,Assert both requests return 200; Verify entry on Matter B after first transfer; Verify entry back on Matter A after second transfer; Verify two separate audit records created
+TC_TTM_096,Database Transaction - Rollback Verification on Constraint Violation,Verify database transaction properly rolls back on constraint violation,"1. Authenticated user with CanTransferTime permission
+2. Test environment where database constraints can be verified
+3. Scenario that triggers database constraint violation during transfer","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Include valid Bearer token and request body that triggers constraint violation
+3. Verify error response
+4. Query database to confirm rollback","Response:
+- status: 400 or 500 (depending on constraint type)
+Database transaction rolled back completely
+No partial updates in dbo.Time table
+No audit records created
+Database maintains referential integrity",400 or 500,Assert status code = 400 or 500; Query database; Verify NO partial updates; Verify NO orphaned records; Verify transaction rollback successful
+TC_TTM_097,Response Time - Timeout Handling for Long-Running Request,Verify API handles timeout appropriately for long-running requests,"1. Authenticated user with CanTransferTime permission
+2. Very large batch size (if supported) or scenario that causes slow processing
+3. Request timeout configured (e.g., 30 seconds)","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body with large batch that may timeout
+5. Monitor for timeout behavior","If request times out:
+- status: 504 (Gateway Timeout) or 500
+- Appropriate timeout error message
+- Transaction rolled back (no partial updates)
+If request completes: verify all entries transferred
+Graceful timeout handling",504 or 200,Assert status code = 504 or 200; If timeout: verify transaction rolled back; Verify no partial updates; If success: verify all entries transferred
+TC_TTM_098,Valid Transfer - Verify No Side Effects on Non-Transferred Fields,Verify that only ProjectId is updated and no other time entry fields are modified,"1. Authenticated user with CanTransferTime permission
+2. Valid source and target matters
+3. Valid time entry with known field values
+4. Database access to verify dbo.Time table","1. Query dbo.Time table and record all field values for the time entry before transfer
+2. Send POST request to /v1/time-entries/transfer-to-matter
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<target-uuid>"", ""timeEntryIds"": [<valid-id>]}
+5. Query dbo.Time table after transfer and compare all field values","Response: 200 OK
+Only ProjectId field updated to target matter UUID
+All other fields remain unchanged:
+- TimeId (unchanged)
+- Date, Duration, Rate (unchanged)
+- Billing code, Description (unchanged)
+- Billed, Reversed, WrittenOff flags (unchanged)
+- Related contact (unchanged)
+- All other metadata (unchanged)",200,Assert status code = 200; Query database before and after; Assert only ProjectId changed; Verify all other fields unchanged; Assert TimeId remains same
+TC_TTM_099,Valid Transfer - Entry with Special Characters in Associated Data,Verify successful transfer of entry with special characters in description or notes,"1. Authenticated user with CanTransferTime permission
+2. Valid source and target matters
+3. Time entry with special characters in description (e.g., Unicode, emojis, special symbols)
+4. Same funding type and matter type
+5. All other validations satisfied","1. Send POST request to /v1/time-entries/transfer-to-matter
+2. Set Content-Type header to application/json
+3. Include valid Bearer token
+4. Request body: {""matterId"": ""<target-uuid>"", ""timeEntryIds"": [<entry-with-special-chars-id>]}","Response body contains:
+- message: ""Time entries transferred successfully""
+- transferredCount: 1
+Time entry transferred successfully
+Special characters preserved in description/notes
+Audit record created with correct data",200,Assert status code = 200; Assert response.transferredCount = 1; Verify entry transferred; Verify special characters preserved in database
+TC_TTM_100,Documentation Compliance - Verify All Response Examples Match Spec,Verify actual API responses match documented examples in OpenAPI spec,"1. Authenticated user with CanTransferTime permission
+2. Test scenarios covering all response codes (200, 400, 401, 403, 404, 415, 429, 500)
+3. OpenAPI specification document","1. Execute test cases for each response code scenario
+2. Capture actual API responses
+3. Compare actual response structure and content with examples in YAML spec
+4. Verify response schema compliance","For each response code:
+- Response body structure matches spec examples
+- Field names match spec (message, transferredCount, type, title, status, detail, instance)
+- Data types match spec (string, integer, etc.)
+- Content-Type headers match spec
+- HTTP status codes match spec
+All responses compliant with OpenAPI specification",Various,For each status code: Assert response structure matches spec; Assert field names and types correct; Assert Content-Type header correct; Verify schema compliance with OpenAPI spec

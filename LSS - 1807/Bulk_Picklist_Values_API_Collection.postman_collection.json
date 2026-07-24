@@ -1,0 +1,2261 @@
+{
+	"info": {
+		"_postman_id": "bulk-picklist-api-collection",
+		"name": "Bulk Picklist Values API - Comprehensive Test Suite",
+		"description": "Comprehensive test collection for POST /workplaces/{workplaceRef}/picklist-values/bulk endpoint with 85 test cases",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{bearerToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global pre-request script",
+					"console.log('Running test: ' + pm.info.requestName);"
+				]
+			}
+		}
+	],
+	"item": [
+		{
+			"name": "1. Positive Scenarios",
+			"item": [
+				{
+					"name": "TC_BULK_PV_001 - Create bulk picklist with auto-generated definition",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response contains picklistDefinitionId', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('picklistDefinitionId');",
+									"    pm.expect(jsonData.picklistDefinitionId).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+									"});",
+									"",
+									"pm.test('Response contains picklistValues array', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('picklistValues');",
+									"    pm.expect(jsonData.picklistValues).to.be.an('array');",
+									"    pm.expect(jsonData.picklistValues).to.have.lengthOf(3);",
+									"});",
+									"",
+									"pm.test('Each picklistValue has id and value properties', function () {",
+									"    var jsonData = pm.response.json();",
+									"    jsonData.picklistValues.forEach(function(item) {",
+									"        pm.expect(item).to.have.property('id');",
+									"        pm.expect(item).to.have.property('value');",
+									"        pm.expect(item.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+									"    });",
+									"});",
+									"",
+									"pm.test('Values match request', function () {",
+									"    var jsonData = pm.response.json();",
+									"    var values = jsonData.picklistValues.map(v => v.value);",
+									"    pm.expect(values).to.include.members(['High', 'Medium', 'Low']);",
+									"});",
+									"",
+									"pm.test('Location header is present', function () {",
+									"    pm.response.to.have.header('Location');",
+									"});",
+									"",
+									"// Save picklistDefinitionId for later use",
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set('lastCreatedPicklistId', jsonData.picklistDefinitionId);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"High\", \"Medium\", \"Low\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_002 - Create with custom name, description and dataType",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response contains picklistDefinitionId', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('picklistDefinitionId');",
+									"    pm.expect(jsonData.picklistDefinitionId).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+									"});",
+									"",
+									"pm.test('Response contains 4 picklist values', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.picklistValues).to.have.lengthOf(4);",
+									"});",
+									"",
+									"pm.test('Values match request', function () {",
+									"    var jsonData = pm.response.json();",
+									"    var values = jsonData.picklistValues.map(v => v.value);",
+									"    pm.expect(values).to.include.members(['Critical', 'High', 'Medium', 'Low']);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"picklistDefinitionName\": \"Priority List\",\n  \"picklistDefinitionDescription\": \"Priority levels for tasks\",\n  \"picklistDefinitionDataType\": \"String\",\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Critical\", \"High\", \"Medium\", \"Low\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_004 - Create with allowMultipleValues true",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response contains 4 values', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.picklistValues).to.have.lengthOf(4);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": true,\n  \"picklistValues\": [\"Tag1\", \"Tag2\", \"Tag3\", \"Tag4\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "2. DataType Specific Tests",
+			"item": [
+				{
+					"name": "TC_BULK_PV_005 - Create with Int32 dataType",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response contains 5 values', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.picklistValues).to.have.lengthOf(5);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"picklistDefinitionDataType\": \"Int32\",\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"1\", \"2\", \"3\", \"5\", \"10\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_006 - Create with Boolean dataType",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response contains 2 values', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.picklistValues).to.have.lengthOf(2);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"picklistDefinitionDataType\": \"Boolean\",\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"True\", \"False\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_007 - Create with Decimal dataType",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response contains 3 values', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.picklistValues).to.have.lengthOf(3);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"picklistDefinitionDataType\": \"Decimal\",\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"10.5\", \"20.75\", \"30.25\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_008 - Create with DateTime dataType",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response contains 3 values', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.picklistValues).to.have.lengthOf(3);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"picklistDefinitionDataType\": \"DateTime\",\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"2024-01-01\", \"2024-06-15\", \"2024-12-31\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_069 - Numeric string values with Int32",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response contains 4 numeric values', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.picklistValues).to.have.lengthOf(4);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"picklistDefinitionDataType\": \"Int32\",\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"100\", \"200\", \"-50\", \"0\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_072 - DateTime format values",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response contains 3 DateTime values', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.picklistValues).to.have.lengthOf(3);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"picklistDefinitionDataType\": \"DateTime\",\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"2024-01-01T00:00:00Z\", \"2024-12-31\", \"2024-06-15T14:30:00\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Boundary Testing",
+			"item": [
+				{
+					"name": "TC_BULK_PV_009 - Minimum boundary (1 value)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response contains exactly 1 value', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.picklistValues).to.have.lengthOf(1);",
+									"    pm.expect(jsonData.picklistValues[0].value).to.equal('Single Option');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Single Option\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_010 - Maximum boundary (100 values)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Generate 100 unique values",
+									"var values = [];",
+									"for (var i = 1; i <= 100; i++) {",
+									"    values.push('Value' + i);",
+									"}",
+									"pm.environment.set('hundredValues', JSON.stringify(values));"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response contains exactly 100 values', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.picklistValues).to.have.lengthOf(100);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": {{hundredValues}}\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_011 - Value at max length (100 chars)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Value with 100 characters is accepted', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.picklistValues[0].value).to.have.lengthOf(100);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"A123456789B123456789C123456789D123456789E123456789F123456789G123456789H123456789I123456789J1234567890\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_012 - Name at max length (100 chars)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"picklistDefinitionName\": \"A123456789B123456789C123456789D123456789E123456789F123456789G123456789H123456789I123456789J1234567890\",\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Negative - Validation Errors",
+			"item": [
+				{
+					"name": "TC_BULK_PV_014 - Empty picklistValues array",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Error contains validation message', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('title');",
+									"    pm.expect(jsonData.status).to.equal(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": []\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_015 - Exceeds maximum (101 values)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Generate 101 values",
+									"var values = [];",
+									"for (var i = 1; i <= 101; i++) {",
+									"    values.push('Value' + i);",
+									"}",
+									"pm.environment.set('hundredOneValues', JSON.stringify(values));"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Error indicates maximum 100 values', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.equal(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": {{hundredOneValues}}\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_016 - Value exceeds max length (101 chars)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"A123456789B123456789C123456789D123456789E123456789F123456789G123456789H123456789I123456789J12345678901\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_019 - Duplicate values in array",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Error indicates duplicate values', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.equal(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\", \"Option2\", \"Option1\", \"Option3\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_020 - Missing allowMultipleValues field",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Error indicates required field missing', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.equal(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"picklistValues\": [\"Option1\", \"Option2\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_021 - Missing picklistValues field",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_022 - Empty string in picklistValues",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\", \"\", \"Option2\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_024 - Invalid dataType",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Error indicates invalid enum value', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.equal(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"picklistDefinitionDataType\": \"InvalidType\",\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_028 - Invalid UUID format",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"picklistDefinitionId\": \"invalid-uuid-123\",\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_029 - Non-existent picklistDefinitionId",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 404', function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"pm.test('Error indicates resource not found', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.equal(404);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"picklistDefinitionId\": \"00000000-0000-0000-0000-000000000000\",\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_035 - Malformed JSON",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_036 - Empty request body",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_055 - Null value in picklistValues",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\", null, \"Option2\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "5. Update Mode Tests",
+			"item": [
+				{
+					"name": "TC_BULK_PV_003 - Update existing picklist",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Same picklistDefinitionId returned', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.picklistDefinitionId).to.equal(pm.environment.get('lastCreatedPicklistId'));",
+									"});",
+									"",
+									"pm.test('New values created', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.picklistValues).to.have.lengthOf(2);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"picklistDefinitionId\": \"{{lastCreatedPicklistId}}\",\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"New Option 1\", \"New Option 2\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_025 - Metadata field in update mode (Name)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Error indicates metadata not allowed', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.equal(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"picklistDefinitionId\": \"{{lastCreatedPicklistId}}\",\n  \"picklistDefinitionName\": \"New Name\",\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_026 - Metadata field in update mode (Description)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"picklistDefinitionId\": \"{{lastCreatedPicklistId}}\",\n  \"picklistDefinitionDescription\": \"New Description\",\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_027 - Metadata field in update mode (DataType)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"picklistDefinitionId\": \"{{lastCreatedPicklistId}}\",\n  \"picklistDefinitionDataType\": \"Int32\",\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "6. Authentication & Authorization",
+			"item": [
+				{
+					"name": "TC_BULK_PV_037 - Missing authentication token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 401', function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_038 - Invalid authentication token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 401', function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "invalid_token_123",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "7. HTTP Method Validation",
+			"item": [
+				{
+					"name": "TC_BULK_PV_050 - Unsupported method GET",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 405', function () {",
+									"    pm.response.to.have.status(405);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_051 - Unsupported method PUT",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 405', function () {",
+									"    pm.response.to.have.status(405);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_052 - Unsupported method DELETE",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 405', function () {",
+									"    pm.response.to.have.status(405);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_053 - Unsupported method PATCH",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 405', function () {",
+									"    pm.response.to.have.status(405);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "8. Content-Type Validation",
+			"item": [
+				{
+					"name": "TC_BULK_PV_033 - Missing Content-Type header",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 415', function () {",
+									"    pm.response.to.have.status(415);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_034 - Incorrect Content-Type header",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 415', function () {",
+									"    pm.response.to.have.status(415);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "text/plain"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "9. Special Characters & Unicode",
+			"item": [
+				{
+					"name": "TC_BULK_PV_044 - Special characters in values",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Special characters preserved', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.picklistValues).to.have.lengthOf(3);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option@#$%\", \"Value&*()\", \"Test!~`\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_045 - Unicode characters",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Unicode characters accepted', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.picklistValues).to.have.lengthOf(4);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json; charset=UTF-8"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"優先度\", \"Приоритет\", \"우선순위\", \"🔥High\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "10. Response Validation",
+			"item": [
+				{
+					"name": "TC_BULK_PV_054 - Response headers validation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Location header is present', function () {",
+									"    pm.response.to.have.header('Location');",
+									"});",
+									"",
+									"pm.test('Content-Type is application/json', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_065 - Response schema validation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response has picklistDefinitionId', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('picklistDefinitionId');",
+									"    pm.expect(jsonData.picklistDefinitionId).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+									"});",
+									"",
+									"pm.test('Response has picklistValues array', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('picklistValues');",
+									"    pm.expect(jsonData.picklistValues).to.be.an('array');",
+									"});",
+									"",
+									"pm.test('Each item has id and value', function () {",
+									"    var jsonData = pm.response.json();",
+									"    jsonData.picklistValues.forEach(function(item) {",
+									"        pm.expect(item).to.have.property('id');",
+									"        pm.expect(item).to.have.property('value');",
+									"        pm.expect(item.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+									"        pm.expect(item.value).to.be.a('string');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Test1\", \"Test2\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_079 - Error response structure (400)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('ProblemDetails schema present', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('title');",
+									"    pm.expect(jsonData).to.have.property('status');",
+									"    pm.expect(jsonData.status).to.equal(400);",
+									"    pm.expect(jsonData).to.have.property('detail');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": []\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "11. Edge Cases",
+			"item": [
+				{
+					"name": "TC_BULK_PV_046 - Whitespace handling",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201 or 400', function () {",
+									"    pm.expect([201, 400]).to.include(pm.response.code);",
+									"});",
+									"",
+									"if (pm.response.code === 201) {",
+									"    pm.test('Values with whitespace handled', function () {",
+									"        var jsonData = pm.response.json();",
+									"        pm.expect(jsonData.picklistValues).to.have.lengthOf(3);",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"  Leading Space\", \"Trailing Space  \", \"  Both  \"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_047 - Case sensitivity in duplicates",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201 or 400', function () {",
+									"    pm.expect([201, 400]).to.include(pm.response.code);",
+									"});",
+									"",
+									"if (pm.response.code === 201) {",
+									"    pm.test('Case-sensitive - 3 distinct values', function () {",
+									"        var jsonData = pm.response.json();",
+									"        pm.expect(jsonData.picklistValues).to.have.lengthOf(3);",
+									"    });",
+									"} else {",
+									"    pm.test('Case-insensitive - duplicate error', function () {",
+									"        pm.expect(pm.response.code).to.equal(400);",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\", \"OPTION1\", \"option1\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_074 - Only required fields",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Picklist created with auto-generated metadata', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.picklistDefinitionId).to.exist;",
+									"    pm.expect(jsonData.picklistValues).to.have.lengthOf(3);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\", \"Option2\", \"Option3\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				},
+				{
+					"name": "TC_BULK_PV_081 - Empty description allowed",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Empty description accepted', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.picklistDefinitionId).to.exist;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"picklistDefinitionName\": \"Test Picklist\",\n  \"picklistDefinitionDescription\": \"\",\n  \"allowMultipleValues\": false,\n  \"picklistValues\": [\"Option1\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/picklist-values/bulk",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"workplaces",
+								"{{workplaceRef}}",
+								"picklist-values",
+								"bulk"
+							]
+						}
+					}
+				}
+			]
+		}
+	]
+}

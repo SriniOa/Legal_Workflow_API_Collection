@@ -1,0 +1,944 @@
+Test Case ID,Test Case Name,Test Summary,Prerequisites,Test Steps,Expected Result,Expected Status Code,Automation Assertion
+TC_GET_TIME_001,Get Valid Unposted Time Entry,"Verify that the API successfully retrieves an unposted allocated time entry with valid timeId","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid unposted time entry exists in the system
+4. Base URL: https://app-adv-uks-nonprod-api-001.azurewebsites.net/v1","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId is a valid UUID of unposted entry (e.g., a1b2c3d4-e5f6-7890-abcd-ef1234567890)
+3. Verify the response","1. Response body contains all required fields: timeId, status, timeDate, timeElapsed, units, minutesPerUnit, cost, charge
+2. Status field = ""Unposted""
+3. postedDate is null
+4. All nested objects (feeEarner, matter, timeType, chargeRate, billingCode, department, branch, recordedBy) are present with correct structure
+5. Optional fields (notes, startTime, endTime) are present with values or null",200,"Assert status code == 200
+Assert response.status == ""Unposted""
+Assert response.timeId == <input_timeId>
+Assert response.postedDate == null
+Assert response contains all required fields
+Assert nested objects structure is valid"
+TC_GET_TIME_002,Get Valid Posted Time Entry,"Verify that the API successfully retrieves a posted allocated time entry","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid posted time entry exists in the system","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId is a valid UUID of posted entry (e.g., b2c3d4e5-f6a7-8901-bcde-f12345678901)
+3. Verify the response","1. Response body contains all required fields
+2. Status field = ""Posted""
+3. postedDate is populated with valid ISO 8601 date-time
+4. All allocated entry fields are present (matter, department, branch)
+5. Optional fields may be null",200,"Assert status code == 200
+Assert response.status == ""Posted""
+Assert response.timeId == <input_timeId>
+Assert response.postedDate != null
+Assert response.postedDate format is ISO 8601"
+TC_GET_TIME_003,Get Valid Unallocated Time Entry,"Verify that the API successfully retrieves an unallocated time entry (not yet assigned to a matter)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid unallocated time entry exists in the system","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId is a valid UUID of unallocated entry (e.g., c3d4e5f6-a7b8-9012-cdef-123456789012)
+3. Verify the response","1. Response body contains all required fields
+2. Status field = ""Unallocated""
+3. postedDate is null
+4. Matter object is null or absent
+5. Department object is null or absent
+6. Branch object is null or absent
+7. clientName is null
+8. workType is null
+9. feeEarner, timeType, chargeRate, billingCode, recordedBy are present",200,"Assert status code == 200
+Assert response.status == ""Unallocated""
+Assert response.matter == null
+Assert response.department == null
+Assert response.branch == null
+Assert response.clientName == null
+Assert response.postedDate == null"
+TC_GET_TIME_004,Get Valid Reversed Time Entry,"Verify that the API successfully retrieves a reversed time entry","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid reversed time entry exists in the system","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId is a valid UUID of reversed entry (e.g., d4e5f6a7-b8c9-0123-def0-234567890123)
+3. Verify the response","1. Response body contains all required fields
+2. Status field = ""Reversed""
+3. postedDate is populated (entry was posted before reversal)
+4. All allocated entry fields are present
+5. Notes may contain reversal reason",200,"Assert status code == 200
+Assert response.status == ""Reversed""
+Assert response.timeId == <input_timeId>
+Assert response.postedDate != null"
+TC_GET_TIME_005,Get Time Entry with Non-Existent TimeId,"Verify that the API returns 404 when timeId does not exist in the system","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. TimeId that does not exist in the system","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId is a valid UUID format but does not exist (e.g., 00000000-0000-0000-0000-000000000000)
+3. Verify the response","1. Response returns 404 status code
+2. Response body contains ErrorResponse schema
+3. status field = 404
+4. title field = ""Not Found""
+5. detail field contains message indicating time entry not found with the timeId",404,"Assert status code == 404
+Assert response.status == 404
+Assert response.title == ""Not Found""
+Assert response.detail contains ""not found"""
+TC_GET_TIME_006,Get Time Entry with Invalid UUID Format - Alphanumeric,"Verify that the API returns 400 when timeId is not a valid UUID format (alphanumeric)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId = ""abc"" (invalid format)
+3. Verify the response","1. Response returns 400 status code
+2. Response body contains ErrorResponse schema
+3. status field = 400
+4. title field = ""Bad Request""
+5. detail field contains message indicating invalid timeId format",400,"Assert status code == 400
+Assert response.status == 400
+Assert response.title == ""Bad Request""
+Assert response.detail contains ""not valid"""
+TC_GET_TIME_007,Get Time Entry with Invalid UUID Format - Numeric Only,"Verify that the API returns 400 when timeId is numeric only","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId = ""12345"" (invalid format)
+3. Verify the response","1. Response returns 400 status code
+2. Response body contains ErrorResponse schema
+3. status field = 400
+4. title field = ""Bad Request""
+5. detail field contains message indicating invalid timeId format",400,"Assert status code == 400
+Assert response.status == 400
+Assert response.title == ""Bad Request""
+Assert response.detail contains ""not valid"""
+TC_GET_TIME_008,Get Time Entry with Invalid UUID Format - Incomplete UUID,"Verify that the API returns 400 when timeId is an incomplete UUID","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId = ""a1b2c3d4-e5f6-7890"" (incomplete UUID)
+3. Verify the response","1. Response returns 400 status code
+2. Response body contains ErrorResponse schema
+3. status field = 400
+4. title field = ""Bad Request""
+5. detail field contains message indicating invalid timeId format",400,"Assert status code == 400
+Assert response.status == 400
+Assert response.title == ""Bad Request""
+Assert response.detail contains ""not valid"""
+TC_GET_TIME_009,Get Time Entry with Invalid UUID Format - Special Characters,"Verify that the API returns 400 when timeId contains special characters","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId = ""a1b2c3d4-e5f6-7890-abcd-ef123456@#$%"" (contains special characters)
+3. Verify the response","1. Response returns 400 status code
+2. Response body contains ErrorResponse schema
+3. status field = 400
+4. title field = ""Bad Request""
+5. detail field contains message indicating invalid timeId format",400,"Assert status code == 400
+Assert response.status == 400
+Assert response.title == ""Bad Request""
+Assert response.detail contains ""not valid"""
+TC_GET_TIME_010,Get Time Entry with Empty TimeId,"Verify that the API returns 400 or 404 when timeId is empty","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/ (empty timeId)
+3. Verify the response","1. Response returns 400 or 404 status code
+2. Response body contains ErrorResponse schema
+3. Error message indicates missing or invalid path parameter",400 or 404,"Assert status code == 400 or 404
+Assert response contains error details"
+TC_GET_TIME_011,Get Time Entry with Null TimeId,"Verify that the API returns 400 when timeId is null","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/null
+3. Verify the response","1. Response returns 400 status code
+2. Response body contains ErrorResponse schema
+3. status field = 400
+4. title field = ""Bad Request""",400,"Assert status code == 400
+Assert response.status == 400
+Assert response.title == ""Bad Request"""
+TC_GET_TIME_012,Get Time Entry with UUID in Uppercase,"Verify that the API accepts UUID in uppercase format","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId is in uppercase (e.g., A1B2C3D4-E5F6-7890-ABCD-EF1234567890)
+3. Verify the response","1. Response returns 200 status code
+2. Response body contains the time entry details
+3. API should handle case-insensitive UUID",200,"Assert status code == 200
+Assert response.timeId is present
+Assert UUID case is handled correctly"
+TC_GET_TIME_013,Get Time Entry with UUID in Mixed Case,"Verify that the API accepts UUID in mixed case format","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId is in mixed case (e.g., A1b2C3d4-e5F6-7890-AbCd-Ef1234567890)
+3. Verify the response","1. Response returns 200 status code
+2. Response body contains the time entry details
+3. API should handle case-insensitive UUID",200,"Assert status code == 200
+Assert response.timeId is present
+Assert UUID case is handled correctly"
+TC_GET_TIME_014,Get Time Entry with Missing Authorization Header,"Verify that the API returns 401 when Authorization header is missing","1. User context (not integrator)
+2. Valid time entry exists in the system","1. Do NOT set Authorization header
+2. Send GET request to /time-entries/{timeId} where timeId is valid UUID
+3. Verify the response","1. Response returns 401 status code
+2. Response body contains ErrorResponse schema
+3. status field = 401
+4. title field = ""Unauthorized""
+5. detail field = ""Unauthorized - Invalid or missing authentication""",401,"Assert status code == 401
+Assert response.status == 401
+Assert response.title == ""Unauthorized""
+Assert response.detail contains ""Invalid or missing authentication"""
+TC_GET_TIME_015,Get Time Entry with Invalid Bearer Token,"Verify that the API returns 401 when bearer token is invalid","1. Invalid or expired OAuth token
+2. Valid time entry exists in the system","1. Set Authorization header with invalid bearer token (e.g., Bearer invalid_token_xyz)
+2. Send GET request to /time-entries/{timeId} where timeId is valid UUID
+3. Verify the response","1. Response returns 401 status code
+2. Response body contains ErrorResponse schema
+3. status field = 401
+4. title field = ""Unauthorized""
+5. detail field = ""Unauthorized - Invalid or missing authentication""",401,"Assert status code == 401
+Assert response.status == 401
+Assert response.title == ""Unauthorized"""
+TC_GET_TIME_016,Get Time Entry with Expired Bearer Token,"Verify that the API returns 401 when bearer token is expired","1. Expired OAuth token
+2. Valid time entry exists in the system","1. Set Authorization header with expired bearer token
+2. Send GET request to /time-entries/{timeId} where timeId is valid UUID
+3. Verify the response","1. Response returns 401 status code
+2. Response body contains ErrorResponse schema
+3. status field = 401
+4. title field = ""Unauthorized""
+5. detail field = ""Unauthorized - Invalid or missing authentication""",401,"Assert status code == 401
+Assert response.status == 401
+Assert response.title == ""Unauthorized"""
+TC_GET_TIME_017,Get Time Entry with Integrator Context (Forbidden),"Verify that the API returns 403 when accessed by integrator context","1. Valid OAuth/API Key authentication token for integrator
+2. Valid time entry exists in the system","1. Set Authorization header with valid integrator token
+2. Send GET request to /time-entries/{timeId} where timeId is valid UUID
+3. Verify the response","1. Response returns 403 status code
+2. Response body contains ErrorResponse schema
+3. status field = 403
+4. title field = ""Forbidden""
+5. detail field = ""Integrators are not allowed to access.""",403,"Assert status code == 403
+Assert response.status == 403
+Assert response.title == ""Forbidden""
+Assert response.detail == ""Integrators are not allowed to access."""
+TC_GET_TIME_018,Get Time Entry with Invalid API Key,"Verify that the API returns 401 when X-API-KEY header is invalid","1. Invalid API Key
+2. Valid time entry exists in the system","1. Set X-API-KEY header with invalid key
+2. Send GET request to /time-entries/{timeId} where timeId is valid UUID
+3. Verify the response","1. Response returns 401 status code
+2. Response body contains ErrorResponse schema
+3. status field = 401
+4. title field = ""Unauthorized""",401,"Assert status code == 401
+Assert response.status == 401
+Assert response.title == ""Unauthorized"""
+TC_GET_TIME_019,Get Time Entry with Valid OAuth Authentication,"Verify that the API accepts valid OAuth token authentication","1. Valid OAuth bearer token (client credentials flow)
+2. User context (not integrator)
+3. Valid time entry exists in the system","1. Obtain OAuth token from https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/token
+2. Set Authorization header with Bearer token
+3. Send GET request to /time-entries/{timeId} where timeId is valid UUID
+4. Verify the response","1. Response returns 200 status code
+2. Response body contains the time entry details
+3. Authentication is successful with OAuth",200,"Assert status code == 200
+Assert response.timeId == <input_timeId>
+Assert authentication via OAuth successful"
+TC_GET_TIME_020,Get Time Entry with Valid API Key Authentication,"Verify that the API accepts valid API Key authentication","1. Valid API Key
+2. User context (not integrator)
+3. Valid time entry exists in the system","1. Set X-API-KEY header with valid API key
+2. Send GET request to /time-entries/{timeId} where timeId is valid UUID
+3. Verify the response","1. Response returns 200 status code
+2. Response body contains the time entry details
+3. Authentication is successful with API Key",200,"Assert status code == 200
+Assert response.timeId == <input_timeId>
+Assert authentication via API Key successful"
+TC_GET_TIME_021,Verify Response Schema - Required Fields Present,"Verify that response contains all required fields for allocated time entry","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid allocated time entry exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId is valid UUID
+3. Verify response contains all required fields","1. Response contains: timeId, status, timeDate, timeElapsed, units, minutesPerUnit, cost, charge
+2. All required fields are non-null
+3. Data types match schema definition",200,"Assert response.timeId exists and is string UUID
+Assert response.status exists and is enum value
+Assert response.timeDate exists and is ISO 8601 format
+Assert response.timeElapsed exists and is integer
+Assert response.units exists and is integer
+Assert response.minutesPerUnit exists and is integer
+Assert response.cost exists and is decimal
+Assert response.charge exists and is decimal"
+TC_GET_TIME_022,Verify Response Schema - Nested Objects Structure,"Verify that response nested objects have correct structure","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid allocated time entry exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId is valid UUID (allocated entry)
+3. Verify nested objects structure","1. feeEarner object contains: id (UUID), reference (string), name (string)
+2. matter object contains: id (UUID), reference (string), description (string)
+3. timeType object contains: timeTypeId (UUID), timeTypeCode (string), timeTypeDescription (string)
+4. chargeRate object contains: chargeDescId (UUID), chargeDesc (string)
+5. billingCode object contains: billingCodeId (integer), billingCodeCode (string)
+6. department object contains: id (integer), reference (string)
+7. branch object contains: orgId (UUID), branchRef (string)
+8. recordedBy object contains: userId (integer), name (string)",200,"Assert feeEarner structure is valid
+Assert matter structure is valid
+Assert timeType structure is valid
+Assert chargeRate structure is valid
+Assert billingCode structure is valid
+Assert department structure is valid
+Assert branch structure is valid
+Assert recordedBy structure is valid"
+TC_GET_TIME_023,Verify Response Schema - Optional Fields Nullable,"Verify that optional fields can be null","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists with some null optional fields","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId is valid UUID
+3. Verify optional fields can be null","1. notes field can be null
+2. startTime field can be null
+3. endTime field can be null
+4. postedDate field can be null (for unposted/unallocated)
+5. clientName field can be null
+6. workType field can be null
+7. jCodePhase can be null
+8. jCodeTask can be null
+9. jCodeActivity can be null",200,"Assert notes is null or string
+Assert startTime is null or ISO 8601 date-time
+Assert endTime is null or ISO 8601 date-time
+Assert postedDate is null or ISO 8601 date-time
+Assert jCodePhase is null or string
+Assert jCodeTask is null or string
+Assert jCodeActivity is null or string"
+TC_GET_TIME_024,Verify Date-Time Format ISO 8601,"Verify that all date-time fields follow ISO 8601 format","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists with date-time values","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId is valid UUID
+3. Verify date-time format","1. timeDate field is in ISO 8601 format (e.g., 2026-06-10T00:00:00Z)
+2. startTime field (if not null) is in ISO 8601 format
+3. endTime field (if not null) is in ISO 8601 format
+4. postedDate field (if not null) is in ISO 8601 format
+5. All date-time values end with 'Z' indicating UTC",200,"Assert timeDate matches ISO 8601 format
+Assert startTime (if present) matches ISO 8601 format
+Assert endTime (if present) matches ISO 8601 format
+Assert postedDate (if present) matches ISO 8601 format
+Assert date-time values are in UTC"
+TC_GET_TIME_025,Verify UUID Format for ID Fields,"Verify that all ID fields are valid UUIDs","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid allocated time entry exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId is valid UUID (allocated entry)
+3. Verify UUID format for all ID fields","1. timeId matches UUID pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+2. feeEarner.id is valid UUID
+3. matter.id is valid UUID
+4. timeType.timeTypeId is valid UUID
+5. chargeRate.chargeDescId is valid UUID
+6. branch.orgId is valid UUID",200,"Assert timeId matches UUID regex pattern
+Assert feeEarner.id matches UUID pattern
+Assert matter.id matches UUID pattern
+Assert timeType.timeTypeId matches UUID pattern
+Assert chargeRate.chargeDescId matches UUID pattern
+Assert branch.orgId matches UUID pattern"
+TC_GET_TIME_026,Verify Integer Fields Data Type,"Verify that integer fields have correct data type and format","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId is valid UUID
+3. Verify integer field data types","1. timeElapsed is integer (int32)
+2. units is integer (int32)
+3. minutesPerUnit is integer (int32)
+4. billingCode.billingCodeId is integer (int32)
+5. department.id is integer (int32)
+6. recordedBy.userId is integer (int32)
+7. All integers are within int32 range",200,"Assert timeElapsed is integer
+Assert units is integer
+Assert minutesPerUnit is integer
+Assert billingCode.billingCodeId is integer
+Assert department.id is integer
+Assert recordedBy.userId is integer"
+TC_GET_TIME_027,Verify Decimal Fields Data Type,"Verify that cost and charge fields are decimal with correct precision","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId is valid UUID
+3. Verify decimal field format","1. cost field is decimal/number format
+2. charge field is decimal/number format
+3. Values have appropriate decimal precision (e.g., 125.00)
+4. No unexpected precision or rounding issues",200,"Assert cost is numeric/decimal type
+Assert charge is numeric/decimal type
+Assert cost format is valid (e.g., 125.00)
+Assert charge format is valid"
+TC_GET_TIME_028,Verify Status Enum Values,"Verify that status field contains only valid enum values","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Various time entries with different statuses exist","1. Set Authorization header with valid bearer token
+2. Send GET requests to /time-entries/{timeId} for entries with different statuses
+3. Verify status enum values","1. Status field contains one of: ""Unposted"", ""Posted"", ""Unallocated"", ""Reversed""
+2. No other values are accepted
+3. Status is case-sensitive",200,"Assert response.status is one of [""Unposted"", ""Posted"", ""Unallocated"", ""Reversed""]
+Assert status value is exactly as per enum (case-sensitive)"
+TC_GET_TIME_029,Verify Notes Field Max Length,"Verify that notes field respects maxLength constraint (2000 characters)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists with notes","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId has notes field populated
+3. Verify notes field length","1. If notes is present, length should be <= 2000 characters
+2. Notes field can be null
+3. Notes content is returned without truncation",200,"Assert notes is null or string
+Assert notes.length <= 2000 if not null
+Assert notes content is complete"
+TC_GET_TIME_030,Verify Content-Type Header in Response,"Verify that response Content-Type is application/json","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId is valid UUID
+3. Verify response headers","1. Response Content-Type header is ""application/json""
+2. Response body is valid JSON format",200,"Assert response header Content-Type == ""application/json""
+Assert response body is valid JSON"
+TC_GET_TIME_031,Get Time Entry - Rate Limit Exceeded (429),"Verify that API returns 429 when rate limit is exceeded","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Rate limit threshold is configured","1. Set Authorization header with valid bearer token
+2. Send multiple GET requests to /time-entries/{timeId} rapidly to exceed rate limit
+3. Verify the response","1. Response returns 429 status code
+2. Response body contains ErrorResponse schema
+3. status field = 429
+4. title field = ""Too Many Requests""
+5. detail field = ""Rate limit exceeded. Please retry after some time.""",429,"Assert status code == 429
+Assert response.status == 429
+Assert response.title == ""Too Many Requests""
+Assert response.detail == ""Rate limit exceeded. Please retry after some time."""
+TC_GET_TIME_032,Get Time Entry - Internal Server Error (500),"Verify that API returns 500 for unexpected server errors","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Server error condition (simulated or actual)","1. Set Authorization header with valid bearer token
+2. Trigger server error condition (if possible in test environment)
+3. Send GET request to /time-entries/{timeId}
+4. Verify the response","1. Response returns 500 status code
+2. Response body contains ErrorResponse schema
+3. status field = 500
+4. title field = ""Internal Server Error""
+5. detail field = ""An unexpected error occurred. Please try again later.""
+6. No internal system information is exposed",500,"Assert status code == 500
+Assert response.status == 500
+Assert response.title == ""Internal Server Error""
+Assert response.detail does not expose internal details"
+TC_GET_TIME_033,Verify Response Time Performance,"Verify that API response time is within acceptable limits","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId}
+3. Measure response time","1. Response time is < 2000ms (or per SLA)
+2. Response returns 200 status code
+3. Response body is complete",200,"Assert response time < 2000ms
+Assert status code == 200"
+TC_GET_TIME_034,Unsupported HTTP Method - POST,"Verify that POST method is not supported for this endpoint","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)","1. Set Authorization header with valid bearer token
+2. Send POST request to /time-entries/{timeId} where timeId is valid UUID
+3. Verify the response","1. Response returns 405 Method Not Allowed
+2. Error response indicates unsupported method",405,"Assert status code == 405
+Assert error indicates method not allowed"
+TC_GET_TIME_035,Unsupported HTTP Method - PUT,"Verify that PUT method is not supported for this endpoint","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)","1. Set Authorization header with valid bearer token
+2. Send PUT request to /time-entries/{timeId} where timeId is valid UUID
+3. Verify the response","1. Response returns 405 Method Not Allowed
+2. Error response indicates unsupported method",405,"Assert status code == 405
+Assert error indicates method not allowed"
+TC_GET_TIME_036,Unsupported HTTP Method - PATCH,"Verify that PATCH method is not supported for this endpoint","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)","1. Set Authorization header with valid bearer token
+2. Send PATCH request to /time-entries/{timeId} where timeId is valid UUID
+3. Verify the response","1. Response returns 405 Method Not Allowed
+2. Error response indicates unsupported method",405,"Assert status code == 405
+Assert error indicates method not allowed"
+TC_GET_TIME_037,Unsupported HTTP Method - DELETE,"Verify that DELETE method is not supported for this endpoint","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)","1. Set Authorization header with valid bearer token
+2. Send DELETE request to /time-entries/{timeId} where timeId is valid UUID
+3. Verify the response","1. Response returns 405 Method Not Allowed
+2. Error response indicates unsupported method",405,"Assert status code == 405
+Assert error indicates method not allowed"
+TC_GET_TIME_038,Get Time Entry with Trailing Slash in URL,"Verify API behavior when URL has trailing slash","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId}/ (with trailing slash)
+3. Verify the response","1. Response returns 200 status code OR 404 depending on API implementation
+2. API handles trailing slash consistently",200 or 404,"Assert status code == 200 or 404
+Assert API behavior is consistent"
+TC_GET_TIME_039,Get Time Entry with Query Parameters (Should be Ignored),"Verify that the API ignores unexpected query parameters","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId}?extraParam=value
+3. Verify the response","1. Response returns 200 status code
+2. Query parameters are ignored
+3. Response contains correct time entry details",200,"Assert status code == 200
+Assert response.timeId == <input_timeId>
+Assert query parameters did not affect result"
+TC_GET_TIME_040,Get Time Entry with SQL Injection in TimeId,"Verify that API is protected against SQL injection attempts","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId contains SQL injection pattern (e.g., ""'; DROP TABLE time_entries;--"")
+3. Verify the response","1. Response returns 400 Bad Request
+2. No SQL injection is executed
+3. API validates input and rejects malicious patterns",400,"Assert status code == 400
+Assert no database manipulation occurred
+Assert response contains error message"
+TC_GET_TIME_041,Get Time Entry with XSS Attempt in TimeId,"Verify that API is protected against XSS attempts","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId contains XSS pattern (e.g., ""<script>alert('xss')</script>"")
+3. Verify the response","1. Response returns 400 Bad Request
+2. XSS script is not executed or stored
+3. Input is properly validated",400,"Assert status code == 400
+Assert XSS payload is rejected
+Assert response is safe"
+TC_GET_TIME_042,Verify J-Code Fields for J-Code Matter,"Verify that J-Code fields are populated for J-Code matters","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists for a J-Code matter","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where time entry is associated with J-Code matter
+3. Verify J-Code fields","1. Response returns 200 status code
+2. jCodePhase field is populated with value
+3. jCodeTask field is populated with value
+4. jCodeActivity field is populated with value",200,"Assert status code == 200
+Assert jCodePhase is not null
+Assert jCodeTask is not null
+Assert jCodeActivity is not null
+Assert J-Code fields contain valid values"
+TC_GET_TIME_043,Verify J-Code Fields for Non-J-Code Matter,"Verify that J-Code fields are null for non-J-Code matters","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists for a non-J-Code matter","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where time entry is associated with non-J-Code matter
+3. Verify J-Code fields","1. Response returns 200 status code
+2. jCodePhase field is null
+3. jCodeTask field is null
+4. jCodeActivity field is null",200,"Assert status code == 200
+Assert jCodePhase == null
+Assert jCodeTask == null
+Assert jCodeActivity == null"
+TC_GET_TIME_044,Verify TimeElapsed and Units Calculation,"Verify that units calculation is correct based on timeElapsed and minutesPerUnit","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId}
+3. Verify calculation: units = timeElapsed / minutesPerUnit","1. Response returns 200 status code
+2. units value = timeElapsed / minutesPerUnit
+3. Calculation is accurate (e.g., timeElapsed=60, minutesPerUnit=6, units=10)",200,"Assert status code == 200
+Assert units == (timeElapsed / minutesPerUnit)
+Assert calculation is correct"
+TC_GET_TIME_045,Verify StartTime and EndTime Relationship,"Verify that endTime is after or equal to startTime when both are present","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists with both startTime and endTime populated","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where startTime and endTime are both present
+3. Verify time relationship","1. Response returns 200 status code
+2. If both startTime and endTime are present, endTime >= startTime
+3. Time values are logical and consistent",200,"Assert status code == 200
+Assert endTime >= startTime
+Assert time difference is logical"
+TC_GET_TIME_046,Get Time Entry with Very Long Valid UUID,"Verify behavior with extremely long invalid input (boundary test)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeId is excessively long string (e.g., 1000+ characters)
+3. Verify the response","1. Response returns 400 Bad Request
+2. API handles long input gracefully without crashing
+3. Error response is returned",400,"Assert status code == 400
+Assert API does not crash
+Assert error response is returned"
+TC_GET_TIME_047,Verify Error Response Schema for 4xx Errors,"Verify that all 4xx error responses follow ErrorResponse schema","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)","1. Trigger various 4xx errors (400, 401, 403, 404)
+2. Verify each error response","1. All error responses contain: status (integer), title (string), detail (string)
+2. status field matches HTTP status code
+3. title field contains short error title
+4. detail field contains human-readable message
+5. No internal system information is exposed",400/401/403/404,"Assert response.status is integer
+Assert response.title is string
+Assert response.detail is string
+Assert response.status == HTTP status code
+Assert no sensitive internal data exposed"
+TC_GET_TIME_048,Verify Error Response Schema for 5xx Errors,"Verify that all 5xx error responses follow ErrorResponse schema","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Server error condition","1. Trigger 5xx errors (500, 429)
+2. Verify each error response","1. All error responses contain: status (integer), title (string), detail (string)
+2. status field matches HTTP status code
+3. title field contains short error title
+4. detail field contains human-readable message
+5. No internal system information is exposed",500/429,"Assert response.status is integer
+Assert response.title is string
+Assert response.detail is string
+Assert response.status == HTTP status code
+Assert no sensitive internal data exposed"
+TC_GET_TIME_049,Get Time Entry with ClientName and WorkType for Allocated Entry,"Verify that clientName and workType are populated for allocated entries","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid allocated time entry exists with client and work type","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} for allocated entry
+3. Verify clientName and workType fields","1. Response returns 200 status code
+2. clientName field is populated with primary client name
+3. workType field is populated with work type description
+4. Both fields are non-null for allocated entries",200,"Assert status code == 200
+Assert clientName is not null
+Assert workType is not null
+Assert clientName contains valid value
+Assert workType contains valid value"
+TC_GET_TIME_050,Verify Response for Time Entry with Zero Values,"Verify API behavior when time entry has zero values for numeric fields","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry with zero values exists (timeElapsed=0, units=0)","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where time entry has zero values
+3. Verify the response","1. Response returns 200 status code
+2. timeElapsed can be 0
+3. units can be 0
+4. cost can be 0.00
+5. charge can be 0.00
+6. API accepts and returns zero values without error",200,"Assert status code == 200
+Assert timeElapsed == 0
+Assert units == 0
+Assert API handles zero values correctly"
+TC_GET_TIME_051,Verify Case Sensitivity of Base URL,"Verify API behavior with different case in base URL path","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists","1. Set Authorization header with valid bearer token
+2. Send GET request with different case in path (e.g., /Time-Entries/{timeId} or /TIME-ENTRIES/{timeId})
+3. Verify the response","1. Response returns 404 Not Found if API is case-sensitive
+2. OR returns 200 if API handles case-insensitive paths
+3. API behavior is consistent",200 or 404,"Assert API handles URL case consistently
+Assert status code == 200 or 404"
+TC_GET_TIME_052,Verify Response with Accept Header application/json,"Verify that API respects Accept header for JSON response","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists","1. Set Authorization header with valid bearer token
+2. Set Accept header to ""application/json""
+3. Send GET request to /time-entries/{timeId}
+4. Verify the response","1. Response returns 200 status code
+2. Response Content-Type is ""application/json""
+3. Response body is valid JSON",200,"Assert status code == 200
+Assert response Content-Type == ""application/json""
+Assert response body is valid JSON"
+TC_GET_TIME_053,Verify Response with Unsupported Accept Header,"Verify API behavior with unsupported Accept header (e.g., application/xml)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists","1. Set Authorization header with valid bearer token
+2. Set Accept header to ""application/xml""
+3. Send GET request to /time-entries/{timeId}
+4. Verify the response","1. Response returns 406 Not Acceptable OR 200 with JSON (depending on implementation)
+2. API handles unsupported media type gracefully",406 or 200,"Assert status code == 406 or 200
+Assert API handles unsupported Accept header"
+TC_GET_TIME_054,Get Time Entry with Special UUID - All Zeros,"Verify behavior with special UUID (all zeros)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/00000000-0000-0000-0000-000000000000
+3. Verify the response","1. Response returns 404 Not Found (time entry does not exist)
+2. API handles special UUID format correctly
+3. Error response follows ErrorResponse schema",404,"Assert status code == 404
+Assert response.title == ""Not Found""
+Assert API handles special UUID"
+TC_GET_TIME_055,Get Time Entry with Special UUID - All Fs,"Verify behavior with special UUID (all Fs)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/ffffffff-ffff-ffff-ffff-ffffffffffff
+3. Verify the response","1. Response returns 404 Not Found (time entry does not exist)
+2. API handles special UUID format correctly
+3. Error response follows ErrorResponse schema",404,"Assert status code == 404
+Assert response.title == ""Not Found""
+Assert API handles special UUID"
+TC_GET_TIME_056,Verify Idempotency of GET Request,"Verify that multiple identical GET requests return same result (idempotency)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId}
+3. Send the same GET request again
+4. Compare both responses","1. Both responses return 200 status code
+2. Both responses contain identical data
+3. GET request is idempotent (no side effects)
+4. Response body matches exactly",200,"Assert status code == 200 for both requests
+Assert response1 == response2
+Assert GET request is idempotent"
+TC_GET_TIME_057,Verify Response with Custom User-Agent Header,"Verify that API accepts and processes requests with custom User-Agent header","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists","1. Set Authorization header with valid bearer token
+2. Set custom User-Agent header (e.g., ""MyTestClient/1.0"")
+3. Send GET request to /time-entries/{timeId}
+4. Verify the response","1. Response returns 200 status code
+2. API accepts custom User-Agent
+3. Response body contains correct time entry details",200,"Assert status code == 200
+Assert API accepts custom User-Agent
+Assert response is correct"
+TC_GET_TIME_058,Get Time Entry - Concurrent Requests,"Verify that API handles concurrent GET requests correctly","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists","1. Set Authorization header with valid bearer token
+2. Send multiple concurrent GET requests to /time-entries/{timeId} (e.g., 10 concurrent requests)
+3. Verify all responses","1. All responses return 200 status code
+2. All responses contain identical data
+3. No race conditions or data inconsistencies
+4. API handles concurrent requests gracefully",200,"Assert all status codes == 200
+Assert all responses are identical
+Assert no errors from concurrency"
+TC_GET_TIME_059,Verify Response Headers Presence,"Verify that standard response headers are present","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId}
+3. Verify response headers","1. Response contains Content-Type header
+2. Response contains Date header
+3. Response may contain Cache-Control, ETag, or other standard headers
+4. All headers are properly formatted",200,"Assert Content-Type header is present
+Assert Date header is present
+Assert headers are properly formatted"
+TC_GET_TIME_060,Verify No Sensitive Data Exposure in Error Messages,"Verify that error messages do not expose sensitive internal information","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)","1. Trigger various error conditions (400, 401, 403, 404, 500)
+2. Examine error response detail fields
+3. Verify no sensitive data is exposed","1. Error messages do not contain database names
+2. Error messages do not contain internal system paths
+3. Error messages do not contain stack traces
+4. Error messages do not contain sensitive configuration details
+5. Detail field contains only user-appropriate information",400/401/403/404/500,"Assert error messages do not contain database info
+Assert error messages do not contain stack traces
+Assert error messages do not contain internal paths
+Assert only user-appropriate info is shown"
+TC_GET_TIME_061,Verify Nullable Fields for Unallocated Entry,"Verify that matter, department, and branch are null/absent for unallocated time entries","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid unallocated time entry exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} for an unallocated entry
+3. Verify nullable nested objects","1. Response returns 200 status code
+2. matter field is null or absent
+3. department field is null or absent
+4. branch field is null or absent
+5. feeEarner, timeType, chargeRate, billingCode, recordedBy are still present",200,"Assert status code == 200
+Assert response.matter == null or absent
+Assert response.department == null or absent
+Assert response.branch == null or absent
+Assert response.feeEarner is present
+Assert response.timeType is present"
+TC_GET_TIME_062,Verify Status Priority for Reversed Entry,"Verify that Reversed status takes priority over Posted status","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry that was posted and then reversed","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} for a reversed entry
+3. Verify status priority","1. Response returns 200 status code
+2. status field = ""Reversed"" (not ""Posted"")
+3. postedDate is populated (indicating it was posted before reversal)
+4. Status priority order is maintained: Reversed > Posted > Unposted",200,"Assert status code == 200
+Assert response.status == ""Reversed""
+Assert response.postedDate != null
+Assert status priority is correct"
+TC_GET_TIME_063,Verify Negative Values in Cost and Charge Fields,"Verify API behavior when cost and charge have negative values","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry with negative cost/charge values exists (if applicable)","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where cost or charge are negative
+3. Verify the response","1. Response returns 200 status code
+2. cost can be negative (e.g., -125.00)
+3. charge can be negative (e.g., -150.00)
+4. API accepts and returns negative values correctly",200,"Assert status code == 200
+Assert cost is decimal (may be negative)
+Assert charge is decimal (may be negative)
+Assert negative values are handled correctly"
+TC_GET_TIME_064,Verify Large Integer Values for TimeElapsed,"Verify API behavior with large values for timeElapsed field (int32 boundary)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry with large timeElapsed value exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} with large timeElapsed value (e.g., 2147483647 - max int32)
+3. Verify the response","1. Response returns 200 status code
+2. timeElapsed value is within int32 range (-2,147,483,648 to 2,147,483,647)
+3. API handles large integer values correctly
+4. units calculation is correct based on timeElapsed/minutesPerUnit",200,"Assert status code == 200
+Assert timeElapsed <= 2147483647
+Assert timeElapsed is valid int32
+Assert units calculation is correct"
+TC_GET_TIME_065,Verify Very Large Decimal Values for Cost and Charge,"Verify API behavior with very large decimal values for cost and charge","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry with very large cost/charge values exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} with very large cost/charge values (e.g., 999999999.99)
+3. Verify the response","1. Response returns 200 status code
+2. cost and charge values are returned correctly
+3. No precision loss or overflow
+4. Decimal formatting is maintained",200,"Assert status code == 200
+Assert cost value is accurate
+Assert charge value is accurate
+Assert no precision loss
+Assert decimal format is correct"
+TC_GET_TIME_066,Verify UUID with Hyphens in Different Positions,"Verify API behavior when UUID has incorrect hyphen positions","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)","1. Set Authorization header with valid bearer token
+2. Send GET request with UUID having incorrect hyphen positions (e.g., a1b2c3d4e5f6-7890-abcd-ef12-34567890)
+3. Verify the response","1. Response returns 400 Bad Request
+2. Response body contains ErrorResponse schema
+3. Error indicates invalid UUID format",400,"Assert status code == 400
+Assert response.title == ""Bad Request""
+Assert error indicates invalid UUID format"
+TC_GET_TIME_067,Verify TimeId with Leading/Trailing Spaces,"Verify API behavior when timeId has leading or trailing spaces","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/ {validUUID} or /time-entries/{validUUID} (with spaces)
+3. Verify the response","1. Response returns 400 Bad Request OR API trims spaces and returns 200
+2. API handles URL encoding correctly",400 or 200,"Assert status code == 400 or 200
+Assert API handles spaces consistently"
+TC_GET_TIME_068,Verify Response for Time Entry with All Optional Fields Null,"Verify API returns correct response when all optional fields are null","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry with all optional fields null exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where all optional fields (notes, startTime, endTime, jCodePhase, jCodeTask, jCodeActivity) are null
+3. Verify the response","1. Response returns 200 status code
+2. All required fields are present and valid
+3. All optional fields are null
+4. Response structure is valid",200,"Assert status code == 200
+Assert notes == null
+Assert startTime == null
+Assert endTime == null
+Assert jCodePhase == null
+Assert jCodeTask == null
+Assert jCodeActivity == null
+Assert all required fields are present"
+TC_GET_TIME_069,Verify Response for Time Entry with Maximum Notes Length,"Verify API behavior when notes field is at maximum length (2000 characters)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry with notes at 2000 characters exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where notes field is exactly 2000 characters
+3. Verify the response","1. Response returns 200 status code
+2. notes field contains exactly 2000 characters
+3. No truncation occurs
+4. Content is returned completely",200,"Assert status code == 200
+Assert notes.length == 2000
+Assert notes content is complete
+Assert no truncation"
+TC_GET_TIME_070,Verify Response When FeeEarner Object is Null,"Verify API behavior when feeEarner object is null (if applicable)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry without feeEarner (if such scenario exists)","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where feeEarner is null
+3. Verify the response","1. Response returns 200 status code (if valid scenario)
+2. feeEarner field is null
+3. Schema allows nullable feeEarner
+4. Other required fields are present",200,"Assert status code == 200
+Assert feeEarner is null (if allowed by schema)
+Assert response structure is valid"
+TC_GET_TIME_071,Verify Response When TimeType Object is Null,"Verify API behavior when timeType object is null (if applicable)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry without timeType (if such scenario exists)","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeType is null
+3. Verify the response","1. Response returns 200 status code (if valid scenario)
+2. timeType field is null
+3. Schema allows nullable timeType
+4. Other required fields are present",200,"Assert status code == 200
+Assert timeType is null (if allowed by schema)
+Assert response structure is valid"
+TC_GET_TIME_072,Verify Response When ChargeRate Object is Null,"Verify API behavior when chargeRate object is null (if applicable)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry without chargeRate (if such scenario exists)","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where chargeRate is null
+3. Verify the response","1. Response returns 200 status code (if valid scenario)
+2. chargeRate field is null
+3. Schema allows nullable chargeRate
+4. Other required fields are present",200,"Assert status code == 200
+Assert chargeRate is null (if allowed by schema)
+Assert response structure is valid"
+TC_GET_TIME_073,Verify Response When BillingCode Object is Null,"Verify API behavior when billingCode object is null (if applicable)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry without billingCode (if such scenario exists)","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where billingCode is null
+3. Verify the response","1. Response returns 200 status code (if valid scenario)
+2. billingCode field is null
+3. Schema allows nullable billingCode
+4. Other required fields are present",200,"Assert status code == 200
+Assert billingCode is null (if allowed by schema)
+Assert response structure is valid"
+TC_GET_TIME_074,Verify Response When RecordedBy Object is Null,"Verify API behavior when recordedBy object is null (if applicable)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry without recordedBy (if such scenario exists)","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where recordedBy is null
+3. Verify the response","1. Response returns 200 status code (if valid scenario)
+2. recordedBy field is null
+3. Schema allows nullable recordedBy
+4. Other required fields are present",200,"Assert status code == 200
+Assert recordedBy is null (if allowed by schema)
+Assert response structure is valid"
+TC_GET_TIME_075,Verify Both OAuth and API Key Authentication Not Sent,"Verify API behavior when neither OAuth token nor API Key is provided","1. User context (not integrator)
+2. Valid time entry exists","1. Do NOT set Authorization header
+2. Do NOT set X-API-KEY header
+3. Send GET request to /time-entries/{timeId}
+4. Verify the response","1. Response returns 401 Unauthorized
+2. Response body contains ErrorResponse schema
+3. Error message indicates missing authentication",401,"Assert status code == 401
+Assert response.title == ""Unauthorized""
+Assert error indicates missing authentication"
+TC_GET_TIME_076,Verify Both OAuth and API Key Authentication Sent Together,"Verify API behavior when both OAuth token and API Key are provided","1. Valid OAuth token
+2. Valid API Key
+3. User context (not integrator)
+4. Valid time entry exists","1. Set both Authorization header with Bearer token
+2. Set X-API-KEY header
+3. Send GET request to /time-entries/{timeId}
+4. Verify the response","1. Response returns 200 status code
+2. API accepts one or both authentication methods
+3. Request is authenticated successfully
+4. Response contains time entry details",200,"Assert status code == 200
+Assert response.timeId == <input_timeId>
+Assert authentication successful with both methods"
+TC_GET_TIME_077,Verify TimeDate in Past,"Verify API successfully retrieves time entry with timeDate in the past","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry with past timeDate exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeDate is in the past
+3. Verify the response","1. Response returns 200 status code
+2. timeDate is in the past (before current date)
+3. Time entry is retrieved successfully
+4. Date is in ISO 8601 format",200,"Assert status code == 200
+Assert timeDate < current date
+Assert timeDate is in ISO 8601 format
+Assert time entry retrieved successfully"
+TC_GET_TIME_078,Verify TimeDate in Future,"Verify API successfully retrieves time entry with timeDate in the future","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry with future timeDate exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeDate is in the future
+3. Verify the response","1. Response returns 200 status code
+2. timeDate is in the future (after current date)
+3. Time entry is retrieved successfully
+4. Date is in ISO 8601 format",200,"Assert status code == 200
+Assert timeDate > current date
+Assert timeDate is in ISO 8601 format
+Assert time entry retrieved successfully"
+TC_GET_TIME_079,Verify MinutesPerUnit with Different Values,"Verify API correctly handles different minutesPerUnit values (e.g., 1, 6, 10, 15, 30, 60)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entries with different minutesPerUnit values exist","1. Set Authorization header with valid bearer token
+2. Send GET requests to /time-entries/{timeId} for entries with different minutesPerUnit values
+3. Verify calculations","1. Response returns 200 status code for each request
+2. minutesPerUnit value is correct (1, 6, 10, 15, 30, 60 etc.)
+3. units = timeElapsed / minutesPerUnit calculation is accurate
+4. Different billing unit configurations are supported",200,"Assert status code == 200
+Assert minutesPerUnit is valid integer
+Assert units == (timeElapsed / minutesPerUnit)
+Assert calculation is accurate for different values"
+TC_GET_TIME_080,Verify TimeElapsed and Units with Fractional Result,"Verify API behavior when timeElapsed / minutesPerUnit results in fractional units","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry where timeElapsed is not evenly divisible by minutesPerUnit","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where timeElapsed=65 and minutesPerUnit=6 (result is 10.83)
+3. Verify how units are calculated","1. Response returns 200 status code
+2. units field shows how the API handles fractional results (rounded, truncated, or ceiling)
+3. Calculation method is consistent",200,"Assert status code == 200
+Assert units value is consistent with rounding/truncation logic
+Assert calculation method is documented"
+TC_GET_TIME_081,Verify Cost Greater Than Charge,"Verify API behavior when cost is greater than charge (unusual but valid scenario)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry where cost > charge exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where cost > charge (e.g., cost=150, charge=125)
+3. Verify the response","1. Response returns 200 status code
+2. cost value is correctly greater than charge value
+3. API accepts this scenario
+4. Both values are decimal format",200,"Assert status code == 200
+Assert cost > charge
+Assert both values are decimal
+Assert API accepts this scenario"
+TC_GET_TIME_082,Verify Charge Greater Than Cost (Normal Scenario),"Verify API behavior when charge is greater than cost (normal profit scenario)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry where charge > cost exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where charge > cost (e.g., cost=125, charge=150)
+3. Verify the response","1. Response returns 200 status code
+2. charge value is correctly greater than cost value
+3. Normal profit margin scenario
+4. Both values are decimal format",200,"Assert status code == 200
+Assert charge > cost
+Assert both values are decimal
+Assert normal scenario is handled"
+TC_GET_TIME_083,Verify Equal Cost and Charge Values,"Verify API behavior when cost equals charge (break-even scenario)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry where cost == charge exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where cost == charge (e.g., both are 125.00)
+3. Verify the response","1. Response returns 200 status code
+2. cost value equals charge value
+3. Break-even scenario is accepted
+4. Both values are decimal format",200,"Assert status code == 200
+Assert cost == charge
+Assert both values are decimal
+Assert break-even scenario is valid"
+TC_GET_TIME_084,Verify StartTime Equals EndTime,"Verify API behavior when startTime equals endTime (zero duration)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry where startTime == endTime exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} where startTime == endTime
+3. Verify the response","1. Response returns 200 status code
+2. startTime equals endTime
+3. API accepts zero duration scenario
+4. Both timestamps are in ISO 8601 format",200,"Assert status code == 200
+Assert startTime == endTime
+Assert both timestamps are ISO 8601 format
+Assert scenario is handled correctly"
+TC_GET_TIME_085,Verify Request with Invalid Content-Type Header,"Verify API behavior when request has invalid Content-Type header","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists","1. Set Authorization header with valid bearer token
+2. Set Content-Type header to ""application/xml"" (GET requests typically don't need Content-Type)
+3. Send GET request to /time-entries/{timeId}
+4. Verify the response","1. Response returns 200 status code (GET requests ignore Content-Type)
+2. API processes the request successfully
+3. Response contains time entry details",200,"Assert status code == 200
+Assert Content-Type on request is ignored
+Assert response is successful"
+TC_GET_TIME_086,Verify TimeId with Version 1 UUID Format,"Verify API accepts Version 1 UUID format","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry with Version 1 UUID exists (if applicable)","1. Set Authorization header with valid bearer token
+2. Send GET request with Version 1 UUID format
+3. Verify the response","1. Response returns 200 status code
+2. API accepts Version 1 UUID
+3. Time entry is retrieved successfully",200,"Assert status code == 200
+Assert Version 1 UUID is accepted
+Assert response is successful"
+TC_GET_TIME_087,Verify TimeId with Version 4 UUID Format,"Verify API accepts Version 4 UUID format (most common)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Time entry with Version 4 UUID exists","1. Set Authorization header with valid bearer token
+2. Send GET request with Version 4 UUID format
+3. Verify the response","1. Response returns 200 status code
+2. API accepts Version 4 UUID
+3. Time entry is retrieved successfully",200,"Assert status code == 200
+Assert Version 4 UUID is accepted
+Assert response is successful"
+TC_GET_TIME_088,Verify Request with Missing Host Header,"Verify API behavior when Host header is missing (edge case)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Valid time entry exists","1. Set Authorization header with valid bearer token
+2. Send GET request without Host header (if possible in test framework)
+3. Verify the response","1. Response returns 400 Bad Request (HTTP/1.1 requires Host header)
+2. Error indicates missing required header",400,"Assert status code == 400
+Assert error indicates missing Host header"
+TC_GET_TIME_089,Verify Reversed Entry with Null PostedDate,"Verify API behavior for reversed entry that was never posted (edge case if possible)","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Reversed time entry with null postedDate exists (if such scenario is possible)","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} for reversed entry
+3. Verify postedDate field","1. Response returns 200 status code
+2. status = ""Reversed""
+3. Check if postedDate is null or populated
+4. Verify business logic for reversed entries",200,"Assert status code == 200
+Assert status == ""Reversed""
+Assert postedDate handling is correct per business rules"
+TC_GET_TIME_090,Verify Posted Entry with Null PostedDate (Invalid Scenario),"Verify that Posted entries always have postedDate populated","1. Valid OAuth/API Key authentication token
+2. User context (not integrator)
+3. Posted time entry exists","1. Set Authorization header with valid bearer token
+2. Send GET request to /time-entries/{timeId} with status ""Posted""
+3. Verify postedDate is not null","1. Response returns 200 status code
+2. status = ""Posted""
+3. postedDate is populated (not null)
+4. Business rule validation: Posted entries must have postedDate",200,"Assert status code == 200
+Assert status == ""Posted""
+Assert postedDate != null
+Assert business rule is enforced"

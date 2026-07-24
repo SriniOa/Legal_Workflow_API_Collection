@@ -1,0 +1,1132 @@
+Test Case ID,Test Case Name,Test Summary,Pre-Requisites,Test Steps,Expected Result,Expected Status Code,Automation Assertion
+TC_MB_001,Retrieve billing info with valid matterId,Verify successful retrieval of matter billing information with valid matterId,"1. Valid OAuth2 token or API Key is available
+2. Matter with valid UUID exists in the system
+3. User has read permissions for matter billing","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing
+3. Replace {matterId} with valid UUID (e.g., 550e8400-e29b-41d4-a716-446655440000)","Response contains complete MatterBillingDto object with all required fields:
+- quote, disbursementLimit, timeLimit, wipLimit, overallLimit
+- fixedAmount, creditLimit, cashCollectionId, cashCollectionProcedure
+- vatRateId, vatRateDescription, vatRatePercentage
+- billingTypeId, billingType, billDescription, billingFrequency
+- billDueDate, isEnableClientBilling, isFinalBill
+- bankReference, status, indicators
+- wipValue, totalOutstanding, outstandingPercentage, lastBillDate
+Content-Type: application/json",200,"Assert response.statusCode == 200
+Assert response.body is not null
+Assert response.body contains all required fields
+Assert response.headers['Content-Type'] contains 'application/json'
+Assert response.body.quote is a number
+Assert response.body.creditLimit >= 0
+Assert response.body.vatRatePercentage >= 0 and <= 100"
+TC_MB_002,Retrieve billing with invalid matterId format,Verify API returns 400 Bad Request when matterId format is invalid,"1. Valid OAuth2 token or API Key is available
+2. API endpoint is accessible","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing
+3. Replace {matterId} with invalid format (e.g., 'invalid-id', '12345', 'abc')","Error response returned with problem details indicating invalid UUID format
+Content-Type: application/json",400,"Assert response.statusCode == 400
+Assert response.body.type is defined
+Assert response.body.title contains validation or format error message
+Assert response.body.detail indicates UUID format issue"
+TC_MB_003,Retrieve billing with matterId less than 36 characters,Verify API returns 400 Bad Request when matterId length is less than minimum,"1. Valid OAuth2 token or API Key is available
+2. API endpoint is accessible","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing
+3. Replace {matterId} with UUID less than 36 characters (e.g., '550e8400-e29b-41d4-a716')","Error response returned with problem details indicating invalid UUID length
+Content-Type: application/json",400,"Assert response.statusCode == 400
+Assert response.body.type is defined
+Assert response.body.title contains validation error
+Assert response.body.detail indicates UUID length must be 36 characters"
+TC_MB_004,Retrieve billing with matterId more than 36 characters,Verify API returns 400 Bad Request when matterId length exceeds maximum,"1. Valid OAuth2 token or API Key is available
+2. API endpoint is accessible","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing
+3. Replace {matterId} with UUID more than 36 characters (e.g., '550e8400-e29b-41d4-a716-446655440000-extra')","Error response returned with problem details indicating invalid UUID length
+Content-Type: application/json",400,"Assert response.statusCode == 400
+Assert response.body.type is defined
+Assert response.body.title contains validation error
+Assert response.body.detail indicates UUID length must be 36 characters"
+TC_MB_005,Retrieve billing with non-existent matterId,Verify API returns 404 Not Found when matter does not exist,"1. Valid OAuth2 token or API Key is available
+2. API endpoint is accessible","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing
+3. Replace {matterId} with valid UUID format but non-existent matter (e.g., '00000000-0000-0000-0000-000000000000')","Error response returned with problem details indicating matter not found
+Content-Type: application/json",404,"Assert response.statusCode == 404
+Assert response.body.type is defined
+Assert response.body.title contains 'Not Found'
+Assert response.body.detail indicates matter does not exist"
+TC_MB_006,Retrieve billing without authorization header,Verify API returns 401 Unauthorized when no auth credentials provided,"1. API endpoint is accessible
+2. No authorization credentials are set","1. Send GET request to /matters/{matterId}/billing without Authorization header and without X-API-KEY header
+2. Replace {matterId} with valid UUID","Error response returned indicating unauthorized access
+Content-Type: application/json",401,"Assert response.statusCode == 401
+Assert response.body.type is defined
+Assert response.body.title contains 'Unauthorized'
+Assert response.body.detail indicates missing or invalid credentials"
+TC_MB_007,Retrieve billing with invalid OAuth token,Verify API returns 401 Unauthorized when OAuth token is invalid,"1. API endpoint is accessible
+2. Invalid or expired OAuth2 token is available","1. Set Authorization header with invalid/expired OAuth2 token (e.g., 'Bearer invalid_token_12345')
+2. Send GET request to /matters/{matterId}/billing
+3. Replace {matterId} with valid UUID","Error response returned indicating invalid authentication
+Content-Type: application/json",401,"Assert response.statusCode == 401
+Assert response.body.type is defined
+Assert response.body.title contains 'Unauthorized'
+Assert response.body.detail indicates invalid or expired token"
+TC_MB_008,Retrieve billing with invalid API Key,Verify API returns 401 Unauthorized when API Key is invalid,"1. API endpoint is accessible
+2. Invalid API Key is available","1. Set X-API-KEY header with invalid API key (e.g., 'invalid_api_key_12345')
+2. Send GET request to /matters/{matterId}/billing
+3. Replace {matterId} with valid UUID","Error response returned indicating invalid API key
+Content-Type: application/json",401,"Assert response.statusCode == 401
+Assert response.body.type is defined
+Assert response.body.title contains 'Unauthorized'
+Assert response.body.detail indicates invalid API key"
+TC_MB_009,Retrieve billing with insufficient permissions,Verify API returns 403 Forbidden when user lacks read permissions,"1. Valid OAuth2 token or API Key with restricted permissions
+2. User does not have permission to access matter billing
+3. Valid matter exists in system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header (with restricted permissions)
+2. Send GET request to /matters/{matterId}/billing
+3. Replace {matterId} with valid UUID","Error response returned indicating forbidden access
+Content-Type: application/json",403,"Assert response.statusCode == 403
+Assert response.body.type is defined
+Assert response.body.title contains 'Forbidden'
+Assert response.body.detail indicates insufficient permissions"
+TC_MB_010,Verify quote field boundary - minimum value,Verify quote field accepts minimum value of 0,"1. Valid OAuth2 token or API Key is available
+2. Matter with quote = 0 exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with quote = 0","Response contains MatterBillingDto with quote = 0.00
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.quote == 0
+Assert response.body.quote is a number"
+TC_MB_011,Verify quote field boundary - maximum value,Verify quote field accepts maximum value of 999999999999.9999,"1. Valid OAuth2 token or API Key is available
+2. Matter with quote = 999999999999.9999 exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with maximum quote value","Response contains MatterBillingDto with quote = 999999999999.9999
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.quote == 999999999999.9999
+Assert response.body.quote <= 999999999999.9999"
+TC_MB_012,Verify disbursementLimit field boundary - minimum value,Verify disbursementLimit field accepts minimum value of 0,"1. Valid OAuth2 token or API Key is available
+2. Matter with disbursementLimit = 0 exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with disbursementLimit = 0","Response contains MatterBillingDto with disbursementLimit = 0.00
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.disbursementLimit == 0
+Assert response.body.disbursementLimit >= 0"
+TC_MB_013,Verify disbursementLimit field boundary - maximum value,Verify disbursementLimit field accepts maximum value of 999999999999.9999,"1. Valid OAuth2 token or API Key is available
+2. Matter with disbursementLimit = 999999999999.9999 exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with maximum disbursementLimit","Response contains MatterBillingDto with disbursementLimit = 999999999999.9999
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.disbursementLimit == 999999999999.9999
+Assert response.body.disbursementLimit <= 999999999999.9999"
+TC_MB_014,Verify timeLimit field boundary - minimum value,Verify timeLimit field accepts minimum value of 0,"1. Valid OAuth2 token or API Key is available
+2. Matter with timeLimit = 0 exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with timeLimit = 0","Response contains MatterBillingDto with timeLimit = 0.00
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.timeLimit == 0
+Assert response.body.timeLimit >= 0"
+TC_MB_015,Verify timeLimit field boundary - maximum value,Verify timeLimit field accepts maximum value of 999999999999.9999,"1. Valid OAuth2 token or API Key is available
+2. Matter with timeLimit = 999999999999.9999 exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with maximum timeLimit","Response contains MatterBillingDto with timeLimit = 999999999999.9999
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.timeLimit == 999999999999.9999
+Assert response.body.timeLimit <= 999999999999.9999"
+TC_MB_016,Verify wipLimit field boundary - minimum value,Verify wipLimit field accepts minimum value of 0,"1. Valid OAuth2 token or API Key is available
+2. Matter with wipLimit = 0 exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with wipLimit = 0","Response contains MatterBillingDto with wipLimit = 0.00
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.wipLimit == 0
+Assert response.body.wipLimit >= 0"
+TC_MB_017,Verify wipLimit field boundary - maximum value,Verify wipLimit field accepts maximum value of 999999999999.9999,"1. Valid OAuth2 token or API Key is available
+2. Matter with wipLimit = 999999999999.9999 exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with maximum wipLimit","Response contains MatterBillingDto with wipLimit = 999999999999.9999
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.wipLimit == 999999999999.9999
+Assert response.body.wipLimit <= 999999999999.9999"
+TC_MB_018,Verify overallLimit field boundary - minimum value,Verify overallLimit field accepts minimum value of 0,"1. Valid OAuth2 token or API Key is available
+2. Matter with overallLimit = 0 exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with overallLimit = 0","Response contains MatterBillingDto with overallLimit = 0.00
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.overallLimit == 0
+Assert response.body.overallLimit >= 0"
+TC_MB_019,Verify overallLimit field boundary - maximum value,Verify overallLimit field accepts maximum value of 999999999999.9999,"1. Valid OAuth2 token or API Key is available
+2. Matter with overallLimit = 999999999999.9999 exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with maximum overallLimit","Response contains MatterBillingDto with overallLimit = 999999999999.9999
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.overallLimit == 999999999999.9999
+Assert response.body.overallLimit <= 999999999999.9999"
+TC_MB_020,Verify creditLimit field boundary - minimum value,Verify creditLimit field accepts minimum value of 0,"1. Valid OAuth2 token or API Key is available
+2. Matter with creditLimit = 0 exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with creditLimit = 0","Response contains MatterBillingDto with creditLimit = 0.00
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.creditLimit == 0
+Assert response.body.creditLimit >= 0"
+TC_MB_021,Verify creditLimit field boundary - maximum value,Verify creditLimit field accepts maximum value of 999999999999.9999,"1. Valid OAuth2 token or API Key is available
+2. Matter with creditLimit = 999999999999.9999 exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with maximum creditLimit","Response contains MatterBillingDto with creditLimit = 999999999999.9999
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.creditLimit == 999999999999.9999
+Assert response.body.creditLimit <= 999999999999.9999"
+TC_MB_022,Verify vatRateId field boundary - minimum value,Verify vatRateId field accepts minimum value of 1,"1. Valid OAuth2 token or API Key is available
+2. Matter with vatRateId = 1 exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with vatRateId = 1","Response contains MatterBillingDto with vatRateId = 1
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.vatRateId == 1
+Assert response.body.vatRateId >= 1
+Assert response.body.vatRateId is an integer"
+TC_MB_023,Verify vatRatePercentage field boundary - minimum value,Verify vatRatePercentage field accepts minimum value of 0,"1. Valid OAuth2 token or API Key is available
+2. Matter with vatRatePercentage = 0 exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with vatRatePercentage = 0","Response contains MatterBillingDto with vatRatePercentage = 0
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.vatRatePercentage == 0
+Assert response.body.vatRatePercentage >= 0"
+TC_MB_024,Verify vatRatePercentage field boundary - maximum value,Verify vatRatePercentage field accepts maximum value of 100,"1. Valid OAuth2 token or API Key is available
+2. Matter with vatRatePercentage = 100 exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with vatRatePercentage = 100","Response contains MatterBillingDto with vatRatePercentage = 100
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.vatRatePercentage == 100
+Assert response.body.vatRatePercentage <= 100"
+TC_MB_025,Verify billingFrequency field boundary - minimum value,Verify billingFrequency field accepts minimum value of 0,"1. Valid OAuth2 token or API Key is available
+2. Matter with billingFrequency = 0 exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with billingFrequency = 0","Response contains MatterBillingDto with billingFrequency = 0 (indicating not set)
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.billingFrequency == 0
+Assert response.body.billingFrequency >= 0
+Assert response.body.billingFrequency is an integer"
+TC_MB_026,Verify billingFrequency field boundary - maximum value,Verify billingFrequency field accepts maximum value of 12,"1. Valid OAuth2 token or API Key is available
+2. Matter with billingFrequency = 12 exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with billingFrequency = 12","Response contains MatterBillingDto with billingFrequency = 12
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.billingFrequency == 12
+Assert response.body.billingFrequency <= 12"
+TC_MB_027,Verify outstandingPercentage field boundary - minimum value,Verify outstandingPercentage field returns minimum value of 0,"1. Valid OAuth2 token or API Key is available
+2. Matter with no billing data or zero outstanding exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with zero outstanding","Response contains MatterBillingDto with outstandingPercentage = 0
+Field is read-only and calculated",200,"Assert response.statusCode == 200
+Assert response.body.outstandingPercentage == 0
+Assert response.body.outstandingPercentage >= 0"
+TC_MB_028,Verify outstandingPercentage field boundary - maximum value,Verify outstandingPercentage field returns maximum value of 100,"1. Valid OAuth2 token or API Key is available
+2. Matter with outstanding equal to or exceeding credit limit exists","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with full outstanding","Response contains MatterBillingDto with outstandingPercentage = 100
+Field is read-only and calculated",200,"Assert response.statusCode == 200
+Assert response.body.outstandingPercentage == 100
+Assert response.body.outstandingPercentage <= 100"
+TC_MB_029,Verify billDescription field boundary - maximum length,Verify billDescription field accepts maximum length of 100 characters,"1. Valid OAuth2 token or API Key is available
+2. Matter with billDescription of exactly 100 characters exists","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with 100 character billDescription","Response contains MatterBillingDto with billDescription of 100 characters
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.billDescription.length <= 100
+Assert response.body.billDescription is a string"
+TC_MB_030,Verify billDescription field with empty string,Verify billDescription field returns empty string when not set,"1. Valid OAuth2 token or API Key is available
+2. Matter with no billDescription set exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter without billDescription","Response contains MatterBillingDto with billDescription = '' (empty string)
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.billDescription == ''
+Assert response.body.billDescription is a string"
+TC_MB_031,Verify bankReference field boundary - maximum length,Verify bankReference field accepts maximum length of 10 characters,"1. Valid OAuth2 token or API Key is available
+2. Matter with bankReference of exactly 10 characters exists","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with 10 character bankReference","Response contains MatterBillingDto with bankReference of 10 characters
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.bankReference.length <= 10
+Assert response.body.bankReference is a string"
+TC_MB_032,Verify bankReference field with empty string,Verify bankReference field returns empty string when not set,"1. Valid OAuth2 token or API Key is available
+2. Matter with no bankReference set exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter without bankReference","Response contains MatterBillingDto with bankReference = '' (empty string)
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.bankReference == ''
+Assert response.body.bankReference is a string"
+TC_MB_033,Verify purchaseOrder field with null value,Verify purchaseOrder field correctly handles null value,"1. Valid OAuth2 token or API Key is available
+2. Matter with no purchaseOrder set exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter without purchaseOrder","Response contains MatterBillingDto with purchaseOrder = null
+Field is nullable according to schema",200,"Assert response.statusCode == 200
+Assert response.body.purchaseOrder == null or response.body.purchaseOrder is defined
+Assert typeof response.body.purchaseOrder == 'object' or 'string'"
+TC_MB_034,Verify purchaseOrder field boundary - maximum length,Verify purchaseOrder field accepts maximum length of 50 characters,"1. Valid OAuth2 token or API Key is available
+2. Matter with purchaseOrder of exactly 50 characters exists","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with 50 character purchaseOrder","Response contains MatterBillingDto with purchaseOrder of 50 characters
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.purchaseOrder.length <= 50
+Assert response.body.purchaseOrder is a string"
+TC_MB_035,Verify billDueDate with default date value,Verify billDueDate returns '1753-01-01T00:00:00Z' when not set,"1. Valid OAuth2 token or API Key is available
+2. Matter with no billDueDate set exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter without billDueDate","Response contains MatterBillingDto with billDueDate = '1753-01-01T00:00:00Z'
+This is the default value when not set",200,"Assert response.statusCode == 200
+Assert response.body.billDueDate == '1753-01-01T00:00:00Z'
+Assert response.body.billDueDate is in ISO 8601 date-time format"
+TC_MB_036,Verify billDueDate with valid date value,Verify billDueDate returns valid date-time value when set,"1. Valid OAuth2 token or API Key is available
+2. Matter with valid billDueDate set exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with billDueDate set","Response contains MatterBillingDto with valid billDueDate in ISO 8601 format
+Date should be different from default '1753-01-01T00:00:00Z'",200,"Assert response.statusCode == 200
+Assert response.body.billDueDate is in ISO 8601 format (YYYY-MM-DDTHH:mm:ssZ)
+Assert response.body.billDueDate != '1753-01-01T00:00:00Z'
+Assert new Date(response.body.billDueDate).toString() != 'Invalid Date'"
+TC_MB_037,Verify lastBillDate with default date value,Verify lastBillDate returns '1753-01-01T00:00:00Z' when no bills exist,"1. Valid OAuth2 token or API Key is available
+2. Matter with no bills exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with no bills","Response contains MatterBillingDto with lastBillDate = '1753-01-01T00:00:00Z'
+This is the default value when no bills exist
+Field is read-only",200,"Assert response.statusCode == 200
+Assert response.body.lastBillDate == '1753-01-01T00:00:00Z'
+Assert response.body.lastBillDate is in ISO 8601 date-time format"
+TC_MB_038,Verify lastBillDate with valid date value,Verify lastBillDate returns valid date-time when bills exist,"1. Valid OAuth2 token or API Key is available
+2. Matter with existing bills in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with bills","Response contains MatterBillingDto with valid lastBillDate in ISO 8601 format
+Date should be different from default '1753-01-01T00:00:00Z'
+Field is read-only and calculated",200,"Assert response.statusCode == 200
+Assert response.body.lastBillDate is in ISO 8601 format
+Assert response.body.lastBillDate != '1753-01-01T00:00:00Z'
+Assert new Date(response.body.lastBillDate).toString() != 'Invalid Date'"
+TC_MB_039,Verify wipValue field is read-only,Verify wipValue is calculated and returned correctly,"1. Valid OAuth2 token or API Key is available
+2. Matter with WIP data exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with wipValue >= 0
+Field should be system-calculated and read-only
+Value should be between 0 and 999999999999.9999",200,"Assert response.statusCode == 200
+Assert response.body.wipValue >= 0
+Assert response.body.wipValue <= 999999999999.9999
+Assert response.body.wipValue is a number"
+TC_MB_040,Verify totalOutstanding field is read-only,Verify totalOutstanding is calculated and returned correctly,"1. Valid OAuth2 token or API Key is available
+2. Matter with billing data exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with totalOutstanding value
+Field should be system-calculated (bills minus payments)
+Returns 0 if no billing data exists
+Field is read-only",200,"Assert response.statusCode == 200
+Assert response.body.totalOutstanding is defined
+Assert response.body.totalOutstanding is a number
+Assert typeof response.body.totalOutstanding == 'number'"
+TC_MB_041,Verify isEnableClientBilling boolean field,Verify isEnableClientBilling returns boolean value,"1. Valid OAuth2 token or API Key is available
+2. Matter exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with isEnableClientBilling as boolean
+Value should be either true or false",200,"Assert response.statusCode == 200
+Assert typeof response.body.isEnableClientBilling == 'boolean'
+Assert response.body.isEnableClientBilling == true or false"
+TC_MB_042,Verify isFinalBill boolean field,Verify isFinalBill returns boolean value,"1. Valid OAuth2 token or API Key is available
+2. Matter exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with isFinalBill as boolean
+Value should be either true or false",200,"Assert response.statusCode == 200
+Assert typeof response.body.isFinalBill == 'boolean'
+Assert response.body.isFinalBill == true or false"
+TC_MB_043,Verify status field boundary - maximum length,Verify status field does not exceed maximum length of 20 characters,"1. Valid OAuth2 token or API Key is available
+2. Matter with status exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with status field
+Status value should not exceed 20 characters (e.g., 'Open', 'Closed')",200,"Assert response.statusCode == 200
+Assert response.body.status.length <= 20
+Assert response.body.status is a string"
+TC_MB_044,Verify indicators field boundary - maximum length,Verify indicators field does not exceed maximum length of 20 characters,"1. Valid OAuth2 token or API Key is available
+2. Matter exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with indicators field
+Indicators value should not exceed 20 characters
+Can be empty string if not set",200,"Assert response.statusCode == 200
+Assert response.body.indicators.length <= 20
+Assert response.body.indicators is a string"
+TC_MB_045,Verify POST method not supported,Verify API returns 405 Method Not Allowed for POST request,"1. Valid OAuth2 token or API Key is available
+2. API endpoint is accessible","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send POST request to /matters/{matterId}/billing
+3. Include valid request body in the POST request","Error response returned indicating method not allowed
+Only GET method is supported for this endpoint",405,"Assert response.statusCode == 405
+Assert response.headers['Allow'] does not contain 'POST' or is not defined
+Assert response.body.title contains 'Method Not Allowed'"
+TC_MB_046,Verify PUT method not supported,Verify API returns 405 Method Not Allowed for PUT request,"1. Valid OAuth2 token or API Key is available
+2. API endpoint is accessible","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send PUT request to /matters/{matterId}/billing
+3. Include valid request body in the PUT request","Error response returned indicating method not allowed
+Only GET method is supported for this endpoint",405,"Assert response.statusCode == 405
+Assert response.headers['Allow'] does not contain 'PUT' or is not defined
+Assert response.body.title contains 'Method Not Allowed'"
+TC_MB_047,Verify DELETE method not supported,Verify API returns 405 Method Not Allowed for DELETE request,"1. Valid OAuth2 token or API Key is available
+2. API endpoint is accessible","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send DELETE request to /matters/{matterId}/billing","Error response returned indicating method not allowed
+Only GET method is supported for this endpoint",405,"Assert response.statusCode == 405
+Assert response.headers['Allow'] does not contain 'DELETE' or is not defined
+Assert response.body.title contains 'Method Not Allowed'"
+TC_MB_048,Verify PATCH method not supported,Verify API returns 405 Method Not Allowed for PATCH request,"1. Valid OAuth2 token or API Key is available
+2. API endpoint is accessible","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send PATCH request to /matters/{matterId}/billing
+3. Include valid request body in the PATCH request","Error response returned indicating method not allowed
+Only GET method is supported for this endpoint",405,"Assert response.statusCode == 405
+Assert response.headers['Allow'] does not contain 'PATCH' or is not defined
+Assert response.body.title contains 'Method Not Allowed'"
+TC_MB_049,Verify matterId with special characters,Verify API returns 400 Bad Request when matterId contains special characters,"1. Valid OAuth2 token or API Key is available
+2. API endpoint is accessible","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing
+3. Replace {matterId} with special characters (e.g., '550e8400-e29b-41d4-a716-44665544@#$%')","Error response returned with problem details indicating invalid UUID format
+Special characters are not allowed in UUID",400,"Assert response.statusCode == 400
+Assert response.body.type is defined
+Assert response.body.title contains validation or format error"
+TC_MB_050,Verify matterId with spaces,Verify API returns 400 Bad Request when matterId contains spaces,"1. Valid OAuth2 token or API Key is available
+2. API endpoint is accessible","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing
+3. Replace {matterId} with UUID containing spaces (e.g., '550e8400 e29b 41d4 a716 446655440000')","Error response returned with problem details indicating invalid UUID format
+Spaces are not allowed in UUID",400,"Assert response.statusCode == 400
+Assert response.body.type is defined
+Assert response.body.title contains validation or format error"
+TC_MB_051,Verify matterId with null value,Verify API returns 400 or 404 when matterId is null,"1. Valid OAuth2 token or API Key is available
+2. API endpoint is accessible","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/null/billing","Error response returned indicating invalid path parameter
+Null is not a valid UUID value",400,"Assert response.statusCode == 400 or 404
+Assert response.body.type is defined
+Assert response.body.title contains error message"
+TC_MB_052,Verify matterId with empty string,Verify API returns 400 or 404 when matterId is empty string,"1. Valid OAuth2 token or API Key is available
+2. API endpoint is accessible","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters//billing (empty matterId)","Error response returned indicating invalid or missing path parameter",400,"Assert response.statusCode == 400 or 404
+Assert response.body.type is defined
+Assert response.body.title contains error message"
+TC_MB_053,Verify response Content-Type header,Verify API returns correct Content-Type header in response,"1. Valid OAuth2 token or API Key is available
+2. Valid matter exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing with valid matterId","Response returned with Content-Type header = 'application/json'
+Response body contains valid JSON",200,"Assert response.statusCode == 200
+Assert response.headers['Content-Type'].includes('application/json')
+Assert response.body is valid JSON"
+TC_MB_054,Verify Accept header with application/json,Verify API accepts and returns JSON when Accept header is application/json,"1. Valid OAuth2 token or API Key is available
+2. Valid matter exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Set Accept header to 'application/json'
+3. Send GET request to /matters/{matterId}/billing","Response returned with status 200
+Content-Type header = 'application/json'
+Response body contains valid JSON MatterBillingDto",200,"Assert response.statusCode == 200
+Assert response.headers['Content-Type'].includes('application/json')
+Assert response.body is valid JSON object"
+TC_MB_055,Verify billingTypeId with value 0,Verify billingTypeId correctly handles value 0 (None),"1. Valid OAuth2 token or API Key is available
+2. Matter with billingTypeId = 0 exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with no billing type","Response contains MatterBillingDto with billingTypeId = 0
+billingType should be 'None' when ID is 0",200,"Assert response.statusCode == 200
+Assert response.body.billingTypeId == 0
+Assert response.body.billingType == 'None'
+Assert response.body.billingTypeId is an integer"
+TC_MB_056,Verify cashCollectionId as integer,Verify cashCollectionId returns valid integer value,"1. Valid OAuth2 token or API Key is available
+2. Matter with cashCollectionId exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with cashCollectionId as integer
+cashCollectionProcedure should contain corresponding lookup name",200,"Assert response.statusCode == 200
+Assert typeof response.body.cashCollectionId == 'number'
+Assert Number.isInteger(response.body.cashCollectionId)
+Assert response.body.cashCollectionProcedure is defined"
+TC_MB_057,Verify rate limiting - 429 response,Verify API returns 429 Too Many Requests when rate limit exceeded,"1. Valid OAuth2 token or API Key is available
+2. Rate limiting is configured for the API
+3. Multiple rapid requests have been sent","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send multiple rapid GET requests to /matters/{matterId}/billing
+3. Continue until rate limit is exceeded","Error response returned with status 429
+Response should include rate limit information
+Retry-After header may be present",429,"Assert response.statusCode == 429
+Assert response.body.type is defined
+Assert response.body.title contains 'Too Many Requests'
+Assert response.headers['Retry-After'] may be present"
+TC_MB_058,Verify server error handling - 500 response,Verify API returns 500 Internal Server Error for server-side issues,"1. Valid OAuth2 token or API Key is available
+2. Server-side error condition exists (simulated or actual)","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request that triggers server error
+3. This may require special test data or server configuration","Error response returned with status 500
+Response should include problem details about the internal error",500,"Assert response.statusCode == 500
+Assert response.body.type is defined
+Assert response.body.title contains 'Internal Server Error'
+Assert response.body.detail is provided"
+TC_MB_059,Verify matterId case sensitivity,Verify matterId is treated as case-insensitive for UUID,"1. Valid OAuth2 token or API Key is available
+2. Matter with known UUID exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing
+3. Use same UUID with different case combinations (uppercase/lowercase)","Response returned with status 200
+Same matter data is returned regardless of UUID case
+UUIDs should be case-insensitive",200,"Assert response.statusCode == 200
+Assert response.body is not null
+Assert matter data is consistent across different case variations of UUID"
+TC_MB_060,Verify all required fields present in response,Verify all required fields are present in successful response,"1. Valid OAuth2 token or API Key is available
+2. Valid matter exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing with valid matterId","Response contains all 32 required fields as per MatterBillingDto schema:
+quote, disbursementLimit, timeLimit, wipLimit, overallLimit, fixedAmount, creditLimit, cashCollectionId, cashCollectionProcedure, vatRateId, vatRateDescription, vatRatePercentage, billingTypeId, billingType, billDescription, billingFrequency, billDueDate, isEnableClientBilling, isFinalBill, bankReference, status, indicators, wipValue, totalOutstanding, outstandingPercentage, lastBillDate",200,"Assert response.statusCode == 200
+Assert response.body has property 'quote'
+Assert response.body has property 'disbursementLimit'
+Assert response.body has property 'timeLimit'
+Assert response.body has property 'wipLimit'
+Assert response.body has property 'overallLimit'
+Assert response.body has property 'fixedAmount'
+Assert response.body has property 'creditLimit'
+Assert response.body has property 'cashCollectionId'
+Assert response.body has property 'cashCollectionProcedure'
+Assert response.body has property 'vatRateId'
+Assert response.body has property 'vatRateDescription'
+Assert response.body has property 'vatRatePercentage'
+Assert response.body has property 'billingTypeId'
+Assert response.body has property 'billingType'
+Assert response.body has property 'billDescription'
+Assert response.body has property 'billingFrequency'
+Assert response.body has property 'billDueDate'
+Assert response.body has property 'isEnableClientBilling'
+Assert response.body has property 'isFinalBill'
+Assert response.body has property 'bankReference'
+Assert response.body has property 'status'
+Assert response.body has property 'indicators'
+Assert response.body has property 'wipValue'
+Assert response.body has property 'totalOutstanding'
+Assert response.body has property 'outstandingPercentage'
+Assert response.body has property 'lastBillDate'"TC_MB_061,Verify fixedAmount field boundary - minimum value,Verify fixedAmount field accepts minimum value of 0,"1. Valid OAuth2 token or API Key is available
+2. Matter with fixedAmount = 0 exists in the system (non-fixed fee matter)","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with fixedAmount = 0","Response contains MatterBillingDto with fixedAmount = 0.00
+Indicates this is not a fixed fee matter
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.fixedAmount == 0
+Assert response.body.fixedAmount >= 0
+Assert response.body.fixedAmount is a number"
+TC_MB_062,Verify fixedAmount field boundary - maximum value,Verify fixedAmount field accepts maximum value of 999999999999.9999,"1. Valid OAuth2 token or API Key is available
+2. Matter with fixedAmount = 999999999999.9999 exists (fixed fee matter)","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with maximum fixedAmount","Response contains MatterBillingDto with fixedAmount = 999999999999.9999
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.fixedAmount == 999999999999.9999
+Assert response.body.fixedAmount <= 999999999999.9999
+Assert response.body.fixedAmount is a number"
+TC_MB_063,Verify fixedAmount with positive value for fixed fee matter,Verify fixedAmount returns positive value for fixed fee matters,"1. Valid OAuth2 token or API Key is available
+2. Fixed fee matter exists with positive fixedAmount (e.g., 5000.00)","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for fixed fee matter","Response contains MatterBillingDto with fixedAmount > 0
+Indicates this is a fixed fee matter
+All other fields are populated correctly",200,"Assert response.statusCode == 200
+Assert response.body.fixedAmount > 0
+Assert response.body.fixedAmount is a number
+Assert response.body.fixedAmount matches expected fixed fee amount"
+TC_MB_064,Verify decimal precision for quote field,Verify quote field maintains decimal precision up to 4 decimal places,"1. Valid OAuth2 token or API Key is available
+2. Matter with quote having decimal values exists (e.g., 1500.5678)","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with quote maintaining decimal precision
+Decimal precision should be up to 4 places (9999.9999)",200,"Assert response.statusCode == 200
+Assert response.body.quote is a number
+Assert decimal precision is maintained (up to 4 decimal places)
+Assert response.body.quote format matches decimal specification"
+TC_MB_065,Verify decimal precision for disbursementLimit field,Verify disbursementLimit field maintains decimal precision up to 4 decimal places,"1. Valid OAuth2 token or API Key is available
+2. Matter with disbursementLimit having decimal values exists (e.g., 5000.1234)","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with disbursementLimit maintaining decimal precision
+Decimal precision should be up to 4 places",200,"Assert response.statusCode == 200
+Assert response.body.disbursementLimit is a number
+Assert decimal precision is maintained (up to 4 decimal places)"
+TC_MB_066,Verify decimal precision for timeLimit field,Verify timeLimit field maintains decimal precision up to 4 decimal places,"1. Valid OAuth2 token or API Key is available
+2. Matter with timeLimit having decimal values exists (e.g., 10000.9876)","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with timeLimit maintaining decimal precision
+Decimal precision should be up to 4 places",200,"Assert response.statusCode == 200
+Assert response.body.timeLimit is a number
+Assert decimal precision is maintained (up to 4 decimal places)"
+TC_MB_067,Verify decimal precision for wipLimit field,Verify wipLimit field maintains decimal precision up to 4 decimal places,"1. Valid OAuth2 token or API Key is available
+2. Matter with wipLimit having decimal values exists (e.g., 15000.5555)","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with wipLimit maintaining decimal precision
+Decimal precision should be up to 4 places",200,"Assert response.statusCode == 200
+Assert response.body.wipLimit is a number
+Assert decimal precision is maintained (up to 4 decimal places)"
+TC_MB_068,Verify decimal precision for overallLimit field,Verify overallLimit field maintains decimal precision up to 4 decimal places,"1. Valid OAuth2 token or API Key is available
+2. Matter with overallLimit having decimal values exists (e.g., 20000.7777)","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with overallLimit maintaining decimal precision
+Decimal precision should be up to 4 places",200,"Assert response.statusCode == 200
+Assert response.body.overallLimit is a number
+Assert decimal precision is maintained (up to 4 decimal places)"
+TC_MB_069,Verify decimal precision for creditLimit field,Verify creditLimit field maintains decimal precision up to 4 decimal places,"1. Valid OAuth2 token or API Key is available
+2. Matter with creditLimit having decimal values exists (e.g., 25000.8888)","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with creditLimit maintaining decimal precision
+Decimal precision should be up to 4 places",200,"Assert response.statusCode == 200
+Assert response.body.creditLimit is a number
+Assert decimal precision is maintained (up to 4 decimal places)"
+TC_MB_070,Verify decimal precision for fixedAmount field,Verify fixedAmount field maintains decimal precision up to 4 decimal places,"1. Valid OAuth2 token or API Key is available
+2. Matter with fixedAmount having decimal values exists (e.g., 3500.4321)","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with fixedAmount maintaining decimal precision
+Decimal precision should be up to 4 places",200,"Assert response.statusCode == 200
+Assert response.body.fixedAmount is a number
+Assert decimal precision is maintained (up to 4 decimal places)"
+TC_MB_071,Verify decimal precision for wipValue field,Verify wipValue field maintains decimal precision up to 4 decimal places,"1. Valid OAuth2 token or API Key is available
+2. Matter with calculated wipValue having decimal values exists","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with wipValue maintaining decimal precision
+Field is read-only and system-calculated
+Decimal precision should be up to 4 places",200,"Assert response.statusCode == 200
+Assert response.body.wipValue is a number
+Assert decimal precision is maintained (up to 4 decimal places)"
+TC_MB_072,Verify decimal precision for totalOutstanding field,Verify totalOutstanding field maintains decimal precision,"1. Valid OAuth2 token or API Key is available
+2. Matter with billing data exists having totalOutstanding with decimals","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with totalOutstanding maintaining decimal precision
+Field is read-only and calculated (bills minus payments)",200,"Assert response.statusCode == 200
+Assert response.body.totalOutstanding is a number
+Assert decimal precision is maintained"
+TC_MB_073,Verify decimal precision for outstandingPercentage field,Verify outstandingPercentage field maintains decimal precision,"1. Valid OAuth2 token or API Key is available
+2. Matter with calculated outstandingPercentage exists","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with outstandingPercentage maintaining decimal precision
+Field is read-only and calculated as percentage of credit limit",200,"Assert response.statusCode == 200
+Assert response.body.outstandingPercentage is a number
+Assert decimal precision is maintained
+Assert response.body.outstandingPercentage >= 0 and <= 100"
+TC_MB_074,Verify decimal precision for vatRatePercentage field,Verify vatRatePercentage field maintains decimal precision,"1. Valid OAuth2 token or API Key is available
+2. Matter with vatRatePercentage having decimal value exists (e.g., 20.5)","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with vatRatePercentage maintaining decimal precision
+Value should be between 0 and 100",200,"Assert response.statusCode == 200
+Assert response.body.vatRatePercentage is a number
+Assert decimal precision is maintained
+Assert response.body.vatRatePercentage >= 0 and <= 100"
+TC_MB_075,Verify data type for cashCollectionId field,Verify cashCollectionId is returned as integer (int32),"1. Valid OAuth2 token or API Key is available
+2. Matter with cashCollectionId exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with cashCollectionId as int32
+Field should be integer, not float or string",200,"Assert response.statusCode == 200
+Assert typeof response.body.cashCollectionId == 'number'
+Assert Number.isInteger(response.body.cashCollectionId)
+Assert response.body.cashCollectionId format is int32"
+TC_MB_076,Verify data type for vatRateId field,Verify vatRateId is returned as integer (int32),"1. Valid OAuth2 token or API Key is available
+2. Matter with vatRateId exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with vatRateId as int32
+Field should be integer >= 1, not float or string",200,"Assert response.statusCode == 200
+Assert typeof response.body.vatRateId == 'number'
+Assert Number.isInteger(response.body.vatRateId)
+Assert response.body.vatRateId >= 1
+Assert response.body.vatRateId format is int32"
+TC_MB_077,Verify data type for billingTypeId field,Verify billingTypeId is returned as integer (int32),"1. Valid OAuth2 token or API Key is available
+2. Matter with billingTypeId exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with billingTypeId as int32
+Field should be integer (can be 0 for None), not float or string",200,"Assert response.statusCode == 200
+Assert typeof response.body.billingTypeId == 'number'
+Assert Number.isInteger(response.body.billingTypeId)
+Assert response.body.billingTypeId format is int32"
+TC_MB_078,Verify data type for billingFrequency field,Verify billingFrequency is returned as integer (int32),"1. Valid OAuth2 token or API Key is available
+2. Matter with billingFrequency exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with billingFrequency as int32
+Field should be integer between 0-12, not float or string",200,"Assert response.statusCode == 200
+Assert typeof response.body.billingFrequency == 'number'
+Assert Number.isInteger(response.body.billingFrequency)
+Assert response.body.billingFrequency >= 0 and <= 12"
+TC_MB_079,Verify response with both OAuth2 and API Key headers,Verify API behavior when both authorization methods are provided,"1. Valid OAuth2 token is available
+2. Valid API Key is available","1. Set both Authorization header (Bearer token) and X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing with valid matterId","API should accept the request
+Response should be successful with status 200
+API should prioritize one authentication method or accept both",200,"Assert response.statusCode == 200
+Assert response.body is not null
+Assert response.body contains MatterBillingDto"
+TC_MB_080,Verify request with unsupported Accept header,Verify API behavior when Accept header is set to unsupported media type,"1. Valid OAuth2 token or API Key is available
+2. Valid matter exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Set Accept header to unsupported type (e.g., 'application/xml', 'text/html')
+3. Send GET request to /matters/{matterId}/billing","API should either return 406 Not Acceptable or return JSON response (default)
+Depends on API implementation","200 or 406","Assert response.statusCode == 200 or 406
+If 200: Assert Content-Type is 'application/json'
+If 406: Assert response.body indicates unsupported media type"
+TC_MB_081,Verify cashCollectionProcedure lookup relationship,Verify cashCollectionProcedure matches the cashCollectionId lookup,"1. Valid OAuth2 token or API Key is available
+2. Matter with known cashCollectionId exists
+3. Expected cashCollectionProcedure name is known for that ID","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with both fields
+cashCollectionProcedure should match the lookup name for cashCollectionId
+Both fields should be consistent",200,"Assert response.statusCode == 200
+Assert response.body.cashCollectionId is defined
+Assert response.body.cashCollectionProcedure is defined
+Assert cashCollectionProcedure matches expected lookup name for the ID"
+TC_MB_082,Verify vatRate lookup relationship,Verify vatRateDescription and vatRatePercentage match vatRateId lookup,"1. Valid OAuth2 token or API Key is available
+2. Matter with known vatRateId exists
+3. Expected vatRateDescription and percentage are known for that ID","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with all VAT fields
+vatRateDescription and vatRatePercentage should match the lookup for vatRateId
+All three fields should be consistent",200,"Assert response.statusCode == 200
+Assert response.body.vatRateId is defined
+Assert response.body.vatRateDescription is defined
+Assert response.body.vatRatePercentage is defined
+Assert VAT fields are consistent with lookup data"
+TC_MB_083,Verify billingType lookup relationship,Verify billingType matches billingTypeId lookup,"1. Valid OAuth2 token or API Key is available
+2. Matter with known billingTypeId exists
+3. Expected billingType name is known for that ID","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with both fields
+billingType should match the lookup name for billingTypeId
+For billingTypeId = 0, billingType should be 'None'",200,"Assert response.statusCode == 200
+Assert response.body.billingTypeId is defined
+Assert response.body.billingType is defined
+Assert billingType matches expected lookup name for the ID
+If billingTypeId == 0, assert billingType == 'None'"
+TC_MB_084,Verify outstandingPercentage calculation accuracy,Verify outstandingPercentage is calculated correctly as (totalOutstanding / creditLimit) * 100,"1. Valid OAuth2 token or API Key is available
+2. Matter with known totalOutstanding and creditLimit exists","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing
+3. Calculate expected percentage: (totalOutstanding / creditLimit) * 100","Response contains MatterBillingDto with calculated outstandingPercentage
+Calculation should match: (totalOutstanding / creditLimit) * 100
+Field should be read-only",200,"Assert response.statusCode == 200
+Assert response.body.outstandingPercentage is defined
+Calculate expected: (totalOutstanding / creditLimit) * 100
+Assert calculated value matches returned outstandingPercentage (within tolerance)
+Assert outstandingPercentage >= 0 and <= 100"
+TC_MB_085,Verify outstandingPercentage when creditLimit is zero,Verify outstandingPercentage calculation when creditLimit = 0 (division by zero scenario),"1. Valid OAuth2 token or API Key is available
+2. Matter with creditLimit = 0 exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with creditLimit = 0","Response contains MatterBillingDto
+outstandingPercentage should be 0 or handled gracefully (no division by zero error)
+API should not crash or return error",200,"Assert response.statusCode == 200
+Assert response.body.creditLimit == 0
+Assert response.body.outstandingPercentage is defined
+Assert response.body.outstandingPercentage == 0 or is handled gracefully
+Assert no error or exception occurs"
+TC_MB_086,Verify totalOutstanding with zero value,Verify totalOutstanding returns 0 when no billing data exists,"1. Valid OAuth2 token or API Key is available
+2. New matter exists with no bills or payments","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with no billing data","Response contains MatterBillingDto with totalOutstanding = 0
+Description states it returns 0 if no billing data exists
+Field is read-only",200,"Assert response.statusCode == 200
+Assert response.body.totalOutstanding == 0
+Assert response.body.totalOutstanding is a number"
+TC_MB_087,Verify response time performance,Verify API responds within acceptable time limits,"1. Valid OAuth2 token or API Key is available
+2. Valid matter exists in the system
+3. Performance baseline is established","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Record start time
+3. Send GET request to /matters/{matterId}/billing
+4. Record end time and calculate response time","Response is returned within acceptable time limit (e.g., < 2 seconds)
+Response contains complete MatterBillingDto",200,"Assert response.statusCode == 200
+Assert response time < 2000ms (or defined SLA threshold)
+Assert response.body is complete"
+TC_MB_088,Verify idempotency of GET request,Verify multiple identical GET requests return consistent results,"1. Valid OAuth2 token or API Key is available
+2. Valid matter exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing
+3. Store response
+4. Send identical GET request again
+5. Compare both responses","Both responses should be identical
+GET request should be idempotent
+No changes should occur to the data",200,"Assert response.statusCode == 200 for both requests
+Assert response1.body == response2.body
+Assert all field values are identical between requests
+Assert no data modification occurs"
+TC_MB_089,Verify response with expired but syntactically valid OAuth token,Verify API returns 401 for expired OAuth token,"1. Expired but syntactically valid OAuth2 token is available
+2. API endpoint is accessible","1. Set Authorization header with expired OAuth2 token (Bearer <expired_token>)
+2. Send GET request to /matters/{matterId}/billing","Error response returned indicating unauthorized/expired token
+Status code should be 401 Unauthorized",401,"Assert response.statusCode == 401
+Assert response.body.type is defined
+Assert response.body.title contains 'Unauthorized'
+Assert response.body.detail indicates token expiration"
+TC_MB_090,Verify response with malformed Authorization header,Verify API returns 401 when Authorization header format is incorrect,"1. Valid OAuth2 token is available
+2. API endpoint is accessible","1. Set Authorization header with malformed format (e.g., without 'Bearer' prefix, or wrong format)
+2. Examples: 'Auth <token>', '<token>', 'Bearer Bearer <token>'
+3. Send GET request to /matters/{matterId}/billing","Error response returned indicating invalid authorization format
+Status code should be 401 Unauthorized",401,"Assert response.statusCode == 401
+Assert response.body.type is defined
+Assert response.body.title contains 'Unauthorized'
+Assert response.body.detail indicates invalid authorization format"
+TC_MB_091,Verify concurrent requests handling,Verify API handles multiple concurrent requests correctly,"1. Valid OAuth2 token or API Key is available
+2. Multiple valid matter IDs exist in the system","1. Set Authorization header with valid credentials
+2. Send multiple concurrent GET requests to /matters/{matterId}/billing with different matterIds
+3. Wait for all responses","All requests should return successfully
+Each response should contain correct data for respective matterId
+No data mixing or race conditions should occur",200,"Assert all response.statusCode == 200
+Assert each response contains correct MatterBillingDto for its matterId
+Assert no data corruption or mixing occurs
+Assert responses are independent"
+TC_MB_092,Verify billingFrequency with mid-range value,Verify billingFrequency accepts mid-range values (1-11),"1. Valid OAuth2 token or API Key is available
+2. Matter with billingFrequency = 6 (mid-range) exists","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter with mid-range billingFrequency","Response contains MatterBillingDto with billingFrequency = 6
+Value should be between minimum (0) and maximum (12)",200,"Assert response.statusCode == 200
+Assert response.body.billingFrequency == 6
+Assert response.body.billingFrequency > 0 and < 12
+Assert response.body.billingFrequency is an integer"
+TC_MB_093,Verify indicators field with empty string,Verify indicators field correctly returns empty string when not set,"1. Valid OAuth2 token or API Key is available
+2. Matter with no indicators set exists","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matter without indicators","Response contains MatterBillingDto with indicators = '' (empty string)
+According to schema, can be empty string if not set",200,"Assert response.statusCode == 200
+Assert response.body.indicators == ''
+Assert response.body.indicators is a string
+Assert response.body.indicators.length == 0"
+TC_MB_094,Verify indicators field with maximum length,Verify indicators field with exactly 20 characters,"1. Valid OAuth2 token or API Key is available
+2. Matter with indicators of exactly 20 characters exists","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing","Response contains MatterBillingDto with indicators of 20 characters
+Maximum length should be 20 as per schema",200,"Assert response.statusCode == 200
+Assert response.body.indicators.length == 20
+Assert response.body.indicators is a string"
+TC_MB_095,Verify status field with different values,Verify status field returns various status values correctly (Open, Closed, etc.),"1. Valid OAuth2 token or API Key is available
+2. Matters with different status values exist (Open, Closed, etc.)","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing for matters with different statuses","Response contains MatterBillingDto with status field
+Status should contain valid matter status (e.g., 'Open', 'Closed')
+Maximum length should be 20 characters",200,"Assert response.statusCode == 200
+Assert response.body.status is defined
+Assert response.body.status is a string
+Assert response.body.status.length <= 20
+Assert response.body.status matches expected status value"
+TC_MB_096,Verify matterId with all zeros UUID,Verify API handles all-zeros UUID (00000000-0000-0000-0000-000000000000),"1. Valid OAuth2 token or API Key is available
+2. API endpoint is accessible","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing
+3. Use matterId = '00000000-0000-0000-0000-000000000000'","Likely returns 404 Not Found as this matter probably doesn't exist
+Or returns 400 if this UUID format is considered invalid
+Depends on API implementation",404,"Assert response.statusCode == 404 or 400
+Assert response.body.type is defined
+Assert response.body indicates matter not found or invalid UUID"
+TC_MB_097,Verify matterId with all uppercase UUID,Verify API accepts UUID in all uppercase format,"1. Valid OAuth2 token or API Key is available
+2. Matter with known UUID exists","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing
+3. Use matterId in all UPPERCASE format (e.g., '550E8400-E29B-41D4-A716-446655440000')","Response returned with status 200
+UUIDs should be case-insensitive
+Same matter data is returned",200,"Assert response.statusCode == 200
+Assert response.body is not null
+Assert response contains correct matter billing data
+Assert UUID case does not affect results"
+TC_MB_098,Verify matterId with all lowercase UUID,Verify API accepts UUID in all lowercase format,"1. Valid OAuth2 token or API Key is available
+2. Matter with known UUID exists","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing
+3. Use matterId in all lowercase format (e.g., '550e8400-e29b-41d4-a716-446655440000')","Response returned with status 200
+UUIDs should be case-insensitive
+Same matter data is returned",200,"Assert response.statusCode == 200
+Assert response.body is not null
+Assert response contains correct matter billing data
+Assert UUID case does not affect results"
+TC_MB_099,Verify matterId with mixed case UUID,Verify API accepts UUID in mixed case format,"1. Valid OAuth2 token or API Key is available
+2. Matter with known UUID exists","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Send GET request to /matters/{matterId}/billing
+3. Use matterId in mixed case (e.g., '550e8400-E29B-41d4-A716-446655440000')","Response returned with status 200
+UUIDs should be case-insensitive
+Same matter data is returned",200,"Assert response.statusCode == 200
+Assert response.body is not null
+Assert response contains correct matter billing data
+Assert UUID case does not affect results"
+TC_MB_100,Verify request without Accept header,Verify API returns JSON when Accept header is not specified (default behavior),"1. Valid OAuth2 token or API Key is available
+2. Valid matter exists in the system","1. Set Authorization header with valid OAuth2 token or X-API-KEY header
+2. Do NOT set Accept header
+3. Send GET request to /matters/{matterId}/billing","Response returned with status 200
+Content-Type should default to 'application/json'
+Response body contains valid JSON MatterBillingDto",200,"Assert response.statusCode == 200
+Assert response.headers['Content-Type'].includes('application/json')
+Assert response.body is valid JSON object
+Assert default content type is JSON"
+TC_MB_101,Update Quote via API and Verify GET Response,Verify that updated quote value via PUT/PATCH API is reflected in GET response,"1. Valid OAuth2 token or API Key is available
+2. Matter with valid UUID exists in the system
+3. User has update and read permissions for matter billing
+4. PUT/PATCH endpoint for updating billing is available","1. Get current billing info: GET /matters/{matterId}/billing
+2. Store current quote value
+3. Update quote via API: PUT/PATCH /matters/{matterId}/billing with new quote value (e.g., 2500.00)
+4. Verify update response is successful (200/204)
+5. Wait 1-2 seconds for data consistency
+6. Send GET request to /matters/{matterId}/billing
+7. Compare retrieved quote with updated value","GET response should return the newly updated quote value
+Old value should not be present
+Response should contain: quote = 2500.00 (or updated value)
+All other fields remain unchanged unless also updated",200,"Assert response.statusCode == 200
+Assert response.body.quote == updatedQuoteValue
+Assert response.body.quote != oldQuoteValue
+Store oldQuote from first GET
+Update quote via PUT/PATCH
+Assert updateResponse.statusCode == 200 or 204
+Assert response.body.quote == newQuoteValue
+Verify quote changed from old to new"
+TC_MB_102,Update CreditLimit via API and Verify GET Response,Verify that updated creditLimit value via API is reflected in GET response,"1. Valid OAuth2 token or API Key is available
+2. Matter with valid UUID exists in the system
+3. User has update and read permissions
+4. Update API endpoint available","1. GET /matters/{matterId}/billing - store current creditLimit
+2. Update creditLimit via PUT/PATCH API to new value (e.g., 50000.00)
+3. Verify update response successful
+4. Wait 1-2 seconds
+5. GET /matters/{matterId}/billing
+6. Verify creditLimit matches new value","GET response returns updated creditLimit = 50000.00
+outstandingPercentage should be recalculated based on new creditLimit
+Response successful with 200 status",200,"Assert response.statusCode == 200
+Assert response.body.creditLimit == 50000.00
+Assert response.body.creditLimit == updatedValue
+Assert response.body.outstandingPercentage is recalculated
+Calculate expected percentage: (totalOutstanding / 50000) * 100
+Assert calculated matches returned value"
+TC_MB_103,Update Multiple Fields via API and Verify,Verify multiple field updates via API are reflected in GET response,"1. Valid OAuth2 token or API Key is available
+2. Matter exists with updateable billing fields
+3. User has update and read permissions","1. GET /matters/{matterId}/billing - store current values
+2. Update multiple fields via PUT/PATCH:
+   - quote: 3000.00
+   - creditLimit: 40000.00
+   - billDescription: Updated billing description
+   - billingFrequency: 6
+3. Verify update response successful
+4. Wait 1-2 seconds
+5. GET /matters/{matterId}/billing
+6. Verify all updated fields match new values","GET response contains all updated values:
+- quote = 3000.00
+- creditLimit = 40000.00
+- billDescription = Updated billing description
+- billingFrequency = 6
+All other fields remain unchanged",200,"Assert response.statusCode == 200
+Assert response.body.quote == 3000.00
+Assert response.body.creditLimit == 40000.00
+Assert response.body.billDescription == Updated billing description
+Assert response.body.billingFrequency == 6
+Assert unchanged fields retain old values"
+TC_MB_104,Update Quote via UI and Verify via API,Verify that quote updated via UI is reflected in API GET response,"1. Valid OAuth2 token or API Key is available
+2. Access to UI for matter billing update
+3. Matter with valid UUID exists
+4. User has update permissions in UI and API access","1. Login to UI application
+2. Navigate to Matter Details → Billing tab for specific matter
+3. Note current quote value
+4. Update quote field to new value (e.g., 5000.00) in UI
+5. Save/Submit the changes in UI
+6. Wait for success confirmation in UI
+7. Use API: GET /matters/{matterId}/billing
+8. Verify quote value matches UI update","API GET response returns quote = 5000.00
+Value matches what was entered in UI
+UI and API data are synchronized
+Status code 200",200,"Assert response.statusCode == 200
+Assert response.body.quote == 5000.00
+Assert response.body.quote matches UI entered value
+Document UI update timestamp
+Document API GET timestamp
+Verify data consistency between UI and API"
+TC_MB_105,Update CreditLimit via UI and Verify via API,Verify that creditLimit updated via UI is reflected in API GET response,"1. Valid OAuth2 token or API Key is available
+2. Access to UI for matter billing update
+3. Matter exists in system
+4. User has update permissions in UI and API access","1. Login to UI application
+2. Navigate to Matter Details → Billing tab
+3. Note current creditLimit value
+4. Update creditLimit to new value (e.g., 75000.00) in UI
+5. Save changes in UI
+6. Confirm success message in UI
+7. Use API: GET /matters/{matterId}/billing
+8. Verify creditLimit matches UI update
+9. Verify outstandingPercentage is recalculated","API GET response returns:
+- creditLimit = 75000.00
+- outstandingPercentage is recalculated correctly
+- (totalOutstanding / 75000) * 100
+UI and API data synchronized",200,"Assert response.statusCode == 200
+Assert response.body.creditLimit == 75000.00
+Assert response.body.creditLimit matches UI value
+Assert outstandingPercentage is recalculated
+Verify calculation: (totalOutstanding / creditLimit) * 100
+Assert UI and API consistency"
+TC_MB_106,Update BillDescription via UI and Verify via API,Verify that billDescription updated via UI is reflected in API GET response,"1. Valid OAuth2 token or API Key is available
+2. Access to UI for matter billing update
+3. Matter exists in system
+4. User has update permissions","1. Login to UI
+2. Navigate to Matter Billing section
+3. Note current billDescription (may be empty)
+4. Update billDescription to UI Updated Description - Test in UI
+5. Save changes
+6. Wait for UI confirmation
+7. API: GET /matters/{matterId}/billing
+8. Verify billDescription matches UI update","API returns billDescription = UI Updated Description - Test
+Exact match with UI entered text
+String length within 100 characters limit
+Status 200",200,"Assert response.statusCode == 200
+Assert response.body.billDescription == UI Updated Description - Test
+Assert response.body.billDescription matches UI value
+Assert billDescription.length <= 100
+Verify UI-API data synchronization"
+TC_MB_107,Update VATRateId via UI and Verify Lookup via API,Verify that vatRateId update via UI reflects correct lookup values in API,"1. Valid OAuth2 token or API Key is available
+2. Access to UI with VAT rate dropdown
+3. Matter exists in system
+4. Multiple VAT rates available in system","1. Login to UI
+2. Navigate to Matter Billing
+3. Note current VAT rate selection
+4. Change VAT rate dropdown to different rate (e.g., Standard Rate 2 - 15%)
+5. Save changes in UI
+6. API: GET /matters/{matterId}/billing
+7. Verify vatRateId, vatRateDescription, and vatRatePercentage all match new selection","API returns updated VAT fields:
+- vatRateId = new ID (e.g., 2)
+- vatRateDescription = Standard Rate 2
+- vatRatePercentage = 15.0
+All three fields consistent with selected rate",200,"Assert response.statusCode == 200
+Assert response.body.vatRateId == 2
+Assert response.body.vatRateDescription == Standard Rate 2
+Assert response.body.vatRatePercentage == 15.0
+Assert all VAT fields are consistent
+Verify lookup relationship integrity"
+TC_MB_108,Update BillingFrequency via UI and Verify via API,Verify billingFrequency update from UI is reflected in API GET,"1. Valid OAuth2 token or API Key is available
+2. Access to UI
+3. Matter exists in system
+4. Billing frequency field editable in UI","1. Login to UI
+2. Navigate to Matter Billing
+3. Note current billingFrequency value
+4. Update billingFrequency to different value (e.g., from 0 to 3 months)
+5. Save in UI
+6. API: GET /matters/{matterId}/billing
+7. Verify billingFrequency = 3","API returns billingFrequency = 3
+Value within valid range (0-12)
+Matches UI selection
+Status 200",200,"Assert response.statusCode == 200
+Assert response.body.billingFrequency == 3
+Assert response.body.billingFrequency is integer
+Assert value >= 0 and <= 12
+Verify UI-API consistency"
+TC_MB_109,Update FixedAmount via API and Verify Fixed Fee Matter,Verify fixedAmount update via API changes matter to fixed fee type,"1. Valid OAuth2 token or API Key is available
+2. Non-fixed fee matter exists (fixedAmount = 0)
+3. User has update permissions","1. GET /matters/{matterId}/billing - verify fixedAmount = 0
+2. Update fixedAmount via PUT/PATCH to 10000.00
+3. Verify update response successful
+4. Wait 1-2 seconds
+5. GET /matters/{matterId}/billing
+6. Verify fixedAmount = 10000.00
+7. Verify matter is now treated as fixed fee","API returns:
+- fixedAmount = 10000.00 (changed from 0)
+- Matter type reflects fixed fee
+- All validations pass
+Status 200",200,"Assert response.statusCode == 200
+Assert response.body.fixedAmount == 10000.00
+Assert response.body.fixedAmount > 0
+Assert fixedAmount changed from 0 to 10000
+Verify matter type indicator for fixed fee"
+TC_MB_110,Update BillDueDate via API and Verify Date Format,Verify billDueDate update via API with valid date format,"1. Valid OAuth2 token or API Key is available
+2. Matter exists in system
+3. User has update permissions","1. GET /matters/{matterId}/billing - note current billDueDate
+2. Update billDueDate via PUT/PATCH to future date: 2026-12-31T00:00:00Z
+3. Verify update response successful
+4. GET /matters/{matterId}/billing
+5. Verify billDueDate matches updated value
+6. Verify ISO 8601 format maintained","API returns:
+- billDueDate = 2026-12-31T00:00:00Z
+- Date in ISO 8601 format
+- Not default date (1753-01-01T00:00:00Z)
+- Valid date object",200,"Assert response.statusCode == 200
+Assert response.body.billDueDate == 2026-12-31T00:00:00Z
+Assert date format matches ISO 8601
+Assert new Date(billDueDate).toString() != Invalid Date
+Assert billDueDate != 1753-01-01T00:00:00Z"
+TC_MB_111,Update via API and Verify Calculated Fields Recalculated,Verify that updating base values triggers recalculation of dependent fields,"1. Valid OAuth2 token or API Key is available
+2. Matter with billing data exists
+3. totalOutstanding and creditLimit have values","1. GET /matters/{matterId}/billing - store totalOutstanding and creditLimit
+2. Calculate expected outstandingPercentage: (totalOutstanding / creditLimit) * 100
+3. Update creditLimit via PUT/PATCH to different value (e.g., 30000.00)
+4. GET /matters/{matterId}/billing
+5. Verify outstandingPercentage is recalculated
+6. Verify new calculation: (totalOutstanding / 30000) * 100","API returns recalculated outstandingPercentage:
+- Old: (totalOutstanding / oldCreditLimit) * 100
+- New: (totalOutstanding / 30000) * 100
+- Percentage changes appropriately
+- Calculation is accurate",200,"Assert response.statusCode == 200
+Store oldPercentage = (totalOutstanding / oldCredit) * 100
+Assert response.body.creditLimit == 30000.00
+Calculate newExpectedPercentage = (totalOutstanding / 30000) * 100
+Assert response.body.outstandingPercentage == newExpectedPercentage
+Assert outstandingPercentage changed from old to new
+Verify calculation accuracy within 0.01 tolerance"
+TC_MB_112,Update Multiple Fields via UI and Verify All via API,Verify multiple billing field updates via UI are all reflected in API,"1. Valid OAuth2 token or API Key is available
+2. Access to UI for comprehensive billing update
+3. Matter exists in system
+4. User has full update permissions","1. Login to UI
+2. Navigate to Matter Billing section
+3. Update multiple fields in UI:
+   - Quote: 7500.00
+   - Credit Limit: 60000.00
+   - Bill Description: Multi-field UI update test
+   - Billing Frequency: 12 months
+   - Enable Client Billing: true
+4. Save all changes in UI
+5. Wait for success confirmation
+6. API: GET /matters/{matterId}/billing
+7. Verify all updated fields match UI values","API GET returns all updated values:
+- quote = 7500.00
+- creditLimit = 60000.00
+- billDescription = Multi-field UI update test
+- billingFrequency = 12
+- isEnableClientBilling = true
+All fields synchronized",200,"Assert response.statusCode == 200
+Assert response.body.quote == 7500.00
+Assert response.body.creditLimit == 60000.00
+Assert response.body.billDescription == Multi-field UI update test
+Assert response.body.billingFrequency == 12
+Assert response.body.isEnableClientBilling == true
+Verify all UI updates reflected in API"
+TC_MB_113,Update BankReference via UI and Verify Length Limit,Verify bankReference update via UI respects 10-character limit,"1. Valid OAuth2 token or API Key is available
+2. Access to UI
+3. Matter exists in system
+4. BankReference field accepts up to 10 characters","1. Login to UI
+2. Navigate to Matter Billing
+3. Update bankReference to exactly 10 characters: BANK123456
+4. Save in UI
+5. API: GET /matters/{matterId}/billing
+6. Verify bankReference = BANK123456
+7. Verify length <= 10","API returns:
+- bankReference = BANK123456
+- Length exactly 10 characters
+- Matches UI value
+- Within schema limit",200,"Assert response.statusCode == 200
+Assert response.body.bankReference == BANK123456
+Assert response.body.bankReference.length == 10
+Assert response.body.bankReference.length <= 10
+Verify UI-API consistency"
+TC_MB_114,Update via API with Boundary Max Values and Verify,Verify API update with maximum boundary values are retrievable,"1. Valid OAuth2 token or API Key is available
+2. Matter exists in system
+3. User has update permissions","1. GET /matters/{matterId}/billing - store current values
+2. Update via PUT/PATCH with maximum values:
+   - quote: 999999999999.9999
+   - creditLimit: 999999999999.9999
+   - billingFrequency: 12
+   - vatRatePercentage: 100
+3. Verify update successful
+4. GET /matters/{matterId}/billing
+5. Verify all max values are stored and retrieved correctly","API returns maximum boundary values:
+- quote = 999999999999.9999
+- creditLimit = 999999999999.9999
+- billingFrequency = 12
+- vatRatePercentage = 100
+All at maximum limits",200,"Assert response.statusCode == 200
+Assert response.body.quote == 999999999999.9999
+Assert response.body.creditLimit == 999999999999.9999
+Assert response.body.billingFrequency == 12
+Assert response.body.vatRatePercentage == 100
+Verify max values stored correctly"
+TC_MB_115,Update via API with Minimum Values and Verify,Verify API update with minimum boundary values are retrievable,"1. Valid OAuth2 token or API Key is available
+2. Matter exists in system
+3. User has update permissions","1. GET /matters/{matterId}/billing - store current values
+2. Update via PUT/PATCH with minimum values:
+   - quote: 0
+   - creditLimit: 0
+   - billingFrequency: 0
+   - vatRatePercentage: 0
+3. Verify update successful
+4. GET /matters/{matterId}/billing
+5. Verify all min values are stored correctly","API returns minimum boundary values:
+- quote = 0
+- creditLimit = 0
+- billingFrequency = 0
+- vatRatePercentage = 0
+All at minimum limits",200,"Assert response.statusCode == 200
+Assert response.body.quote == 0
+Assert response.body.creditLimit == 0
+Assert response.body.billingFrequency == 0
+Assert response.body.vatRatePercentage == 0
+Verify min values stored correctly"
+TC_MB_116,Sequential Updates via API and Verify Each Change,Verify multiple sequential updates are tracked correctly,"1. Valid OAuth2 token or API Key is available
+2. Matter exists in system
+3. User has update permissions","1. GET /matters/{matterId}/billing - baseline: quote = X
+2. Update 1: Set quote = 1000.00
+3. GET and verify quote = 1000.00
+4. Update 2: Set quote = 2000.00
+5. GET and verify quote = 2000.00
+6. Update 3: Set quote = 3000.00
+7. GET and verify quote = 3000.00
+8. Verify each change is persisted correctly","Each GET returns the most recent update:
+- After Update 1: quote = 1000.00
+- After Update 2: quote = 2000.00
+- After Update 3: quote = 3000.00
+Sequential updates tracked correctly",200,"Assert after Update 1: quote == 1000.00
+Assert after Update 2: quote == 2000.00
+Assert after Update 3: quote == 3000.00
+Verify each update overwrites previous
+No data loss or corruption
+Each GET reflects latest update"
+TC_MB_117,Update PurchaseOrder via UI from Null to Value,Verify purchaseOrder update from null to actual value via UI,"1. Valid OAuth2 token or API Key is available
+2. Access to UI
+3. Matter with purchaseOrder = null exists
+4. PurchaseOrder field editable","1. GET /matters/{matterId}/billing - verify purchaseOrder = null
+2. Login to UI
+3. Navigate to Matter Billing
+4. Update purchaseOrder to PO-2026-12345 (within 50 char limit)
+5. Save in UI
+6. API: GET /matters/{matterId}/billing
+7. Verify purchaseOrder = PO-2026-12345","API returns:
+- purchaseOrder = PO-2026-12345
+- Changed from null to string value
+- Length within 50 characters
+- Matches UI input",200,"Assert response.statusCode == 200
+Assert response.body.purchaseOrder == PO-2026-12345
+Assert response.body.purchaseOrder != null
+Assert response.body.purchaseOrder.length <= 50
+Verify null to value transition"
+TC_MB_118,Update Boolean Field IsEnableClientBilling via API,Verify boolean field update via API toggles correctly,"1. Valid OAuth2 token or API Key is available
+2. Matter exists with isEnableClientBilling = false
+3. User has update permissions","1. GET /matters/{matterId}/billing - verify isEnableClientBilling = false
+2. Update via PUT/PATCH: isEnableClientBilling = true
+3. Verify update successful
+4. GET /matters/{matterId}/billing
+5. Verify isEnableClientBilling = true
+6. Update again: isEnableClientBilling = false
+7. GET and verify = false","API returns toggled boolean values:
+- Initially: false
+- After first update: true
+- After second update: false
+Boolean toggle works correctly",200,"Assert initial GET: isEnableClientBilling == false
+Assert after update 1: isEnableClientBilling == true
+Assert after update 2: isEnableClientBilling == false
+Verify boolean data type maintained
+Verify toggle functionality works"
+TC_MB_119,Update via API and Verify Response Time Consistency,Verify GET response time remains consistent after updates,"1. Valid OAuth2 token or API Key is available
+2. Matter exists in system
+3. User has update and read permissions
+4. Performance baseline established","1. GET /matters/{matterId}/billing - record response time (baseline)
+2. Update quote via PUT/PATCH to new value
+3. Immediately GET /matters/{matterId}/billing - record response time
+4. Compare response times
+5. Repeat 5 times to establish pattern
+6. Verify response time delta is within acceptable range","Response times remain consistent:
+- Baseline: ~500ms
+- After update: ~500-800ms
+- No significant degradation
+- Delta < 500ms acceptable",200,"Assert response.statusCode == 200
+Assert baselineTime recorded
+Assert postUpdateTime recorded
+Assert Math.abs(postUpdateTime - baselineTime) < 500
+Verify performance not degraded
+Multiple iterations show consistency"
+TC_MB_120,Update via UI and Verify Audit Trail via API,Verify that UI updates are tracked and reflected in API response,"1. Valid OAuth2 token or API Key is available
+2. Access to UI
+3. Matter exists with audit logging enabled
+4. API returns audit metadata (if available)","1. Note timestamp before update
+2. Login to UI and update quote = 8888.88
+3. Save in UI with user TestUser@example.com
+4. Note timestamp after update
+5. API: GET /matters/{matterId}/billing
+6. Verify quote = 8888.88
+7. Check response headers or metadata for update tracking (if available)","API returns:
+- quote = 8888.88 (updated value)
+- Update timestamp within expected window
+- May include audit headers:
+  - Last-Modified header
+  - X-Updated-By header (if supported)
+Status 200",200,"Assert response.statusCode == 200
+Assert response.body.quote == 8888.88
+If audit headers available:
+  Assert response.headers[Last-Modified] is defined
+  Assert timestamp is within update window
+Verify update tracking and traceability"

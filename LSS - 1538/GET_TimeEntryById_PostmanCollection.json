@@ -1,0 +1,2240 @@
+{
+	"info": {
+		"_postman_id": "lss-1302-get-timeentry-by-id",
+		"name": "LSS-1302: GET /time-entries/{timeId}",
+		"description": "Comprehensive test collection for GET /time-entries/{timeId} endpoint - Practice And Case Management System API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "12345"
+	},
+	"item": [
+		{
+			"name": "Positive Test Cases",
+			"item": [
+				{
+					"name": "TC_001 - Get Valid Unposted Time Entry",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_001: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"TC_001: Response has valid Content-Type\", function () {",
+									"    pm.response.to.have.header(\"Content-Type\");",
+									"    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+									"});",
+									"",
+									"pm.test(\"TC_001: Response body is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_001: Status is Unposted\", function () {",
+									"    pm.expect(jsonData.status).to.eql(\"Unposted\");",
+									"});",
+									"",
+									"pm.test(\"TC_001: TimeId matches request\", function () {",
+									"    pm.expect(jsonData.timeId).to.eql(pm.environment.get(\"validUnpostedTimeId\"));",
+									"});",
+									"",
+									"pm.test(\"TC_001: PostedDate is null\", function () {",
+									"    pm.expect(jsonData.postedDate).to.be.null;",
+									"});",
+									"",
+									"pm.test(\"TC_001: All required fields are present\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"timeId\");",
+									"    pm.expect(jsonData).to.have.property(\"status\");",
+									"    pm.expect(jsonData).to.have.property(\"timeDate\");",
+									"    pm.expect(jsonData).to.have.property(\"timeElapsed\");",
+									"    pm.expect(jsonData).to.have.property(\"units\");",
+									"    pm.expect(jsonData).to.have.property(\"minutesPerUnit\");",
+									"    pm.expect(jsonData).to.have.property(\"cost\");",
+									"    pm.expect(jsonData).to.have.property(\"charge\");",
+									"});",
+									"",
+									"pm.test(\"TC_001: Nested objects are present\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"feeEarner\");",
+									"    pm.expect(jsonData).to.have.property(\"matter\");",
+									"    pm.expect(jsonData).to.have.property(\"timeType\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validUnpostedTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validUnpostedTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_002 - Get Valid Posted Time Entry",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_002: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_002: Status is Posted\", function () {",
+									"    pm.expect(jsonData.status).to.eql(\"Posted\");",
+									"});",
+									"",
+									"pm.test(\"TC_002: PostedDate is not null\", function () {",
+									"    pm.expect(jsonData.postedDate).to.not.be.null;",
+									"});",
+									"",
+									"pm.test(\"TC_002: PostedDate is in ISO 8601 format\", function () {",
+									"    pm.expect(jsonData.postedDate).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$/);",
+									"});",
+									"",
+									"pm.test(\"TC_002: All allocated entry fields are present\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"matter\");",
+									"    pm.expect(jsonData).to.have.property(\"department\");",
+									"    pm.expect(jsonData).to.have.property(\"branch\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validPostedTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validPostedTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_003 - Get Valid Unallocated Time Entry",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_003: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_003: Status is Unallocated\", function () {",
+									"    pm.expect(jsonData.status).to.eql(\"Unallocated\");",
+									"});",
+									"",
+									"pm.test(\"TC_003: Matter is null or absent\", function () {",
+									"    pm.expect(jsonData.matter).to.satisfy(function(val) {",
+									"        return val === null || val === undefined;",
+									"    });",
+									"});",
+									"",
+									"pm.test(\"TC_003: Department is null or absent\", function () {",
+									"    pm.expect(jsonData.department).to.satisfy(function(val) {",
+									"        return val === null || val === undefined;",
+									"    });",
+									"});",
+									"",
+									"pm.test(\"TC_003: Branch is null or absent\", function () {",
+									"    pm.expect(jsonData.branch).to.satisfy(function(val) {",
+									"        return val === null || val === undefined;",
+									"    });",
+									"});",
+									"",
+									"pm.test(\"TC_003: ClientName is null\", function () {",
+									"    pm.expect(jsonData.clientName).to.be.null;",
+									"});",
+									"",
+									"pm.test(\"TC_003: PostedDate is null\", function () {",
+									"    pm.expect(jsonData.postedDate).to.be.null;",
+									"});",
+									"",
+									"pm.test(\"TC_003: FeeEarner is present\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"feeEarner\");",
+									"    pm.expect(jsonData.feeEarner).to.not.be.null;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validUnallocatedTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validUnallocatedTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_004 - Get Valid Reversed Time Entry",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_004: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_004: Status is Reversed\", function () {",
+									"    pm.expect(jsonData.status).to.eql(\"Reversed\");",
+									"});",
+									"",
+									"pm.test(\"TC_004: PostedDate is not null\", function () {",
+									"    pm.expect(jsonData.postedDate).to.not.be.null;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validReversedTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validReversedTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_012 - Get Time Entry with UUID in Uppercase",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_012: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_012: TimeId is present in response\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"timeId\");",
+									"});",
+									"",
+									"pm.test(\"TC_012: UUID case handling is correct\", function () {",
+									"    pm.expect(jsonData.timeId.toLowerCase()).to.eql(pm.environment.get(\"validTimeIdUppercase\").toLowerCase());",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeIdUppercase}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeIdUppercase}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_019 - Get Time Entry with Valid OAuth",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_019: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_019: Authentication via OAuth successful\", function () {",
+									"    pm.expect(jsonData.timeId).to.eql(pm.environment.get(\"validTimeId\"));",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_020 - Get Time Entry with Valid API Key",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_020: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_020: Authentication via API Key successful\", function () {",
+									"    pm.expect(jsonData.timeId).to.eql(pm.environment.get(\"validTimeId\"));",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-API-KEY",
+								"value": "{{apiKey}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Negative Test Cases - Path Parameter",
+			"item": [
+				{
+					"name": "TC_005 - Get Non-Existent TimeId",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_005: Status code is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_005: Response contains ErrorResponse schema\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"status\");",
+									"    pm.expect(jsonData).to.have.property(\"title\");",
+									"    pm.expect(jsonData).to.have.property(\"detail\");",
+									"});",
+									"",
+									"pm.test(\"TC_005: Status field is 404\", function () {",
+									"    pm.expect(jsonData.status).to.eql(404);",
+									"});",
+									"",
+									"pm.test(\"TC_005: Title is 'Not Found'\", function () {",
+									"    pm.expect(jsonData.title).to.eql(\"Not Found\");",
+									"});",
+									"",
+									"pm.test(\"TC_005: Detail contains 'not found'\", function () {",
+									"    pm.expect(jsonData.detail.toLowerCase()).to.include(\"not found\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/00000000-0000-0000-0000-000000000000",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"00000000-0000-0000-0000-000000000000"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_006 - Invalid UUID Format - Alphanumeric",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_006: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_006: Status field is 400\", function () {",
+									"    pm.expect(jsonData.status).to.eql(400);",
+									"});",
+									"",
+									"pm.test(\"TC_006: Title is 'Bad Request'\", function () {",
+									"    pm.expect(jsonData.title).to.eql(\"Bad Request\");",
+									"});",
+									"",
+									"pm.test(\"TC_006: Detail contains 'not valid'\", function () {",
+									"    pm.expect(jsonData.detail.toLowerCase()).to.include(\"not valid\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/abc",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"abc"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_007 - Invalid UUID Format - Numeric Only",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_007: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_007: Status field is 400\", function () {",
+									"    pm.expect(jsonData.status).to.eql(400);",
+									"});",
+									"",
+									"pm.test(\"TC_007: Title is 'Bad Request'\", function () {",
+									"    pm.expect(jsonData.title).to.eql(\"Bad Request\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/12345",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"12345"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_008 - Invalid UUID Format - Incomplete UUID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_008: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_008: Title is 'Bad Request'\", function () {",
+									"    pm.expect(jsonData.title).to.eql(\"Bad Request\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/a1b2c3d4-e5f6-7890",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"a1b2c3d4-e5f6-7890"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_009 - Invalid UUID Format - Special Characters",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_009: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/a1b2c3d4-e5f6-7890-abcd-ef123456@#$%",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"a1b2c3d4-e5f6-7890-abcd-ef123456@#$%"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_040 - SQL Injection in TimeId",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_040: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"TC_040: No SQL injection executed\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"status\");",
+									"    pm.expect(jsonData).to.have.property(\"title\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/'; DROP TABLE time_entries;--",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"'; DROP TABLE time_entries;--"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_041 - XSS Attempt in TimeId",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_041: Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"TC_041: XSS payload is rejected\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"status\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/<script>alert('xss')</script>",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"<script>alert('xss')</script>"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Authentication & Authorization Tests",
+			"item": [
+				{
+					"name": "TC_014 - Missing Authorization Header",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_014: Status code is 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_014: Status field is 401\", function () {",
+									"    pm.expect(jsonData.status).to.eql(401);",
+									"});",
+									"",
+									"pm.test(\"TC_014: Title is 'Unauthorized'\", function () {",
+									"    pm.expect(jsonData.title).to.eql(\"Unauthorized\");",
+									"});",
+									"",
+									"pm.test(\"TC_014: Detail contains authentication error\", function () {",
+									"    pm.expect(jsonData.detail.toLowerCase()).to.include(\"authentication\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_015 - Invalid Bearer Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_015: Status code is 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_015: Title is 'Unauthorized'\", function () {",
+									"    pm.expect(jsonData.title).to.eql(\"Unauthorized\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer invalid_token_xyz",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_017 - Integrator Context (Forbidden)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_017: Status code is 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_017: Status field is 403\", function () {",
+									"    pm.expect(jsonData.status).to.eql(403);",
+									"});",
+									"",
+									"pm.test(\"TC_017: Title is 'Forbidden'\", function () {",
+									"    pm.expect(jsonData.title).to.eql(\"Forbidden\");",
+									"});",
+									"",
+									"pm.test(\"TC_017: Detail is 'Integrators are not allowed to access.'\", function () {",
+									"    pm.expect(jsonData.detail).to.eql(\"Integrators are not allowed to access.\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{integratorToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_018 - Invalid API Key",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_018: Status code is 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_018: Title is 'Unauthorized'\", function () {",
+									"    pm.expect(jsonData.title).to.eql(\"Unauthorized\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-API-KEY",
+								"value": "invalid_api_key_12345",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Response Schema Validation Tests",
+			"item": [
+				{
+					"name": "TC_021 - Verify Required Fields Present",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_021: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_021: timeId exists and is string UUID\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"timeId\");",
+									"    pm.expect(jsonData.timeId).to.be.a(\"string\");",
+									"    pm.expect(jsonData.timeId).to.match(/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/);",
+									"});",
+									"",
+									"pm.test(\"TC_021: status exists and is enum value\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"status\");",
+									"    pm.expect([\"Unposted\", \"Posted\", \"Unallocated\", \"Reversed\"]).to.include(jsonData.status);",
+									"});",
+									"",
+									"pm.test(\"TC_021: timeDate exists and is ISO 8601 format\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"timeDate\");",
+									"    pm.expect(jsonData.timeDate).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$/);",
+									"});",
+									"",
+									"pm.test(\"TC_021: timeElapsed exists and is integer\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"timeElapsed\");",
+									"    pm.expect(jsonData.timeElapsed).to.be.a(\"number\");",
+									"    pm.expect(Number.isInteger(jsonData.timeElapsed)).to.be.true;",
+									"});",
+									"",
+									"pm.test(\"TC_021: units exists and is integer\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"units\");",
+									"    pm.expect(Number.isInteger(jsonData.units)).to.be.true;",
+									"});",
+									"",
+									"pm.test(\"TC_021: minutesPerUnit exists and is integer\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"minutesPerUnit\");",
+									"    pm.expect(Number.isInteger(jsonData.minutesPerUnit)).to.be.true;",
+									"});",
+									"",
+									"pm.test(\"TC_021: cost exists and is decimal\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"cost\");",
+									"    pm.expect(jsonData.cost).to.be.a(\"number\");",
+									"});",
+									"",
+									"pm.test(\"TC_021: charge exists and is decimal\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"charge\");",
+									"    pm.expect(jsonData.charge).to.be.a(\"number\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_022 - Verify Nested Objects Structure",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_022: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_022: feeEarner structure is valid\", function () {",
+									"    if (jsonData.feeEarner) {",
+									"        pm.expect(jsonData.feeEarner).to.have.property(\"id\");",
+									"        pm.expect(jsonData.feeEarner).to.have.property(\"reference\");",
+									"        pm.expect(jsonData.feeEarner).to.have.property(\"name\");",
+									"        pm.expect(jsonData.feeEarner.id).to.match(/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/);",
+									"    }",
+									"});",
+									"",
+									"pm.test(\"TC_022: matter structure is valid\", function () {",
+									"    if (jsonData.matter) {",
+									"        pm.expect(jsonData.matter).to.have.property(\"id\");",
+									"        pm.expect(jsonData.matter).to.have.property(\"reference\");",
+									"        pm.expect(jsonData.matter).to.have.property(\"description\");",
+									"        pm.expect(jsonData.matter.id).to.match(/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/);",
+									"    }",
+									"});",
+									"",
+									"pm.test(\"TC_022: timeType structure is valid\", function () {",
+									"    if (jsonData.timeType) {",
+									"        pm.expect(jsonData.timeType).to.have.property(\"timeTypeId\");",
+									"        pm.expect(jsonData.timeType).to.have.property(\"timeTypeCode\");",
+									"        pm.expect(jsonData.timeType).to.have.property(\"timeTypeDescription\");",
+									"    }",
+									"});",
+									"",
+									"pm.test(\"TC_022: chargeRate structure is valid\", function () {",
+									"    if (jsonData.chargeRate) {",
+									"        pm.expect(jsonData.chargeRate).to.have.property(\"chargeDescId\");",
+									"        pm.expect(jsonData.chargeRate).to.have.property(\"chargeDesc\");",
+									"    }",
+									"});",
+									"",
+									"pm.test(\"TC_022: billingCode structure is valid\", function () {",
+									"    if (jsonData.billingCode) {",
+									"        pm.expect(jsonData.billingCode).to.have.property(\"billingCodeId\");",
+									"        pm.expect(jsonData.billingCode).to.have.property(\"billingCodeCode\");",
+									"        pm.expect(Number.isInteger(jsonData.billingCode.billingCodeId)).to.be.true;",
+									"    }",
+									"});",
+									"",
+									"pm.test(\"TC_022: department structure is valid\", function () {",
+									"    if (jsonData.department) {",
+									"        pm.expect(jsonData.department).to.have.property(\"id\");",
+									"        pm.expect(jsonData.department).to.have.property(\"reference\");",
+									"        pm.expect(Number.isInteger(jsonData.department.id)).to.be.true;",
+									"    }",
+									"});",
+									"",
+									"pm.test(\"TC_022: branch structure is valid\", function () {",
+									"    if (jsonData.branch) {",
+									"        pm.expect(jsonData.branch).to.have.property(\"orgId\");",
+									"        pm.expect(jsonData.branch).to.have.property(\"branchRef\");",
+									"    }",
+									"});",
+									"",
+									"pm.test(\"TC_022: recordedBy structure is valid\", function () {",
+									"    if (jsonData.recordedBy) {",
+									"        pm.expect(jsonData.recordedBy).to.have.property(\"userId\");",
+									"        pm.expect(jsonData.recordedBy).to.have.property(\"name\");",
+									"        pm.expect(Number.isInteger(jsonData.recordedBy.userId)).to.be.true;",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_024 - Verify ISO 8601 Date-Time Format",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_024: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"const iso8601Regex = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$/;",
+									"",
+									"pm.test(\"TC_024: timeDate matches ISO 8601 format\", function () {",
+									"    pm.expect(jsonData.timeDate).to.match(iso8601Regex);",
+									"});",
+									"",
+									"pm.test(\"TC_024: startTime (if present) matches ISO 8601 format\", function () {",
+									"    if (jsonData.startTime !== null && jsonData.startTime !== undefined) {",
+									"        pm.expect(jsonData.startTime).to.match(iso8601Regex);",
+									"    }",
+									"});",
+									"",
+									"pm.test(\"TC_024: endTime (if present) matches ISO 8601 format\", function () {",
+									"    if (jsonData.endTime !== null && jsonData.endTime !== undefined) {",
+									"        pm.expect(jsonData.endTime).to.match(iso8601Regex);",
+									"    }",
+									"});",
+									"",
+									"pm.test(\"TC_024: postedDate (if present) matches ISO 8601 format\", function () {",
+									"    if (jsonData.postedDate !== null && jsonData.postedDate !== undefined) {",
+									"        pm.expect(jsonData.postedDate).to.match(iso8601Regex);",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_028 - Verify Status Enum Values",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_028: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"const validStatuses = [\"Unposted\", \"Posted\", \"Unallocated\", \"Reversed\"];",
+									"",
+									"pm.test(\"TC_028: Status is one of valid enum values\", function () {",
+									"    pm.expect(validStatuses).to.include(jsonData.status);",
+									"});",
+									"",
+									"pm.test(\"TC_028: Status value is case-sensitive\", function () {",
+									"    pm.expect(jsonData.status).to.not.eql(jsonData.status.toLowerCase());",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_030 - Verify Content-Type Header",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_030: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"TC_030: Response Content-Type is application/json\", function () {",
+									"    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+									"});",
+									"",
+									"pm.test(\"TC_030: Response body is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Business Logic Validation Tests",
+			"item": [
+				{
+					"name": "TC_044 - Verify Units Calculation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_044: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_044: Units calculation is correct\", function () {",
+									"    const expectedUnits = Math.floor(jsonData.timeElapsed / jsonData.minutesPerUnit);",
+									"    pm.expect(jsonData.units).to.eql(expectedUnits);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_045 - Verify StartTime EndTime Relationship",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_045: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_045: EndTime >= StartTime\", function () {",
+									"    if (jsonData.startTime && jsonData.endTime) {",
+									"        const startTime = new Date(jsonData.startTime);",
+									"        const endTime = new Date(jsonData.endTime);",
+									"        pm.expect(endTime.getTime()).to.be.at.least(startTime.getTime());",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeIdWithStartEnd}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeIdWithStartEnd}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_042 - Verify J-Code Fields for J-Code Matter",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_042: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_042: jCodePhase is not null\", function () {",
+									"    pm.expect(jsonData.jCodePhase).to.not.be.null;",
+									"});",
+									"",
+									"pm.test(\"TC_042: jCodeTask is not null\", function () {",
+									"    pm.expect(jsonData.jCodeTask).to.not.be.null;",
+									"});",
+									"",
+									"pm.test(\"TC_042: jCodeActivity is not null\", function () {",
+									"    pm.expect(jsonData.jCodeActivity).to.not.be.null;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validJCodeTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validJCodeTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_043 - Verify J-Code Fields for Non-J-Code Matter",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_043: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_043: jCodePhase is null\", function () {",
+									"    pm.expect(jsonData.jCodePhase).to.be.null;",
+									"});",
+									"",
+									"pm.test(\"TC_043: jCodeTask is null\", function () {",
+									"    pm.expect(jsonData.jCodeTask).to.be.null;",
+									"});",
+									"",
+									"pm.test(\"TC_043: jCodeActivity is null\", function () {",
+									"    pm.expect(jsonData.jCodeActivity).to.be.null;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validNonJCodeTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validNonJCodeTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_062 - Verify Status Priority (Reversed)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_062: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_062: Status is 'Reversed'\", function () {",
+									"    pm.expect(jsonData.status).to.eql(\"Reversed\");",
+									"});",
+									"",
+									"pm.test(\"TC_062: PostedDate is not null\", function () {",
+									"    pm.expect(jsonData.postedDate).to.not.be.null;",
+									"});",
+									"",
+									"pm.test(\"TC_062: Status priority is correct\", function () {",
+									"    pm.expect(jsonData.status).to.not.eql(\"Posted\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validReversedTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validReversedTimeId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Unsupported HTTP Methods",
+			"item": [
+				{
+					"name": "TC_034 - Unsupported Method POST",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_034: Status code is 405\", function () {",
+									"    pm.response.to.have.status(405);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_035 - Unsupported Method PUT",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_035: Status code is 405\", function () {",
+									"    pm.response.to.have.status(405);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_036 - Unsupported Method PATCH",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_036: Status code is 405\", function () {",
+									"    pm.response.to.have.status(405);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_037 - Unsupported Method DELETE",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_037: Status code is 405\", function () {",
+									"    pm.response.to.have.status(405);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Error Handling Tests",
+			"item": [
+				{
+					"name": "TC_031 - Rate Limit Exceeded (429)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_031: Status code is 429\", function () {",
+									"    pm.response.to.have.status(429);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_031: Status field is 429\", function () {",
+									"    pm.expect(jsonData.status).to.eql(429);",
+									"});",
+									"",
+									"pm.test(\"TC_031: Title is 'Too Many Requests'\", function () {",
+									"    pm.expect(jsonData.title).to.eql(\"Too Many Requests\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_047 - Verify 4xx Error Response Schema",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_047: Status code is 4xx\", function () {",
+									"    pm.expect(pm.response.code).to.be.within(400, 499);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_047: Response contains status field (integer)\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"status\");",
+									"    pm.expect(jsonData.status).to.be.a(\"number\");",
+									"});",
+									"",
+									"pm.test(\"TC_047: Response contains title field (string)\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"title\");",
+									"    pm.expect(jsonData.title).to.be.a(\"string\");",
+									"});",
+									"",
+									"pm.test(\"TC_047: Response contains detail field (string)\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"detail\");",
+									"    pm.expect(jsonData.detail).to.be.a(\"string\");",
+									"});",
+									"",
+									"pm.test(\"TC_047: Status field matches HTTP status code\", function () {",
+									"    pm.expect(jsonData.status).to.eql(pm.response.code);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/invalid-uuid",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"invalid-uuid"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_060 - No Sensitive Data in Error Messages",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_060: Status code is error (4xx or 5xx)\", function () {",
+									"    pm.expect(pm.response.code).to.be.at.least(400);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"const detail = jsonData.detail ? jsonData.detail.toLowerCase() : \"\";",
+									"",
+									"pm.test(\"TC_060: Error message does not contain database info\", function () {",
+									"    pm.expect(detail).to.not.include(\"database\");",
+									"    pm.expect(detail).to.not.include(\"sql\");",
+									"    pm.expect(detail).to.not.include(\"table\");",
+									"});",
+									"",
+									"pm.test(\"TC_060: Error message does not contain stack traces\", function () {",
+									"    pm.expect(detail).to.not.include(\"stack trace\");",
+									"    pm.expect(detail).to.not.include(\"exception\");",
+									"    pm.expect(detail).to.not.include(\".cs:\");",
+									"    pm.expect(detail).to.not.include(\".java:\");",
+									"});",
+									"",
+									"pm.test(\"TC_060: Error message does not contain internal paths\", function () {",
+									"    pm.expect(detail).to.not.include(\"c:\\\\\");",
+									"    pm.expect(detail).to.not.include(\"/var/\");",
+									"    pm.expect(detail).to.not.include(\"/usr/\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Performance & Non-Functional Tests",
+			"item": [
+				{
+					"name": "TC_033 - Verify Response Time",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_033: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"TC_033: Response time is less than 2000ms\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_056 - Verify Idempotency",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_056: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"if (pm.environment.get(\"firstRequestResponse\")) {",
+									"    pm.test(\"TC_056: Both responses are identical (idempotent)\", function () {",
+									"        const firstResponse = JSON.parse(pm.environment.get(\"firstRequestResponse\"));",
+									"        pm.expect(JSON.stringify(jsonData)).to.eql(JSON.stringify(firstResponse));",
+									"    });",
+									"    pm.environment.unset(\"firstRequestResponse\");",
+									"} else {",
+									"    pm.environment.set(\"firstRequestResponse\", JSON.stringify(jsonData));",
+									"    console.log(\"First request completed. Run again to verify idempotency.\");",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_059 - Verify Response Headers",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_059: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"TC_059: Content-Type header is present\", function () {",
+									"    pm.response.to.have.header(\"Content-Type\");",
+									"});",
+									"",
+									"pm.test(\"TC_059: Date header is present\", function () {",
+									"    pm.response.to.have.header(\"Date\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Edge Cases & Additional Tests",
+			"item": [
+				{
+					"name": "TC_039 - Query Parameters (Should be Ignored)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_039: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_039: TimeId matches request\", function () {",
+									"    pm.expect(jsonData.timeId).to.eql(pm.environment.get(\"validTimeId\"));",
+									"});",
+									"",
+									"pm.test(\"TC_039: Query parameters did not affect result\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"timeId\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}?extraParam=value&anotherParam=test",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							],
+							"query": [
+								{
+									"key": "extraParam",
+									"value": "value"
+								},
+								{
+									"key": "anotherParam",
+									"value": "test"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_050 - Time Entry with Zero Values",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_050: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_050: API handles zero values correctly\", function () {",
+									"    pm.expect(jsonData.timeElapsed).to.be.a(\"number\");",
+									"    pm.expect(jsonData.units).to.be.a(\"number\");",
+									"    pm.expect(jsonData.cost).to.be.a(\"number\");",
+									"    pm.expect(jsonData.charge).to.be.a(\"number\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeIdWithZeroValues}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeIdWithZeroValues}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_054 - Special UUID All Zeros",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_054: Status code is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_054: Title is 'Not Found'\", function () {",
+									"    pm.expect(jsonData.title).to.eql(\"Not Found\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/00000000-0000-0000-0000-000000000000",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"00000000-0000-0000-0000-000000000000"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_055 - Special UUID All Fs",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_055: Status code is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_055: Title is 'Not Found'\", function () {",
+									"    pm.expect(jsonData.title).to.eql(\"Not Found\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/ffffffff-ffff-ffff-ffff-ffffffffffff",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"ffffffff-ffff-ffff-ffff-ffffffffffff"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_076 - Both OAuth and API Key Together",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"TC_076: Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"",
+									"pm.test(\"TC_076: Authentication successful with both methods\", function () {",
+									"    pm.expect(jsonData.timeId).to.eql(pm.environment.get(\"validTimeId\"));",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{bearerToken}}",
+								"type": "text"
+							},
+							{
+								"key": "X-API-KEY",
+								"value": "{{apiKey}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/{{validTimeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"time-entries",
+								"{{validTimeId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://app-adv-uks-nonprod-api-001.azurewebsites.net/v1",
+			"type": "string"
+		}
+	]
+}

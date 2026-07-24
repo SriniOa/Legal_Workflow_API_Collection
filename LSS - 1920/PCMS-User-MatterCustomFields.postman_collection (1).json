@@ -1,0 +1,1513 @@
+{
+  "info": {
+    "name": "PCMS-User-MatterCustomFields",
+    "description": "Matter custom fields data endpoints - Business workflow testing\n\nUses OAuth2 authentication",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Matter Custom Fields Workflow",
+      "item": [
+        {
+          "name": "01 Get All Custom Fields For Matter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"01 Get All Custom Fields For Matter\", function () {",
+                  "pm.expect(pm.response.code).to.equal(200);",
+                  "",
+                  "const responseData = pm.response.json();",
+                  "pm.expect(responseData.matterId).to.not.be.null;",
+                  "pm.expect(responseData.customFields).to.be.an('array');",
+                  "",
+                  "// Save field IDs for update operations",
+                  "if (responseData.customFields.length > 0) {",
+                  "    const stringField = responseData.customFields.find(f => f.valueType === 'String');",
+                  "    const decimalField = responseData.customFields.find(f => f.valueType === 'Decimal');",
+                  "    const booleanField = responseData.customFields.find(f => f.valueType === 'Boolean');",
+                  "    const dateTimeField = responseData.customFields.find(f => f.valueType === 'DateTime');",
+                  "    ",
+                  "    if (stringField) pm.collectionVariables.set('stringFieldId', stringField.fieldId);",
+                  "    if (decimalField) pm.collectionVariables.set('decimalFieldId', decimalField.fieldId);",
+                  "    if (booleanField) pm.collectionVariables.set('booleanFieldId', booleanField.fieldId);",
+                  "    if (dateTimeField) pm.collectionVariables.set('dateTimeFieldId', dateTimeField.fieldId);",
+                  "}",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields?includeEmpty=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "query": [
+                {
+                  "key": "includeEmpty",
+                  "value": "true"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02 Update Single String Field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"02 Update Single String Field\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{stringFieldId}}\",\n      \"value\": \"Updated via Postman Test\",\n      \"valueType\": \"String\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03 Update Multiple Fields At Once",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"03 Update Multiple Fields At Once\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{stringFieldId}}\",\n      \"value\": \"Multi-update string value\",\n      \"valueType\": \"String\"\n    },\n    {\n      \"fieldId\": \"{{decimalFieldId}}\",\n      \"value\": 12345.67,\n      \"valueType\": \"Decimal\"\n    },\n    {\n      \"fieldId\": \"{{booleanFieldId}}\",\n      \"value\": true,\n      \"valueType\": \"Boolean\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03a Bulk Upsert (Performance Test)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"03a Bulk Upsert (Performance Test)\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "",
+                  "// Optional: Check response time for bulk operation",
+                  "const responseTime = pm.response.responseTime;",
+                  "pm.expect(responseTime).to.be.below(5000); // Should complete within 5 seconds",
+                  "",
+                  "console.log(`Bulk upsert of multiple fields completed in ${responseTime}ms`);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{stringFieldId}}\",\n      \"value\": \"Bulk Test String\",\n      \"valueType\": \"String\"\n    },\n    {\n      \"fieldId\": \"{{decimalFieldId}}\",\n      \"value\": 99999.99,\n      \"valueType\": \"Decimal\"\n    },\n    {\n      \"fieldId\": \"{{booleanFieldId}}\",\n      \"value\": true,\n      \"valueType\": \"Boolean\"\n    },\n    {\n      \"fieldId\": \"{{dateTimeFieldId}}\",\n      \"value\": \"2026-05-14T15:30:00Z\",\n      \"valueType\": \"DateTime\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 Update Decimal Field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"04 Update Decimal Field\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{decimalFieldId}}\",\n      \"value\": 999.99,\n      \"valueType\": \"Decimal\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05 Update DateTime Field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"05 Update DateTime Field\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{dateTimeFieldId}}\",\n      \"value\": \"2026-05-14T10:30:00Z\",\n      \"valueType\": \"DateTime\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 Update Boolean Field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"06 Update Boolean Field\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{booleanFieldId}}\",\n      \"value\": false,\n      \"valueType\": \"Boolean\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "07 Clear Field Value (Set to Null)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"07 Clear Field Value (Set to Null)\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{stringFieldId}}\",\n      \"value\": null,\n      \"valueType\": \"String\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "08 Get Specific Fields Only",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"08 Get Specific Fields Only\", function () {",
+                  "pm.expect(pm.response.code).to.equal(200);",
+                  "",
+                  "const responseData = pm.response.json();",
+                  "pm.expect(responseData.customFields).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields?fieldNames=CustomField1&fieldNames=CustomField2",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "query": [
+                {
+                  "key": "fieldNames",
+                  "value": "CustomField1"
+                },
+                {
+                  "key": "fieldNames",
+                  "value": "CustomField2"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "09 Verify Updated Values",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"09 Verify Updated Values\", function () {",
+                  "pm.expect(pm.response.code).to.equal(200);",
+                  "",
+                  "const responseData = pm.response.json();",
+                  "pm.expect(responseData.customFields).to.be.an('array');",
+                  "",
+                  "// Verify that fields have modifiedDate set",
+                  "responseData.customFields.forEach(field => {",
+                  "    if (field.value !== null) {",
+                  "        pm.expect(field.modifiedDate).to.not.be.null;",
+                  "    }",
+                  "});",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10 Validation - Invalid Field ID (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"10 Validation - Invalid Field ID (422)\", function () {",
+                  "pm.expect(pm.response.code).to.equal(400);",
+                  "",
+                  "const responseData = pm.response.json();",
+                  "pm.expect(responseData.type).to.equal('https://tools.ietf.org/html/rfc9110#section-15.5.1');",
+                  "pm.expect(responseData.title).to.equal('One or more validation errors occurred.');",
+                  "pm.expect(responseData.status).to.equal(400);",
+                  "pm.expect(responseData.errors).to.be.an('array');",
+                  "pm.expect(responseData.errors.length).to.be.greaterThan(0);",
+                  "",
+                  "// Verify error structure",
+                  "const error = responseData.errors[0];",
+                  "pm.expect(error.fieldName).to.include('customFields');",
+                  "pm.expect(error.errorMessage).to.include('does not exist');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"00000000-0000-0000-0000-000000000000\",\n      \"value\": \"Test Value\",\n      \"valueType\": \"String\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11 Validation - Type Mismatch (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"11 Validation - Type Mismatch (422)\", function () {",
+                  "pm.expect(pm.response.code).to.equal(400);",
+                  "",
+                  "const responseData = pm.response.json();",
+                  "pm.expect(responseData.type).to.equal('https://tools.ietf.org/html/rfc9110#section-15.5.1');",
+                  "pm.expect(responseData.title).to.equal('One or more validation errors occurred.');",
+                  "pm.expect(responseData.status).to.equal(400);",
+                  "pm.expect(responseData.errors).to.be.an('array');",
+                  "",
+                  "// Verify error mentions type mismatch",
+                  "const error = responseData.errors[0];",
+                  "pm.expect(error.fieldName).to.include('valueType');",
+                  "pm.expect(error.errorMessage).to.include('type');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{decimalFieldId}}\",\n      \"value\": \"Not a number\",\n      \"valueType\": \"String\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "12 Validation - Empty CustomFields Array (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"12 Validation - Empty CustomFields Array (400)\", function () {",
+                  "pm.expect(pm.response.code).to.equal(400);",
+                  "",
+                  "const responseData = pm.response.json();",
+                  "pm.expect(responseData.type).to.equal('https://tools.ietf.org/html/rfc9110#section-15.5.1');",
+                  "pm.expect(responseData.title).to.equal('One or more validation errors occurred.');",
+                  "pm.expect(responseData.status).to.equal(400);",
+                  "pm.expect(responseData.errors).to.be.an('array');",
+                  "",
+                  "// Verify error mentions minimum length",
+                  "const error = responseData.errors[0];",
+                  "pm.expect(error.fieldName).to.equal('CustomFields');",
+                  "pm.expect(error.errorMessage).to.include('minimum length');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": []\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "13 Validation - Invalid Decimal Value (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"13 Validation - Invalid Decimal Value (422)\", function () {",
+                  "pm.expect(pm.response.code).to.equal(400);",
+                  "",
+                  "const responseData = pm.response.json();",
+                  "pm.expect(responseData.type).to.equal('https://tools.ietf.org/html/rfc9110#section-15.5.1');",
+                  "pm.expect(responseData.title).to.equal('One or more validation errors occurred.');",
+                  "pm.expect(responseData.status).to.equal(400);",
+                  "pm.expect(responseData.errors).to.be.an('array');",
+                  "",
+                  "// Verify error mentions value format",
+                  "const error = responseData.errors[0];",
+                  "pm.expect(error.fieldName).to.include('value');",
+                  "pm.expect(error.errorMessage).to.include('valid');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{decimalFieldId}}\",\n      \"value\": \"not-a-decimal\",\n      \"valueType\": \"Decimal\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "14 Validation - Invalid DateTime Format (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"14 Validation - Invalid DateTime Format (422)\", function () {",
+                  "pm.expect(pm.response.code).to.equal(400);",
+                  "",
+                  "const responseData = pm.response.json();",
+                  "pm.expect(responseData.type).to.equal('https://tools.ietf.org/html/rfc9110#section-15.5.1');",
+                  "pm.expect(responseData.title).to.equal('One or more validation errors occurred.');",
+                  "pm.expect(responseData.status).to.equal(400);",
+                  "pm.expect(responseData.errors).to.be.an('array');",
+                  "",
+                  "// Verify error mentions DateTime format",
+                  "const error = responseData.errors[0];",
+                  "pm.expect(error.fieldName).to.include('value');",
+                  "pm.expect(error.errorMessage).to.include('valid');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{dateTimeFieldId}}\",\n      \"value\": \"invalid-date-format\",\n      \"valueType\": \"DateTime\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "15 Bulk Upsert - Extreme Decimal Values",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"15 Bulk Upsert - Extreme Decimal Values\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{decimalFieldId}}\",\n      \"value\": 999999999.99,\n      \"valueType\": \"Decimal\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "16 Bulk Upsert - Negative Decimal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"16 Bulk Upsert - Negative Decimal\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{decimalFieldId}}\",\n      \"value\": -12345.67,\n      \"valueType\": \"Decimal\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "17 Bulk Upsert - Special Characters in String",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"17 Bulk Upsert - Special Characters in String\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{stringFieldId}}\",\n      \"value\": \"Test with special chars: @#$%^&*(){}[]|\\\\<>?/~`+=\",\n      \"valueType\": \"String\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "18 Bulk Upsert - Unicode and Emoji",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"18 Bulk Upsert - Unicode and Emoji\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{stringFieldId}}\",\n      \"value\": \"Unicode test: 你好世界 مرحبا العالم Привет мир 🎉🚀✨\",\n      \"valueType\": \"String\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "19 Bulk Upsert - Long String (500 chars)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"19 Bulk Upsert - Long String (500 chars)\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{stringFieldId}}\",\n      \"value\": \"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Curabitur pretium tincidunt lacus nunc pulvinar sapien et.\",\n      \"valueType\": \"String\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "20 Bulk Upsert - Past Date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"20 Bulk Upsert - Past Date\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{dateTimeFieldId}}\",\n      \"value\": \"2000-01-01T00:00:00Z\",\n      \"valueType\": \"DateTime\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "21 Bulk Upsert - Future Date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"21 Bulk Upsert - Future Date\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{dateTimeFieldId}}\",\n      \"value\": \"2099-12-31T23:59:59Z\",\n      \"valueType\": \"DateTime\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "22 Bulk Upsert - Mixed Null and Values",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"22 Bulk Upsert - Mixed Null and Values\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{stringFieldId}}\",\n      \"value\": \"Has Value\",\n      \"valueType\": \"String\"\n    },\n    {\n      \"fieldId\": \"{{decimalFieldId}}\",\n      \"value\": null,\n      \"valueType\": \"Decimal\"\n    },\n    {\n      \"fieldId\": \"{{booleanFieldId}}\",\n      \"value\": false,\n      \"valueType\": \"Boolean\"\n    },\n    {\n      \"fieldId\": \"{{dateTimeFieldId}}\",\n      \"value\": null,\n      \"valueType\": \"DateTime\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "23 Bulk Upsert - Idempotency Test (Repeat Same Request)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"23 Bulk Upsert - Idempotency Test\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "",
+                  "// Save values for verification",
+                  "pm.collectionVariables.set('idempotencyTestString', 'Idempotency Test Value');",
+                  "pm.collectionVariables.set('idempotencyTestDecimal', 777.77);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{stringFieldId}}\",\n      \"value\": \"Idempotency Test Value\",\n      \"valueType\": \"String\"\n    },\n    {\n      \"fieldId\": \"{{decimalFieldId}}\",\n      \"value\": 777.77,\n      \"valueType\": \"Decimal\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "24 Bulk Upsert - Idempotency Verification (Same Request Again)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"24 Bulk Upsert - Idempotency Verification\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "// Should succeed with same 204 response",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{stringFieldId}}\",\n      \"value\": \"Idempotency Test Value\",\n      \"valueType\": \"String\"\n    },\n    {\n      \"fieldId\": \"{{decimalFieldId}}\",\n      \"value\": 777.77,\n      \"valueType\": \"Decimal\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "25 Bulk Upsert - Verify Idempotency Result",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"25 Verify Idempotency Result\", function () {",
+                  "pm.expect(pm.response.code).to.equal(200);",
+                  "",
+                  "const responseData = pm.response.json();",
+                  "const stringField = responseData.customFields.find(f => f.fieldId === pm.collectionVariables.get('stringFieldId'));",
+                  "const decimalField = responseData.customFields.find(f => f.fieldId === pm.collectionVariables.get('decimalFieldId'));",
+                  "",
+                  "// Verify values match the idempotent request",
+                  "if (stringField) {",
+                  "    pm.expect(stringField.value).to.equal('Idempotency Test Value');",
+                  "}",
+                  "if (decimalField) {",
+                  "    pm.expect(decimalField.value).to.equal(777.77);",
+                  "}",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "26 Bulk Upsert - All Fields to Null (Batch Clear)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"26 Bulk Upsert - All Fields to Null\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{stringFieldId}}\",\n      \"value\": null,\n      \"valueType\": \"String\"\n    },\n    {\n      \"fieldId\": \"{{decimalFieldId}}\",\n      \"value\": null,\n      \"valueType\": \"Decimal\"\n    },\n    {\n      \"fieldId\": \"{{booleanFieldId}}\",\n      \"value\": null,\n      \"valueType\": \"Boolean\"\n    },\n    {\n      \"fieldId\": \"{{dateTimeFieldId}}\",\n      \"value\": null,\n      \"valueType\": \"DateTime\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "27 Bulk Upsert - Decimal with Many Decimal Places",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"27 Bulk Upsert - Decimal with Many Decimal Places\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{decimalFieldId}}\",\n      \"value\": 123.456789,\n      \"valueType\": \"Decimal\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "28 Bulk Upsert - Zero Values",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"28 Bulk Upsert - Zero Values\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{decimalFieldId}}\",\n      \"value\": 0,\n      \"valueType\": \"Decimal\"\n    },\n    {\n      \"fieldId\": \"{{booleanFieldId}}\",\n      \"value\": false,\n      \"valueType\": \"Boolean\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "29 Bulk Upsert - Empty String vs Null",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"29 Bulk Upsert - Empty String\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{stringFieldId}}\",\n      \"value\": \"\",\n      \"valueType\": \"String\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "30 Bulk Upsert - Whitespace Only String",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"30 Bulk Upsert - Whitespace Only String\", function () {",
+                  "pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customFields\": [\n    {\n      \"fieldId\": \"{{stringFieldId}}\",\n      \"value\": \"   \",\n      \"valueType\": \"String\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matters/:matterId/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", ":matterId", "custom-fields"],
+              "variable": [
+                {
+                  "key": "matterId",
+                  "value": "{{matterId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "31 Validation - Matter Not Found (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"15 Validation - Matter Not Found (404)\", function () {",
+                  "pm.expect(pm.response.code).to.equal(404);",
+                  "",
+                  "const responseData = pm.response.json();",
+                  "pm.expect(responseData.type).to.equal('https://tools.ietf.org/html/rfc9110#section-15.5.5');",
+                  "pm.expect(responseData.title).to.equal('Not Found');",
+                  "pm.expect(responseData.status).to.equal(404);",
+                  "pm.expect(responseData.detail).to.include('not found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matters/00000000-0000-0000-0000-000000000000/custom-fields",
+              "host": ["{{baseUrl}}"],
+              "path": ["matters", "00000000-0000-0000-0000-000000000000", "custom-fields"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "oauth2",
+    "oauth2": [
+      {
+        "key": "clientId",
+        "value": "advancedsso",
+        "type": "string"
+      },
+      {
+        "key": "tokenName",
+        "value": "access_token",
+        "type": "string"
+      },
+      {
+        "key": "challengeAlgorithm",
+        "value": "S256",
+        "type": "string"
+      },
+      {
+        "key": "scope",
+        "value": "email advanced-sso",
+        "type": "string"
+      },
+      {
+        "key": "redirect_uri",
+        "value": "https://dev.auth.identity.oneadvanced.io/auth/redirect",
+        "type": "string"
+      },
+      {
+        "key": "grant_type",
+        "value": "authorization_code_with_pkce",
+        "type": "string"
+      },
+      {
+        "key": "authUrl",
+        "value": "https://dev.identity.oneadvanced.io/auth/realms/partner-infotrack-uat/protocol/openid-connect/auth",
+        "type": "string"
+      },
+      {
+        "key": "addTokenTo",
+        "value": "header",
+        "type": "string"
+      },
+      {
+        "key": "client_authentication",
+        "value": "header",
+        "type": "string"
+      },
+      {
+        "key": "accessTokenUrl",
+        "value": "https://dev.identity.oneadvanced.io/auth/realms/partner-infotrack-uat/protocol/openid-connect/token",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "matterId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "stringFieldId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "decimalFieldId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "booleanFieldId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "dateTimeFieldId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

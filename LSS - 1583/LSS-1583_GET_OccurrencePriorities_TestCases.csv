@@ -1,0 +1,772 @@
+Test Case ID,Test Case Name,Test Summary,Pre-Requisites,Test Steps,Expected Result,Expected Status Code,Automation Assertion
+TC_GOP_001,GET Occurrence Priorities - Valid Request with Authentication,"Verify that the API returns all occurrence priorities successfully when a valid authentication token is provided","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Occurrence priorities are configured in the system
+5. Base URL: https://api.pcms.oneadvanced.com/v1","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify response status code
+4. Verify response body structure","Response contains:
+- data array with occurrence priorities
+- Each priority has opCode, opDescription, opShortDescription, isDefault, opSortOrder
+- total field matches the count of items in data array
+- Priorities are ordered by opSortOrder (ascending)",200,"Assert status code = 200
+Assert response.data is array
+Assert response.total = response.data.length
+Assert each item has required fields: opCode, opDescription, opShortDescription, isDefault, opSortOrder
+Assert data is sorted by opSortOrder ascending
+Assert Content-Type = application/json"
+TC_GOP_002,GET Occurrence Priorities - Verify Data Types,"Verify that all fields in the response have correct data types","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Occurrence priorities exist in the system","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify data types of all fields","Response contains:
+- opCode: string (max 8 characters)
+- opDescription: string (max 50 characters)
+- opShortDescription: string (max 10 characters)
+- isDefault: boolean
+- opSortOrder: integer (int32)
+- total: integer (int32)",200,"Assert typeof response.data = 'object' (array)
+Assert typeof response.total = 'number'
+For each priority:
+  Assert typeof opCode = 'string'
+  Assert opCode.length <= 8
+  Assert typeof opDescription = 'string'
+  Assert opDescription.length <= 50
+  Assert typeof opShortDescription = 'string'
+  Assert opShortDescription.length <= 10
+  Assert typeof isDefault = 'boolean'
+  Assert typeof opSortOrder = 'number'
+  Assert Number.isInteger(opSortOrder)"
+TC_GOP_003,GET Occurrence Priorities - Verify Default Priority,"Verify that exactly one priority has isDefault=true","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Multiple priorities configured with one default","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Filter priorities where isDefault=true
+4. Verify count of default priorities","Response contains exactly one priority with isDefault=true",200,"Assert status code = 200
+const defaultPriorities = response.data.filter(p => p.isDefault === true)
+Assert defaultPriorities.length = 1"
+TC_GOP_004,GET Occurrence Priorities - Verify Sort Order,"Verify that priorities are returned in ascending opSortOrder sequence","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Multiple priorities configured with different sort orders","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Extract opSortOrder values from response
+4. Verify the sequence is ascending","Priorities are sorted in ascending order by opSortOrder field
+Example: opSortOrder 1, 2, 3, 4",200,"Assert status code = 200
+const sortOrders = response.data.map(p => p.opSortOrder)
+Assert sortOrders is sorted ascending
+for i from 0 to sortOrders.length-2:
+  Assert sortOrders[i] <= sortOrders[i+1]"
+TC_GOP_005,GET Occurrence Priorities - Empty Result,"Verify API response when no occurrence priorities are configured","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. No occurrence priorities configured in the system","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify response structure","Response contains:
+- Empty data array: []
+- total: 0",200,"Assert status code = 200
+Assert response.data is array
+Assert response.data.length = 0
+Assert response.total = 0
+Assert Content-Type = application/json"
+TC_GOP_006,GET Occurrence Priorities - Missing Authentication Token,"Verify that API returns 401 error when authentication token is missing","1. User does not provide Bearer token
+2. Base URL: https://api.pcms.oneadvanced.com/v1","1. Do NOT set Authorization header
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify response status code and error structure","Response contains error:
+- status: 401
+- title: ""Unauthorized""
+- detail: ""Invalid or missing authentication token.""
+- type: RFC reference
+- traceId: present",401,"Assert status code = 401
+Assert response.status = 401
+Assert response.title = 'Unauthorized'
+Assert response.detail contains 'authentication token'
+Assert response.type exists
+Assert response.traceId exists
+Assert Content-Type = application/json"
+TC_GOP_007,GET Occurrence Priorities - Invalid Authentication Token,"Verify that API returns 401 error when authentication token is invalid","1. User provides invalid/expired Bearer token
+2. Base URL: https://api.pcms.oneadvanced.com/v1","1. Set Authorization header with invalid Bearer token (e.g., 'Bearer invalid_token_12345')
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify response status code and error structure","Response contains error:
+- status: 401
+- title: ""Unauthorized""
+- detail: ""Invalid or missing authentication token.""
+- type: RFC reference
+- traceId: present",401,"Assert status code = 401
+Assert response.status = 401
+Assert response.title = 'Unauthorized'
+Assert response.detail contains 'authentication token'
+Assert response.type exists
+Assert response.traceId exists"
+TC_GOP_008,GET Occurrence Priorities - Malformed Authentication Token,"Verify API response when Bearer token format is incorrect","1. User provides malformed Bearer token
+2. Base URL: https://api.pcms.oneadvanced.com/v1","1. Set Authorization header with malformed token (e.g., 'Bearer' without token, or 'InvalidScheme token123')
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify response status code","Response contains error with status: 401
+Error indicates invalid authentication",401,"Assert status code = 401
+Assert response.status = 401
+Assert response.title exists
+Assert response.detail exists"
+TC_GOP_009,GET Occurrence Priorities - Missing Required Permission,"Verify that API returns 403 error when user lacks ManageDiary permission","1. User has valid JWT Bearer token
+2. User has PCMS license
+3. User does NOT have ManageDiary permission","1. Set Authorization header with valid Bearer token (user without ManageDiary permission)
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify response status code and error details","Response contains error:
+- status: 403
+- title: ""Forbidden""
+- detail: ""Access denied - Missing required permission: ManageDiary""
+- type: RFC reference
+- traceId: present",403,"Assert status code = 403
+Assert response.status = 403
+Assert response.title = 'Forbidden'
+Assert response.detail contains 'Missing required permission: ManageDiary'
+Assert response.type exists
+Assert response.traceId exists"
+TC_GOP_010,GET Occurrence Priorities - Missing Required License,"Verify that API returns 403 error when user lacks PCMS license","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User does NOT have PCMS license","1. Set Authorization header with valid Bearer token (user without PCMS license)
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify response status code and error details","Response contains error:
+- status: 403
+- title: ""Forbidden""
+- detail: ""Access denied - Missing required license: PCMS""
+- type: RFC reference
+- traceId: present",403,"Assert status code = 403
+Assert response.status = 403
+Assert response.title = 'Forbidden'
+Assert response.detail contains 'Missing required license: PCMS'
+Assert response.type exists
+Assert response.traceId exists"
+TC_GOP_011,GET Occurrence Priorities - Unsupported POST Method,"Verify that API returns 405 Method Not Allowed when POST method is used","1. User has valid JWT Bearer token
+2. Base URL: https://api.pcms.oneadvanced.com/v1","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/diary/occurrence-priorities
+3. Verify response status code","Response contains error:
+- status: 405
+- Error indicates method not allowed
+- Allow header may indicate supported methods",405,"Assert status code = 405
+Assert response.status = 405"
+TC_GOP_012,GET Occurrence Priorities - Unsupported PUT Method,"Verify that API returns 405 Method Not Allowed when PUT method is used","1. User has valid JWT Bearer token
+2. Base URL: https://api.pcms.oneadvanced.com/v1","1. Set Authorization header with valid Bearer token
+2. Send PUT request to /v1/diary/occurrence-priorities
+3. Verify response status code","Response contains error:
+- status: 405
+- Error indicates method not allowed",405,"Assert status code = 405
+Assert response.status = 405"
+TC_GOP_013,GET Occurrence Priorities - Unsupported DELETE Method,"Verify that API returns 405 Method Not Allowed when DELETE method is used","1. User has valid JWT Bearer token
+2. Base URL: https://api.pcms.oneadvanced.com/v1","1. Set Authorization header with valid Bearer token
+2. Send DELETE request to /v1/diary/occurrence-priorities
+3. Verify response status code","Response contains error:
+- status: 405
+- Error indicates method not allowed",405,"Assert status code = 405
+Assert response.status = 405"
+TC_GOP_014,GET Occurrence Priorities - Unsupported PATCH Method,"Verify that API returns 405 Method Not Allowed when PATCH method is used","1. User has valid JWT Bearer token
+2. Base URL: https://api.pcms.oneadvanced.com/v1","1. Set Authorization header with valid Bearer token
+2. Send PATCH request to /v1/diary/occurrence-priorities
+3. Verify response status code","Response contains error:
+- status: 405
+- Error indicates method not allowed",405,"Assert status code = 405
+Assert response.status = 405"
+TC_GOP_015,GET Occurrence Priorities - Rate Limit Exceeded,"Verify that API returns 429 error when rate limit is exceeded","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Rate limit configured on the server","1. Set Authorization header with valid Bearer token
+2. Send multiple rapid GET requests to /v1/diary/occurrence-priorities to exceed rate limit
+3. Verify response status code and headers","Response contains error:
+- status: 429
+- title: ""Too Many Requests""
+- detail: ""Rate limit exceeded. Please retry after 60 seconds.""
+- Retry-After header present with seconds to wait
+- traceId: present",429,"Assert status code = 429
+Assert response.status = 429
+Assert response.title = 'Too Many Requests'
+Assert response.detail contains 'Rate limit exceeded'
+Assert Retry-After header exists
+Assert Retry-After header is integer
+Assert response.traceId exists"
+TC_GOP_016,GET Occurrence Priorities - Internal Server Error,"Verify API behavior when internal server error occurs","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Server encounters internal error (simulate if possible)","1. Set Authorization header with valid Bearer token
+2. Trigger condition that causes internal server error
+3. Send GET request to /v1/diary/occurrence-priorities
+4. Verify response status code and error structure","Response contains error:
+- status: 500
+- title: ""Internal Server Error""
+- detail: ""An unexpected error occurred while processing the request.""
+- type: RFC reference
+- traceId: present",500,"Assert status code = 500
+Assert response.status = 500
+Assert response.title = 'Internal Server Error'
+Assert response.detail exists
+Assert response.type exists
+Assert response.traceId exists"
+TC_GOP_017,GET Occurrence Priorities - Invalid Query Parameter,"Verify API response when invalid query parameter is provided","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Endpoint does not support query parameters","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities?invalidParam=test
+3. Verify response status code","Response either:
+- Returns 200 and ignores invalid parameter (typical behavior)
+- OR returns 400 Bad Request if strict validation
+- Priority data is returned normally if ignored",200 or 400,"If status = 200:
+  Assert response.data is array
+  Assert response.total = response.data.length
+If status = 400:
+  Assert response.status = 400
+  Assert error details present"
+TC_GOP_018,GET Occurrence Priorities - Accept Header JSON,"Verify API response with Accept header set to application/json","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license","1. Set Authorization header with valid Bearer token
+2. Set Accept header to 'application/json'
+3. Send GET request to /v1/diary/occurrence-priorities
+4. Verify response Content-Type","Response contains:
+- Status: 200
+- Content-Type: application/json
+- Valid JSON response body",200,"Assert status code = 200
+Assert Content-Type header contains 'application/json'
+Assert response.data is array
+Assert response.total is number"
+TC_GOP_019,GET Occurrence Priorities - Accept Header Unsupported Type,"Verify API response when unsupported Accept header is provided","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license","1. Set Authorization header with valid Bearer token
+2. Set Accept header to 'application/xml'
+3. Send GET request to /v1/diary/occurrence-priorities
+4. Verify response","Response either:
+- Returns 200 with application/json (default, ignores Accept)
+- OR returns 406 Not Acceptable",200 or 406,"If status = 200:
+  Assert Content-Type = 'application/json'
+If status = 406:
+  Assert response.status = 406"
+TC_GOP_020,GET Occurrence Priorities - Case Sensitivity of Endpoint,"Verify API endpoint is case-sensitive","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/OCCURRENCE-PRIORITIES (uppercase)
+3. Verify response status code","Response either:
+- Returns 404 if endpoint is case-sensitive
+- OR returns 200 if case-insensitive",404 or 200,"Assert status code is 404 or 200
+If 404: endpoint is case-sensitive (expected)
+If 200: endpoint is case-insensitive"
+TC_GOP_021,GET Occurrence Priorities - Trailing Slash in URL,"Verify API response when URL has trailing slash","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities/
+3. Verify response status code","Response either:
+- Returns 200 (trailing slash accepted)
+- OR returns 404 (trailing slash not accepted)",200 or 404,"Assert status code is 200 or 404
+If 200: trailing slash is handled correctly
+If 404: trailing slash causes route mismatch"
+TC_GOP_022,GET Occurrence Priorities - Verify Response Time,"Verify that API responds within acceptable time limit","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Network conditions are normal","1. Set Authorization header with valid Bearer token
+2. Record start time
+3. Send GET request to /v1/diary/occurrence-priorities
+4. Record end time
+5. Calculate response time","Response is received within acceptable SLA (e.g., < 2 seconds)
+Status: 200",200,"Assert status code = 200
+const responseTime = endTime - startTime
+Assert responseTime < 2000 (milliseconds)
+Log responseTime for performance monitoring"
+TC_GOP_023,GET Occurrence Priorities - Verify Required Fields Present,"Verify that all required fields are present in each priority object","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Occurrence priorities exist in system","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Validate each priority object has all required fields","Each priority object contains all required fields:
+- opCode (required)
+- opDescription (required)
+- opShortDescription (required)
+- isDefault (required)
+- opSortOrder (required)",200,"Assert status code = 200
+For each priority in response.data:
+  Assert priority.hasOwnProperty('opCode')
+  Assert priority.hasOwnProperty('opDescription')
+  Assert priority.hasOwnProperty('opShortDescription')
+  Assert priority.hasOwnProperty('isDefault')
+  Assert priority.hasOwnProperty('opSortOrder')
+  Assert priority.opCode !== null && priority.opCode !== undefined
+  Assert priority.opDescription !== null
+  Assert priority.opShortDescription !== null
+  Assert priority.isDefault !== null
+  Assert priority.opSortOrder !== null"
+TC_GOP_024,GET Occurrence Priorities - Verify Common Priority Codes,"Verify that response includes common priority codes if configured","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. System is configured with standard priorities (URGENT, HIGH, MEDIUM, LOW)","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify common priority codes are present","Response contains common priority codes such as:
+- URGENT
+- HIGH
+- MEDIUM
+- NORMAL
+- LOW
+(Actual codes depend on system configuration)",200,"Assert status code = 200
+const priorityCodes = response.data.map(p => p.opCode)
+Assert priorityCodes.length > 0
+// Verify at least some standard codes exist if system is configured with defaults
+// This is configuration-dependent, so verify format rather than specific values
+Assert priorityCodes.every(code => typeof code === 'string' && code.length <= 8)"
+TC_GOP_025,GET Occurrence Priorities - Verify opCode Uniqueness,"Verify that all opCode values in response are unique","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Multiple priorities configured","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Extract all opCode values
+4. Check for duplicates","All opCode values are unique within the response
+No duplicate opCode values present",200,"Assert status code = 200
+const opCodes = response.data.map(p => p.opCode)
+const uniqueOpCodes = new Set(opCodes)
+Assert opCodes.length = uniqueOpCodes.size"
+TC_GOP_026,GET Occurrence Priorities - Verify Total Count Accuracy,"Verify that the total field accurately reflects the number of priorities returned","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Count items in data array
+4. Compare with total field","The total field value exactly matches the count of items in the data array",200,"Assert status code = 200
+const actualCount = response.data.length
+const reportedTotal = response.total
+Assert actualCount = reportedTotal"
+TC_GOP_027,GET Occurrence Priorities - Invalid Base URL,"Verify API response when invalid base URL is used","1. User has valid JWT Bearer token
+2. User attempts to access with incorrect base URL","1. Set Authorization header with valid Bearer token
+2. Send GET request to invalid base URL (e.g., https://invalid.pcms.oneadvanced.com/v1/diary/occurrence-priorities)
+3. Verify response","Request fails with network error or DNS resolution failure
+No successful connection established",N/A,"Assert connection error or timeout
+Assert no successful HTTP response received"
+TC_GOP_028,GET Occurrence Priorities - Missing Bearer Scheme,"Verify API response when token is provided without Bearer scheme","1. User provides JWT token without 'Bearer' prefix","1. Set Authorization header with token only (no 'Bearer' prefix)
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify response status code","Response contains error:
+- status: 401
+- Error indicates invalid authentication format",401,"Assert status code = 401
+Assert response.status = 401
+Assert response.title = 'Unauthorized'"
+TC_GOP_029,GET Occurrence Priorities - Empty Bearer Token,"Verify API response when Bearer scheme is provided with empty token","1. User provides Authorization header with 'Bearer' but no token","1. Set Authorization header to 'Bearer ' (with space but no token)
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify response status code","Response contains error:
+- status: 401
+- Error indicates invalid or missing authentication token",401,"Assert status code = 401
+Assert response.status = 401
+Assert response.title = 'Unauthorized'
+Assert response.detail contains 'authentication token'"
+TC_GOP_030,GET Occurrence Priorities - Special Characters in URL,"Verify API response when special characters are added to endpoint URL","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities?param=%20%3C%3E
+3. Verify response","Response either:
+- Returns 200 and ignores special characters
+- OR returns 400 Bad Request if validation is strict",200 or 400,"If status = 200:
+  Assert response.data is array
+If status = 400:
+  Assert response.status = 400"
+TC_GOP_031,GET Occurrence Priorities - Concurrent Requests,"Verify API handles multiple concurrent requests correctly","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license","1. Set Authorization header with valid Bearer token
+2. Send 10 concurrent GET requests to /v1/diary/occurrence-priorities
+3. Verify all responses","All concurrent requests return:
+- Status: 200
+- Same priority data
+- Consistent response structure",200,"For each response:
+  Assert status code = 200
+  Assert response.data is array
+  Assert response.total is number
+Verify all responses have identical data (unless data changed during test)"
+TC_GOP_032,GET Occurrence Priorities - Verify opSortOrder Data Type,"Verify that opSortOrder is integer and not decimal","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify opSortOrder data type for each priority","Each priority's opSortOrder is:
+- Integer (int32)
+- Not a decimal or float value
+- Positive number",200,"Assert status code = 200
+For each priority in response.data:
+  Assert typeof priority.opSortOrder = 'number'
+  Assert Number.isInteger(priority.opSortOrder)
+  Assert priority.opSortOrder >= 0"
+TC_GOP_033,GET Occurrence Priorities - Verify Field Lengths Not Exceeded,"Verify that string field lengths do not exceed defined maximums","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. System has priorities with various description lengths","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify length of each string field","String fields do not exceed maximum lengths:
+- opCode: max 8 characters
+- opDescription: max 50 characters
+- opShortDescription: max 10 characters",200,"Assert status code = 200
+For each priority in response.data:
+  Assert priority.opCode.length <= 8
+  Assert priority.opDescription.length <= 50
+  Assert priority.opShortDescription.length <= 10"
+TC_GOP_034,GET Occurrence Priorities - Response Schema Validation,"Verify that response adheres to OpenAPI schema definition","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. OpenAPI schema validator available","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Validate response against OccurrencePrioritiesResponse schema","Response passes schema validation:
+- Has required fields: data, total
+- data is array of OccurrencePriorityDto
+- Each OccurrencePriorityDto has required fields
+- Data types match schema definition",200,"Assert status code = 200
+Validate response against schema:
+  Assert response matches OccurrencePrioritiesResponse schema
+  Assert response.data matches array of OccurrencePriorityDto
+  Assert all required fields present
+  Assert all data types correct per schema"
+TC_GOP_035,GET Occurrence Priorities - No Additional Fields in Response,"Verify that response does not contain unexpected additional fields","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify response contains only documented fields","Response contains only documented fields:
+At root level: data, total
+In each priority: opCode, opDescription, opShortDescription, isDefault, opSortOrder
+No additional unexpected fields",200,"Assert status code = 200
+const rootKeys = Object.keys(response)
+Assert rootKeys.length = 2
+Assert rootKeys includes 'data' and 'total'
+For each priority in response.data:
+  const priorityKeys = Object.keys(priority)
+  Assert priorityKeys.length = 5
+  Assert priorityKeys includes all required fields
+  Assert no unexpected additional fields"
+TC_GOP_036,GET Occurrence Priorities - Verify Example Response Structure (Typical Priorities),"Verify API response matches the typical priorities example structure from the spec","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. System configured with typical priorities (URGENT, HIGH, MEDIUM, LOW)","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify response structure matches typical example
+4. Verify field formats and values","Response structure matches the typicalPriorities example:
+- Contains priorities like URGENT, HIGH, MEDIUM, LOW
+- One priority has isDefault=true
+- Priorities ordered by opSortOrder
+- All fields properly formatted",200,"Assert status code = 200
+Assert response.data is array
+Assert response.total > 0
+For each priority verify:
+  Assert opCode is uppercase string
+  Assert opDescription contains 'Priority'
+  Assert opShortDescription is shorter than opDescription
+  Assert isDefault is boolean
+  Assert opSortOrder is ascending sequence"
+TC_GOP_037,GET Occurrence Priorities - Verify Example Response Structure (Simple Priorities),"Verify API response matches the simple priorities example structure from the spec","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. System configured with simple priorities (HIGH, NORMAL, LOW)","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify response structure matches simple example
+4. Verify total count","Response structure matches the simplePriorities example:
+- Contains 3 priorities
+- total = 3
+- One has isDefault=true (NORMAL)
+- Proper ordering by opSortOrder",200,"Assert status code = 200
+Assert response.total = 3
+Assert response.data.length = 3
+const defaultPriority = response.data.find(p => p.isDefault)
+Assert defaultPriority exists
+Assert defaultPriority.opCode = 'NORMAL'"
+TC_GOP_038,GET Occurrence Priorities - Verify opCode as String Not Integer,"Verify that opCode field contains string values and not integer values","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Priorities configured with string codes","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify opCode data type is string
+4. Verify opCode is not numeric","Each priority's opCode is:
+- String data type
+- Not an integer or numeric value
+- Examples: 'HIGH', 'MEDIUM', 'LOW' (not 1, 2, 3)",200,"Assert status code = 200
+For each priority in response.data:
+  Assert typeof priority.opCode = 'string'
+  Assert isNaN(priority.opCode) or priority.opCode is not purely numeric
+  Assert priority.opCode matches pattern [A-Z_-]+"
+TC_GOP_039,GET Occurrence Priorities - Verify opCode Empty String Boundary,"Verify API handles priorities with empty or whitespace opCode (boundary test)","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. If possible, priority with empty/whitespace opCode configured","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify no priority has empty or whitespace-only opCode","Response does not contain:
+- Empty opCode ('')
+- Whitespace-only opCode ('   ')
+- Null or undefined opCode
+All opCodes have valid string values",200,"Assert status code = 200
+For each priority in response.data:
+  Assert priority.opCode is not empty string
+  Assert priority.opCode.trim().length > 0
+  Assert priority.opCode is not null
+  Assert priority.opCode is not undefined"
+TC_GOP_040,GET Occurrence Priorities - Verify opCode Maximum Length (8 chars),"Verify that opCode does not exceed maximum length of 8 characters","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Priorities with varying opCode lengths","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify all opCode lengths
+4. Check for boundary at 8 characters","All opCode values:
+- Length <= 8 characters
+- No opCode exceeds the maximum
+- Valid examples: 'URGENT' (6), 'HIGH' (4), 'MEDIUM' (6)",200,"Assert status code = 200
+For each priority in response.data:
+  Assert priority.opCode.length <= 8
+  Assert priority.opCode.length >= 1"
+TC_GOP_041,GET Occurrence Priorities - Verify opDescription Maximum Length (50 chars),"Verify that opDescription does not exceed maximum length of 50 characters","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Priorities with varying description lengths","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify all opDescription lengths
+4. Check for boundary at 50 characters","All opDescription values:
+- Length <= 50 characters
+- No description exceeds the maximum
+- Contains meaningful text",200,"Assert status code = 200
+For each priority in response.data:
+  Assert priority.opDescription.length <= 50
+  Assert priority.opDescription.length >= 1
+  Assert priority.opDescription is not empty"
+TC_GOP_042,GET Occurrence Priorities - Verify opShortDescription Maximum Length (10 chars),"Verify that opShortDescription does not exceed maximum length of 10 characters","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Priorities with varying short description lengths","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify all opShortDescription lengths
+4. Check for boundary at 10 characters","All opShortDescription values:
+- Length <= 10 characters
+- No short description exceeds the maximum
+- Typically shorter than opDescription",200,"Assert status code = 200
+For each priority in response.data:
+  Assert priority.opShortDescription.length <= 10
+  Assert priority.opShortDescription.length >= 1
+  Assert priority.opShortDescription.length <= priority.opDescription.length"
+TC_GOP_043,GET Occurrence Priorities - Verify Multiple Default Priorities (Negative),"Verify that response does not contain multiple priorities with isDefault=true","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Multiple priorities configured (data integrity check)","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Count priorities where isDefault=true
+4. Verify count is not greater than 1","Response contains:
+- Zero or one priority with isDefault=true
+- NOT multiple priorities with isDefault=true
+- Maintains data integrity",200,"Assert status code = 200
+const defaultCount = response.data.filter(p => p.isDefault === true).length
+Assert defaultCount <= 1"
+TC_GOP_044,GET Occurrence Priorities - Verify No Default Priority Scenario,"Verify API response when no priority has isDefault=true (edge case)","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Priorities configured but none marked as default","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Check isDefault flag on all priorities","Response can contain:
+- All priorities with isDefault=false
+- This is an edge case but may be valid
+- API returns 200 with valid data structure",200,"Assert status code = 200
+const defaultCount = response.data.filter(p => p.isDefault === true).length
+Assert defaultCount = 0
+Assert response.data.length > 0"
+TC_GOP_045,GET Occurrence Priorities - Verify opSortOrder Negative Values,"Verify API handling of negative opSortOrder values (boundary test)","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Test data with negative sort order if possible","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify opSortOrder values
+4. Check for negative values","Response contains:
+- opSortOrder values are typically positive integers
+- System may reject or handle negative values
+- Verify proper sorting regardless",200,"Assert status code = 200
+For each priority in response.data:
+  Assert typeof priority.opSortOrder = 'number'
+  Assert Number.isInteger(priority.opSortOrder)
+  // Typically positive, but verify behavior
+  Log any negative opSortOrder values"
+TC_GOP_046,GET Occurrence Priorities - Verify opSortOrder Zero Value,"Verify API handling when opSortOrder is zero (boundary test)","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Priority with opSortOrder=0 configured if possible","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Check if any priority has opSortOrder=0
+4. Verify proper sorting","Response may contain:
+- Priority with opSortOrder=0
+- Proper sorting maintained (0 comes first)
+- Valid integer value",200,"Assert status code = 200
+const zeroSortOrder = response.data.find(p => p.opSortOrder === 0)
+if (zeroSortOrder exists):
+  Assert it appears first in data array
+  Assert typeof zeroSortOrder.opSortOrder = 'number'"
+TC_GOP_047,GET Occurrence Priorities - Verify opSortOrder Duplicate Values,"Verify API handling when multiple priorities have same opSortOrder value","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Multiple priorities with same opSortOrder configured","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Check for duplicate opSortOrder values
+4. Verify response handling","Response may contain:
+- Multiple priorities with same opSortOrder
+- API returns 200 with all priorities
+- Order between duplicates may vary",200,"Assert status code = 200
+const sortOrders = response.data.map(p => p.opSortOrder)
+// Document if duplicates exist
+const hasDuplicates = sortOrders.length !== new Set(sortOrders).size
+Log hasDuplicates status"
+TC_GOP_048,GET Occurrence Priorities - Verify opSortOrder Large Integer Values,"Verify API handling of large integer values in opSortOrder (boundary test)","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Priority with large opSortOrder value (e.g., 2147483647 for int32 max)","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify large opSortOrder values
+4. Check int32 boundaries","Response contains:
+- opSortOrder within int32 range (-2147483648 to 2147483647)
+- Large values handled correctly
+- Proper sorting maintained",200,"Assert status code = 200
+For each priority in response.data:
+  Assert priority.opSortOrder >= -2147483648
+  Assert priority.opSortOrder <= 2147483647
+  Assert Number.isInteger(priority.opSortOrder)"
+TC_GOP_049,GET Occurrence Priorities - Verify Expired JWT Token,"Verify API returns 401 error when expired JWT token is provided","1. User has expired JWT Bearer token
+2. Base URL: https://api.pcms.oneadvanced.com/v1","1. Set Authorization header with expired Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify response status code and error","Response contains error:
+- status: 401
+- title: 'Unauthorized'
+- detail: Message about invalid or expired token
+- traceId: present",401,"Assert status code = 401
+Assert response.status = 401
+Assert response.title = 'Unauthorized'
+Assert response.detail contains 'token' or 'expired'
+Assert response.traceId exists"
+TC_GOP_050,GET Occurrence Priorities - Verify Error Response traceId Format,"Verify that all error responses contain properly formatted traceId","1. User triggers any error scenario (401, 403, 429, 500)","1. Trigger an error condition (e.g., missing token)
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify traceId field in error response
+4. Check format","Error response contains:
+- traceId field present
+- Format: '00-<hex>-<hex>-00' or similar distributed tracing format
+- Non-empty string value",401/403/429/500,"Assert status code is error (4xx or 5xx)
+Assert response.traceId exists
+Assert typeof response.traceId = 'string'
+Assert response.traceId.length > 0
+Assert response.traceId matches tracing format pattern"
+TC_GOP_051,GET Occurrence Priorities - Verify Error Response Type URI,"Verify that error responses contain proper RFC reference URI in type field","1. User triggers any error scenario","1. Trigger an error condition
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify type field in error response
+4. Check URI format","Error response type field:
+- Contains valid URI reference
+- Points to IETF RFC specification
+- Format: 'https://tools.ietf.org/html/rfc####...'",401/403/429/500,"Assert status code is error (4xx or 5xx)
+Assert response.type exists
+Assert typeof response.type = 'string'
+Assert response.type starts with 'https://tools.ietf.org/html/rfc'
+Assert response.type is valid URL format"
+TC_GOP_052,GET Occurrence Priorities - Verify HTTP 1.1 Protocol Support,"Verify API supports HTTP 1.1 protocol","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Client configured to use HTTP 1.1","1. Set Authorization header with valid Bearer token
+2. Send GET request using HTTP 1.1 protocol to /v1/diary/occurrence-priorities
+3. Verify successful response","Response:
+- Status: 200
+- HTTP/1.1 protocol used
+- Valid response data",200,"Assert status code = 200
+Assert HTTP protocol version = 1.1
+Assert response.data is array
+Assert response.total is number"
+TC_GOP_053,GET Occurrence Priorities - Verify HTTP 2.0 Protocol Support,"Verify API supports HTTP 2.0 protocol","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Client configured to use HTTP 2.0","1. Set Authorization header with valid Bearer token
+2. Send GET request using HTTP 2.0 protocol to /v1/diary/occurrence-priorities
+3. Verify successful response","Response:
+- Status: 200
+- HTTP/2.0 protocol used
+- Valid response data",200,"Assert status code = 200
+Assert HTTP protocol version = 2.0 or 2
+Assert response.data is array
+Assert response.total is number"
+TC_GOP_054,GET Occurrence Priorities - Verify Retry-After Header Format in 429,"Verify that Retry-After header in 429 response contains valid integer seconds","1. User triggers rate limit condition
+2. User has valid JWT Bearer token","1. Send multiple rapid requests to exceed rate limit
+2. Receive 429 response
+3. Verify Retry-After header format and value","Retry-After header:
+- Present in 429 response
+- Contains integer value (seconds)
+- Reasonable value (e.g., 60 seconds)
+- Not negative or zero",429,"Assert status code = 429
+Assert Retry-After header exists
+const retryAfter = parseInt(Retry-After header)
+Assert Number.isInteger(retryAfter)
+Assert retryAfter > 0
+Assert retryAfter <= 3600 (reasonable upper limit)"
+TC_GOP_055,GET Occurrence Priorities - Verify Server Response on Different Environments,"Verify API endpoint works across all documented server environments","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Access to Production, Staging, and Local servers","1. Set Authorization header with valid Bearer token
+2. Send GET request to Production: https://api.pcms.oneadvanced.com/v1/diary/occurrence-priorities
+3. Send GET request to Staging: https://api-staging.pcms.oneadvanced.com/v1/diary/occurrence-priorities
+4. Send GET request to Local: https://localhost:7186/v1/diary/occurrence-priorities
+5. Verify all responses","All environments return:
+- Status: 200
+- Valid response structure
+- Consistent data format (data may differ)",200,"For each environment:
+  Assert status code = 200
+  Assert response.data is array
+  Assert response.total is number
+  Assert response structure is consistent"
+TC_GOP_056,GET Occurrence Priorities - Verify Content-Type Response Header,"Verify that response always includes Content-Type header set to application/json","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify Content-Type response header","Response includes:
+- Content-Type header present
+- Value: 'application/json' or 'application/json; charset=utf-8'
+- Consistent for all successful responses",200,"Assert status code = 200
+Assert Content-Type header exists
+Assert Content-Type header contains 'application/json'
+Assert response is valid JSON"
+TC_GOP_057,GET Occurrence Priorities - Verify JSON Response is Well-Formed,"Verify that API returns well-formed, parseable JSON in response body","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Parse response body as JSON
+4. Verify no parsing errors","Response body:
+- Valid JSON format
+- No syntax errors
+- Successfully parseable
+- Contains expected structure",200,"Assert status code = 200
+Assert response body can be parsed as JSON (no parse error)
+Assert parsed response is object
+Assert response.data and response.total exist"
+TC_GOP_058,GET Occurrence Priorities - Verify Related Endpoints Information,"Verify that the endpoint data can be used with related diary endpoints","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Related endpoints available (POST /v1/diary/appointments, POST /v1/diary/tasks)","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Extract opCode value from response
+4. Document compatibility with related endpoints","Response provides:
+- opCode values that can be used in:
+  * POST /v1/diary/appointments (occPriority field)
+  * POST /v1/diary/tasks (occPriority field)
+- Related endpoints: GET /v1/diary/occurrence-statuses, GET /v1/diary/booking-types",200,"Assert status code = 200
+Assert response.data.length > 0
+const sampleOpCode = response.data[0].opCode
+Assert typeof sampleOpCode = 'string'
+Assert sampleOpCode.length > 0
+// Document opCode can be used in related POST endpoints"
+TC_GOP_059,GET Occurrence Priorities - Verify NULL Values Not Returned,"Verify that response does not contain null values for required fields","1. User has valid JWT Bearer token
+2. User has ManageDiary permission
+3. User has PCMS license
+4. Priorities configured in system","1. Set Authorization header with valid Bearer token
+2. Send GET request to /v1/diary/occurrence-priorities
+3. Verify no required fields contain null","Response does not contain null for:
+- opCode (string)
+- opDescription (string)
+- opShortDescription (string)
+- isDefault (boolean)
+- opSortOrder (integer)",200,"Assert status code = 200
+For each priority in response.data:
+  Assert priority.opCode !== null
+  Assert priority.opDescription !== null
+  Assert priority.opShortDescription !== null
+  Assert priority.isDefault !== null
+  Assert priority.opSortOrder !== null"
+TC_GOP_060,GET Occurrence Priorities - Verify Bearer Token Case Sensitivity,"Verify that 'Bearer' keyword in Authorization header is case-sensitive","1. User has valid JWT token
+2. Different case variations of 'Bearer'","1. Test with 'bearer' (lowercase)
+2. Send GET request to /v1/diary/occurrence-priorities with Authorization: bearer <token>
+3. Test with 'BEARER' (uppercase)
+4. Send GET request with Authorization: BEARER <token>
+5. Verify responses","Expected behavior:
+- 'Bearer' (proper case) works: 200
+- 'bearer' (lowercase) may fail: 401
+- 'BEARER' (uppercase) may fail: 401
+- RFC 7235 specifies case-sensitivity",401 or 200,"Test lowercase 'bearer':
+  Assert status code (document behavior)
+Test uppercase 'BEARER':
+  Assert status code (document behavior)
+Only 'Bearer' should return 200"

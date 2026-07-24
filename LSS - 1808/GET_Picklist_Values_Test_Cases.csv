@@ -1,0 +1,1069 @@
+Test Case ID,Test Case Name,Test Summary,Pre-Requisites,Test Steps,Expected Result,Expected Status Code,Automation Assertion
+TC_PLV_001,Get picklist values with valid picklistDefinitionId and default parameters,"Verify that the API returns picklist values successfully when a valid picklistDefinitionId is provided with default query parameters (isActive=true, offset=0, limit=20)","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists in the system
+4. At least one active picklist value exists for the given picklistDefinitionId","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}
+4. Do not pass any query parameters (use defaults)","1. API returns 200 OK
+2. Response body contains 'data' array with picklist values
+3. Response body contains 'pagination' object
+4. Each picklist value contains: id, picklistDefinition (id and name), value, displayOrder, isActive=true, isDefault, createdAt, createdBy
+5. Maximum 20 records returned
+6. All returned values have isActive=true",200,"Assert status code == 200
+Assert response.body.data is array
+Assert response.body.pagination exists
+Assert response.body.data.length <= 20
+For each item in data: Assert item.isActive == true
+Assert item.id is UUID
+Assert item.picklistDefinition.id matches path parameter"
+TC_PLV_002,Get picklist values with valid picklistDefinitionId and isActive=false,"Verify that the API returns only inactive picklist values when isActive=false is passed","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. At least one inactive picklist value exists for the given picklistDefinitionId","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?isActive=false","1. API returns 200 OK
+2. Response contains data array
+3. All returned picklist values have isActive=false
+4. Response contains pagination object",200,"Assert status code == 200
+Assert response.body.data is array
+For each item in data: Assert item.isActive == false
+Assert response.body.pagination exists"
+TC_PLV_003,Get picklist values with valid picklistDefinitionId and isActive=true explicitly,"Verify that the API returns only active picklist values when isActive=true is explicitly passed","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. At least one active picklist value exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?isActive=true","1. API returns 200 OK
+2. Response contains data array
+3. All returned picklist values have isActive=true
+4. Response contains pagination object",200,"Assert status code == 200
+Assert response.body.data is array
+For each item in data: Assert item.isActive == true
+Assert response.body.pagination exists"
+TC_PLV_004,Get picklist values with offset=0 and limit=1,"Verify pagination works correctly with minimum limit value","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. At least one picklist value exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?offset=0&limit=1","1. API returns 200 OK
+2. Response contains exactly 1 or fewer records in data array
+3. Pagination object reflects offset=0 and limit=1",200,"Assert status code == 200
+Assert response.body.data.length <= 1
+Assert response.body.pagination exists
+Assert response.body.pagination shows correct offset and limit"
+TC_PLV_005,Get picklist values with offset=0 and limit=100,"Verify pagination works correctly with maximum limit value","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Picklist values exist in the system","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?offset=0&limit=100","1. API returns 200 OK
+2. Response contains maximum 100 records in data array
+3. Pagination object reflects offset=0 and limit=100",200,"Assert status code == 200
+Assert response.body.data.length <= 100
+Assert response.body.pagination exists
+Assert pagination reflects correct values"
+TC_PLV_006,Get picklist values with limit=101 (exceeds maximum),"Verify API validation for limit parameter exceeding maximum allowed value","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?limit=101","1. API returns 400 Bad Request
+2. Response contains problem details explaining limit exceeds maximum value",400,"Assert status code == 400
+Assert response.body contains error details
+Assert error message indicates limit validation failure"
+TC_PLV_007,Get picklist values with limit=0 (below minimum),"Verify API validation for limit parameter below minimum allowed value","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?limit=0","1. API returns 400 Bad Request
+2. Response contains problem details explaining limit is below minimum value",400,"Assert status code == 400
+Assert response.body contains error details
+Assert error message indicates limit validation failure"
+TC_PLV_008,Get picklist values with negative limit value,"Verify API validation for negative limit parameter","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?limit=-1","1. API returns 400 Bad Request
+2. Response contains problem details explaining limit must be positive",400,"Assert status code == 400
+Assert response.body contains error details
+Assert error message indicates limit validation failure"
+TC_PLV_009,Get picklist values with offset=0,"Verify pagination with minimum offset value","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Multiple picklist values exist","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?offset=0&limit=10","1. API returns 200 OK
+2. Response contains first 10 records starting from beginning
+3. Pagination object reflects offset=0",200,"Assert status code == 200
+Assert response.body.data exists
+Assert response.body.pagination.offset == 0 (if returned)
+Assert data array length <= 10"
+TC_PLV_010,Get picklist values with offset=1000000000 (maximum),"Verify pagination with maximum offset value","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?offset=1000000000&limit=10","1. API returns 200 OK
+2. Response contains empty data array (as offset exceeds available records)
+3. Pagination object exists",200,"Assert status code == 200
+Assert response.body.data is array
+Assert response.body.data.length == 0
+Assert response.body.pagination exists"
+TC_PLV_011,Get picklist values with offset=1000000001 (exceeds maximum),"Verify API validation for offset exceeding maximum allowed value","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?offset=1000000001","1. API returns 400 Bad Request
+2. Response contains problem details explaining offset exceeds maximum value",400,"Assert status code == 400
+Assert response.body contains error details
+Assert error message indicates offset validation failure"
+TC_PLV_012,Get picklist values with negative offset,"Verify API validation for negative offset value","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?offset=-1","1. API returns 400 Bad Request
+2. Response contains problem details explaining offset must be non-negative",400,"Assert status code == 400
+Assert response.body contains error details
+Assert error message indicates offset validation failure"
+TC_PLV_013,Get picklist values with offset=10 and limit=5,"Verify pagination with offset and limit combination","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. At least 15 picklist values exist","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?offset=10&limit=5","1. API returns 200 OK
+2. Response contains up to 5 records starting from 11th record
+3. Pagination shows offset=10",200,"Assert status code == 200
+Assert response.body.data.length <= 5
+Assert response.body.pagination exists
+Verify records are different from offset=0 query"
+TC_PLV_014,Get picklist values with invalid picklistDefinitionId format (not UUID),"Verify API validation for invalid UUID format in path parameter","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/invalid-uuid-format","1. API returns 400 Bad Request
+2. Response contains problem details explaining picklistDefinitionId must be valid UUID format
+3. Error message references BR-PLV-FILTER-001",400,"Assert status code == 400
+Assert response.body contains error details
+Assert error message indicates UUID validation failure"
+TC_PLV_015,Get picklist values with non-existent picklistDefinitionId (valid UUID format),"Verify API returns 404 when picklistDefinitionId does not exist in the workplace","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Use a valid UUID that does not exist in the system (e.g., 00000000-0000-0000-0000-000000000000)","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/00000000-0000-0000-0000-000000000000","1. API returns 404 Not Found
+2. Response contains problem details explaining picklistDefinitionId does not exist
+3. Error message references BR-PLV-FILTER-002",404,"Assert status code == 404
+Assert response.body contains error details
+Assert error message indicates resource not found"
+TC_PLV_016,Get picklist values with invalid workplaceRef,"Verify API validation for invalid workplaceRef","1. Valid OAuth 2.0 token
+2. Valid picklistDefinitionId exists
+3. Use invalid workplaceRef","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/invalid-workplace/picklist-values/{valid_picklistDefinitionId}","1. API returns 404 Not Found or 403 Forbidden
+2. Response contains problem details explaining workplace not found or access denied",404 or 403,"Assert status code in [403, 404]
+Assert response.body contains error details
+Assert error indicates workplace issue"
+TC_PLV_017,Get picklist values with empty workplaceRef,"Verify API validation when workplaceRef is empty","1. Valid OAuth 2.0 token
+2. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces//picklist-values/{valid_picklistDefinitionId}","1. API returns 404 Not Found or 400 Bad Request
+2. Response contains problem details",400 or 404,"Assert status code in [400, 404]
+Assert response.body contains error details"
+TC_PLV_018,Get picklist values with workplaceRef exceeding max length (51 characters),"Verify API validation for workplaceRef exceeding maximum length","1. Valid OAuth 2.0 token
+2. Valid picklistDefinitionId exists
+3. WorkplaceRef with 51 characters","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/{51_character_workplace}/picklist-values/{valid_picklistDefinitionId}","1. API returns 400 Bad Request
+2. Response contains problem details explaining workplaceRef exceeds max length",400,"Assert status code == 400
+Assert response.body contains error details
+Assert error indicates length validation failure"
+TC_PLV_019,Get picklist values with invalid isActive parameter (non-boolean),"Verify API validation for invalid isActive parameter value","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?isActive=invalid","1. API returns 400 Bad Request
+2. Response contains problem details explaining isActive must be boolean",400,"Assert status code == 400
+Assert response.body contains error details
+Assert error indicates type validation failure for isActive"
+TC_PLV_020,Get picklist values with non-numeric limit parameter,"Verify API validation for non-numeric limit value","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?limit=abc","1. API returns 400 Bad Request
+2. Response contains problem details explaining limit must be numeric",400,"Assert status code == 400
+Assert response.body contains error details
+Assert error indicates type validation failure"
+TC_PLV_021,Get picklist values with non-numeric offset parameter,"Verify API validation for non-numeric offset value","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?offset=xyz","1. API returns 400 Bad Request
+2. Response contains problem details explaining offset must be numeric",400,"Assert status code == 400
+Assert response.body contains error details
+Assert error indicates type validation failure"
+TC_PLV_022,Get picklist values with decimal limit value,"Verify API validation for decimal limit parameter","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?limit=10.5","1. API returns 400 Bad Request (or API may truncate to integer)
+2. If rejected, response contains problem details",400 or 200,"Assert status code in [200, 400]
+If 400: Assert error details
+If 200: Verify data returned"
+TC_PLV_023,Get picklist values with decimal offset value,"Verify API validation for decimal offset parameter","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?offset=5.7","1. API returns 400 Bad Request (or API may truncate to integer)
+2. If rejected, response contains problem details",400 or 200,"Assert status code in [200, 400]
+If 400: Assert error details
+If 200: Verify data returned"
+TC_PLV_024,Get picklist values without authentication token,"Verify API returns 401 when no authentication token is provided","1. Valid workplaceRef = partner-nfotrack-uat
+2. Valid picklistDefinitionId exists
+3. No OAuth token provided","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Remove Authorization header
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 401 Unauthorized
+2. Response contains problem details explaining authentication is required",401,"Assert status code == 401
+Assert response.body contains error details
+Assert error indicates authentication failure"
+TC_PLV_025,Get picklist values with invalid/expired authentication token,"Verify API returns 401 when authentication token is invalid or expired","1. Valid workplaceRef = partner-nfotrack-uat
+2. Valid picklistDefinitionId exists
+3. Use invalid or expired OAuth token","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization header with invalid/expired token
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 401 Unauthorized
+2. Response contains problem details explaining token is invalid or expired",401,"Assert status code == 401
+Assert response.body contains error details
+Assert error indicates token validation failure"
+TC_PLV_026,Get picklist values with insufficient permissions,"Verify API returns 403 when user has valid token but insufficient permissions","1. Valid OAuth 2.0 token with insufficient permissions
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization with token having insufficient permissions
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 403 Forbidden
+2. Response contains problem details explaining insufficient permissions",403,"Assert status code == 403
+Assert response.body contains error details
+Assert error indicates permission issue"
+TC_PLV_027,Get picklist values when no values exist for the picklistDefinitionId,"Verify API returns empty data array when no picklist values exist for valid picklistDefinitionId","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists but has no picklist values","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{picklistDefinitionId_with_no_values}","1. API returns 200 OK
+2. Response contains empty data array []
+3. Pagination object exists with totalCount=0",200,"Assert status code == 200
+Assert response.body.data is array
+Assert response.body.data.length == 0
+Assert response.body.pagination exists
+Assert pagination.totalCount == 0"
+TC_PLV_028,Get picklist values with unsupported HTTP method POST,"Verify API returns 405 Method Not Allowed when POST is used on GET endpoint","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send POST request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 405 Method Not Allowed
+2. Response contains problem details or error message
+3. Allow header may indicate supported methods",405,"Assert status code == 405
+Assert response indicates method not allowed
+Check if Allow header is present"
+TC_PLV_029,Get picklist values with unsupported HTTP method PUT,"Verify API returns 405 Method Not Allowed when PUT is used on GET endpoint","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send PUT request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 405 Method Not Allowed
+2. Response contains problem details or error message
+3. Allow header may indicate supported methods",405,"Assert status code == 405
+Assert response indicates method not allowed
+Check if Allow header is present"
+TC_PLV_030,Get picklist values with unsupported HTTP method DELETE,"Verify API returns 405 Method Not Allowed when DELETE is used on GET endpoint","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send DELETE request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 405 Method Not Allowed
+2. Response contains problem details or error message
+3. Allow header may indicate supported methods",405,"Assert status code == 405
+Assert response indicates method not allowed
+Check if Allow header is present"
+TC_PLV_031,Get picklist values with unsupported HTTP method PATCH,"Verify API returns 405 Method Not Allowed when PATCH is used on GET endpoint","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send PATCH request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 405 Method Not Allowed
+2. Response contains problem details or error message
+3. Allow header may indicate supported methods",405,"Assert status code == 405
+Assert response indicates method not allowed
+Check if Allow header is present"
+TC_PLV_032,Get picklist values with multiple query parameters (all valid),"Verify API works correctly with all query parameters provided","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Picklist values exist","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?isActive=true&offset=5&limit=15","1. API returns 200 OK
+2. Response contains up to 15 active picklist values starting from 6th record
+3. All values have isActive=true
+4. Pagination object reflects offset=5 and limit=15",200,"Assert status code == 200
+Assert response.body.data.length <= 15
+For each item: Assert item.isActive == true
+Assert response.body.pagination exists"
+TC_PLV_033,Get picklist values with special characters in workplaceRef,"Verify API handles special characters in workplaceRef","1. Valid OAuth 2.0 token
+2. WorkplaceRef containing special characters (if allowed)
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/{workplaceRef_with_special_chars}/picklist-values/{valid_picklistDefinitionId}","1. API returns appropriate status (200 if workplace exists, 404 if not, 400 if invalid format)
+2. Response is consistent with API design",200 or 400 or 404,"Assert status code in [200, 400, 404]
+If 200: Verify data structure
+If 400/404: Verify error details"
+TC_PLV_034,Get picklist values with SQL injection attempt in picklistDefinitionId,"Verify API is protected against SQL injection in path parameter","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/3fa85f64-5717-4562-b3fc-2c963f66afa6' OR '1'='1","1. API returns 400 Bad Request (invalid UUID format)
+2. No SQL error exposed
+3. API does not process malicious input",400,"Assert status code == 400
+Assert no SQL error in response
+Assert error message indicates format validation"
+TC_PLV_035,Get picklist values with XSS attempt in query parameters,"Verify API is protected against XSS in query parameters","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?isActive=<script>alert('xss')</script>","1. API returns 400 Bad Request
+2. Malicious script is not executed
+3. Response is sanitized",400,"Assert status code == 400
+Assert no script execution
+Assert error indicates type validation failure"
+TC_PLV_036,Get picklist values with duplicate query parameters,"Verify API behavior when duplicate query parameters are provided","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?limit=10&limit=20","1. API uses first value, last value, or returns error (depends on implementation)
+2. Response is predictable and documented",200 or 400,"Assert status code in [200, 400]
+If 200: Verify which limit value is used
+If 400: Verify error details"
+TC_PLV_037,Get picklist values response structure validation,"Verify complete response structure matches API specification","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. At least one picklist value exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK
+2. Response contains data array with picklist value objects
+3. Each object has: id (UUID), picklistDefinition (id, name), value, label (nullable), parentPicklistValueId (nullable), displayOrder, isActive, isDefault, createdAt, createdBy
+4. Response contains pagination object",200,"Assert status code == 200
+Assert response.body.data is array
+For each item:
+  Assert item.id is UUID
+  Assert item.picklistDefinition.id is UUID
+  Assert item.picklistDefinition.name is string
+  Assert item.value is string
+  Assert item.displayOrder is integer
+  Assert item.isActive is boolean
+  Assert item.isDefault is boolean
+  Assert item.createdAt is ISO date
+  Assert item.createdBy is string
+Assert response.body.pagination exists"
+TC_PLV_038,Get picklist values with Accept header application/json,"Verify API returns JSON response when Accept header is set to application/json","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Set Accept header: application/json
+4. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK
+2. Content-Type header is application/json
+3. Response body is valid JSON",200,"Assert status code == 200
+Assert Content-Type contains 'application/json'
+Assert response body is valid JSON"
+TC_PLV_039,Get picklist values with unsupported Accept header,"Verify API behavior with unsupported Accept header","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Set Accept header: text/xml
+4. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 406 Not Acceptable or 200 with JSON (depending on implementation)
+2. If 406, response explains supported media types",200 or 406,"Assert status code in [200, 406]
+If 406: Assert error indicates unsupported media type
+If 200: Verify JSON response"
+TC_PLV_040,Get picklist values with case sensitivity in boolean parameter,"Verify API handles case variations in isActive parameter","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?isActive=True (capital T)","1. API returns 200 OK (if case-insensitive) or 400 Bad Request (if case-sensitive)
+2. Behavior is consistent",200 or 400,"Assert status code in [200, 400]
+If 200: Verify correct data filtering
+If 400: Verify error details"
+TC_PLV_041,Get picklist values and verify response time is acceptable,"Verify API response time is within acceptable performance threshold","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. At least one picklist value exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Record start time
+4. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}
+5. Record end time","1. API returns 200 OK
+2. Response time is less than acceptable threshold (e.g., 3 seconds)
+3. Response data is complete",200,"Assert status code == 200
+Assert response time < 3000ms (or defined SLA)
+Assert response.body.data exists"
+TC_PLV_042,Get picklist values with very long valid UUID in picklistDefinitionId,"Verify API handles standard UUID format correctly (36 characters)","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Standard UUID format (8-4-4-4-12)","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request with proper UUID format to /workplaces/partner-nfotrack-uat/picklist-values/12345678-1234-1234-1234-123456789012","1. API returns 200 OK (if exists) or 404 Not Found (if doesn't exist)
+2. No format validation error",200 or 404,"Assert status code in [200, 404]
+If 200: Verify data structure
+If 404: Verify error indicates resource not found, not format issue"
+TC_PLV_043,Get picklist values to verify rate limiting (429 Too Many Requests),"Verify API implements rate limiting to prevent abuse","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Make multiple rapid requests exceeding rate limit","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send multiple rapid GET requests to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId} exceeding rate limit
+4. Monitor response status","1. After threshold, API returns 429 Too Many Requests
+2. Response contains Retry-After header or similar rate limit information
+3. Error message explains rate limit exceeded",429,"Assert status code == 429 (after exceeding limit)
+Assert response contains rate limit information
+Assert Retry-After header exists (if applicable)"
+TC_PLV_044,Get picklist values to verify server error handling (500 Internal Server Error),"Verify API returns appropriate 500 error when server encounters internal error","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Simulate internal server error condition (if possible in test environment)","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Trigger condition that causes internal server error
+4. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 500 Internal Server Error
+2. Response contains problem details without exposing sensitive system information
+3. Error is logged on server side",500,"Assert status code == 500
+Assert response contains generic error message
+Assert no sensitive system info exposed
+Assert no stack traces in response"
+TC_PLV_045,Get picklist values with URL encoding in workplaceRef,"Verify API handles URL-encoded characters in workplaceRef","1. Valid OAuth 2.0 token
+2. WorkplaceRef with special characters that need URL encoding
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner%2Dnfotrack%2Duat/picklist-values/{valid_picklistDefinitionId} (URL encoded)","1. API correctly decodes and processes the workplaceRef
+2. Returns 200 OK if workplace exists, 404 if not
+3. No encoding issues in response",200 or 404,"Assert status code in [200, 404]
+If 200: Verify correct data returned
+If 404: Verify appropriate error message"
+TC_PLV_046,Get picklist values with trailing slash in URL,"Verify API behavior when URL has trailing slash","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}/ (with trailing slash)","1. API handles gracefully - either redirects or processes correctly
+2. Returns 200 OK or 301/308 redirect
+3. No 404 error due to trailing slash",200 or 301 or 308 or 404,"Assert status code in [200, 301, 308] (404 acceptable if API is strict)
+Verify consistent behavior"
+TC_PLV_047,Get picklist values with missing required path parameter picklistDefinitionId,"Verify API returns error when required path parameter is missing","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/ (no picklistDefinitionId)","1. API returns 404 Not Found or 400 Bad Request
+2. Error indicates missing required path parameter",404 or 400,"Assert status code in [400, 404]
+Assert error message indicates missing path parameter"
+TC_PLV_048,Get picklist values and verify CORS headers,"Verify API returns appropriate CORS headers for cross-origin requests","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Send request from different origin (if applicable)","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Set Origin header in request
+4. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK
+2. Response includes appropriate CORS headers (Access-Control-Allow-Origin, etc.)
+3. CORS policy is properly configured",200,"Assert status code == 200
+Assert Access-Control-Allow-Origin header exists
+Assert CORS headers are properly set"
+TC_PLV_049,Get picklist values with extremely large offset value (boundary test),"Verify API handles extremely large but valid offset value","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?offset=999999999","1. API returns 200 OK
+2. Response contains empty data array (offset exceeds available records)
+3. Pagination object indicates correct offset value
+4. No performance issues or timeout",200,"Assert status code == 200
+Assert response.body.data is array
+Assert response.body.data.length == 0
+Assert no timeout error
+Assert response time is acceptable"
+TC_PLV_050,Get picklist values without query parameters (test default values),"Verify API applies correct default values when query parameters are not provided","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Multiple active picklist values exist","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId} (no query params)","1. API returns 200 OK
+2. API applies default values: isActive=true, offset=0, limit=20
+3. Response contains up to 20 active picklist values starting from beginning
+4. All returned values have isActive=true",200,"Assert status code == 200
+Assert response.body.data.length <= 20
+For each item: Assert item.isActive == true
+Assert pagination reflects defaults (if shown)"2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. At least one picklist value that has been modified exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK
+2. Response contains data array
+3. For modified picklist values, modifiedAt field is present with ISO date-time format
+4. For unmodified values, modifiedAt may be null or absent",200,"Assert status code == 200
+Assert response.body.data is array
+For each modified item: Assert item.modifiedAt is ISO date or null
+If modifiedAt exists: Assert it's later than createdAt"
+TC_PLV_052,Get picklist values and verify modifiedBy field in response,"Verify that modifiedBy field is included in response when picklist value has been modified","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. At least one picklist value that has been modified exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK
+2. Response contains data array
+3. For modified picklist values, modifiedBy field is present with string value (max 100 chars)
+4. For unmodified values, modifiedBy may be null or absent",200,"Assert status code == 200
+Assert response.body.data is array
+For each modified item: Assert item.modifiedBy is string or null
+If modifiedBy exists: Assert maxLength <= 100"
+TC_PLV_053,Get picklist values and verify value field max length (100 characters),"Verify that value field in response contains maximum 100 characters as per specification","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Picklist values exist with varying lengths","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK
+2. Response contains data array
+3. Each picklist value's 'value' field is maximum 100 characters
+4. All data is properly formatted",200,"Assert status code == 200
+Assert response.body.data is array
+For each item: Assert item.value.length <= 100
+Assert item.value is string"
+TC_PLV_054,Get picklist values and verify label field (nullable and max length 200),"Verify that label field can be null and has maximum 200 characters as per specification","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Picklist values exist with and without labels","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK
+2. Response contains data array
+3. Label field can be null or a string with maximum 200 characters
+4. Nullable field is properly handled",200,"Assert status code == 200
+Assert response.body.data is array
+For each item: Assert item.label is null OR (string with length <= 200)"
+TC_PLV_055,Get picklist values and verify parentPicklistValueId field (nullable UUID),"Verify that parentPicklistValueId field is nullable and in UUID format for hierarchical picklists","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Picklist values exist, some with parent relationship","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK
+2. Response contains data array
+3. parentPicklistValueId field can be null or a valid UUID
+4. For hierarchical picklist values, parentPicklistValueId is a valid UUID",200,"Assert status code == 200
+Assert response.body.data is array
+For each item: Assert item.parentPicklistValueId is null OR valid UUID format"
+TC_PLV_056,Get picklist values and verify displayOrder field is integer,"Verify that displayOrder field contains integer values as per specification","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Multiple picklist values exist with different display orders","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK
+2. Response contains data array
+3. Each picklist value has displayOrder as an integer
+4. DisplayOrder is properly formatted and used for ordering",200,"Assert status code == 200
+Assert response.body.data is array
+For each item: Assert item.displayOrder is integer
+Assert item.displayOrder >= 0"
+TC_PLV_057,Get picklist values and verify isDefault field is boolean,"Verify that isDefault field contains boolean values indicating default picklist value","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Picklist values exist with at least one default value","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK
+2. Response contains data array
+3. Each picklist value has isDefault as boolean
+4. At most one value should have isDefault=true",200,"Assert status code == 200
+Assert response.body.data is array
+For each item: Assert item.isDefault is boolean
+Assert count of isDefault=true is 0 or 1"
+TC_PLV_058,Get picklist values and verify createdBy field max length (100 characters),"Verify that createdBy field contains maximum 100 characters as per specification","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Picklist values exist","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK
+2. Response contains data array
+3. Each picklist value's createdBy field is maximum 100 characters
+4. Field is properly formatted string",200,"Assert status code == 200
+Assert response.body.data is array
+For each item: Assert item.createdBy is string
+Assert item.createdBy.length <= 100"
+TC_PLV_059,Get picklist values and verify pagination object contains offset,"Verify that pagination object in response contains offset field with correct value","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Picklist values exist","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?offset=10&limit=5","1. API returns 200 OK
+2. Response contains pagination object
+3. Pagination object has offset field with integer value
+4. Offset value matches the request parameter (10)",200,"Assert status code == 200
+Assert response.body.pagination exists
+Assert response.body.pagination.offset is integer
+Assert response.body.pagination.offset == 10 (requested value)"
+TC_PLV_060,Get picklist values and verify pagination object contains limit,"Verify that pagination object in response contains limit field with correct value","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Picklist values exist","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?offset=0&limit=15","1. API returns 200 OK
+2. Response contains pagination object
+3. Pagination object has limit field with integer value
+4. Limit value matches the request parameter (15)",200,"Assert status code == 200
+Assert response.body.pagination exists
+Assert response.body.pagination.limit is integer
+Assert response.body.pagination.limit == 15 (requested value)"
+TC_PLV_061,Get picklist values and verify pagination object contains totalResultCount,"Verify that pagination object in response contains totalResultCount field with total number of records","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Known number of picklist values exist","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK
+2. Response contains pagination object
+3. Pagination object has totalResultCount field with integer value
+4. totalResultCount represents total records matching the filter (regardless of limit)",200,"Assert status code == 200
+Assert response.body.pagination exists
+Assert response.body.pagination.totalResultCount is integer
+Assert totalResultCount >= data array length"
+TC_PLV_062,Get picklist values and verify response when only one picklist value exists,"Verify API handles scenario when exactly one picklist value exists","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Exactly one picklist value exists for this definition","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK
+2. Response data array contains exactly 1 element
+3. Pagination totalResultCount shows 1
+4. All fields are properly populated",200,"Assert status code == 200
+Assert response.body.data.length == 1
+Assert response.body.pagination.totalResultCount == 1
+Assert data[0] has all required fields"
+TC_PLV_063,Get picklist values with limit greater than total available records,"Verify API behavior when limit exceeds total available picklist values","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Total picklist values less than requested limit (e.g., 5 values exist)","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?limit=50","1. API returns 200 OK
+2. Response data array contains all available records (e.g., 5)
+3. Does not return error even though limit > available records
+4. Pagination shows actual count returned",200,"Assert status code == 200
+Assert response.body.data.length == total available records
+Assert no error occurs
+Assert pagination.totalResultCount matches actual total"
+TC_PLV_064,Get picklist values and verify sorting/ordering by displayOrder,"Verify that picklist values are returned in order based on displayOrder field","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Multiple picklist values with different displayOrder values exist","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?limit=50","1. API returns 200 OK
+2. Response data array contains picklist values
+3. Values are ordered by displayOrder (ascending)
+4. displayOrder values are in sequential order",200,"Assert status code == 200
+Assert response.body.data is array
+For i from 0 to data.length-2:
+  Assert data[i].displayOrder <= data[i+1].displayOrder"
+TC_PLV_065,Get picklist values for hierarchical picklist (with parent-child relationships),"Verify API returns hierarchical picklist values with proper parent-child relationships","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId for hierarchical picklist exists
+4. Picklist values with parent-child relationships exist","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{hierarchical_picklistDefinitionId}","1. API returns 200 OK
+2. Response contains both parent and child picklist values
+3. Child values have valid parentPicklistValueId matching parent id
+4. Parent values have parentPicklistValueId as null",200,"Assert status code == 200
+Assert response.body.data is array
+For items with parentPicklistValueId:
+  Assert parent ID exists in the same result set OR in database
+For parent items: Assert parentPicklistValueId is null"
+TC_PLV_066,Get picklist values with Content-Type validation in response,"Verify that response Content-Type header is application/json","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}
+4. Check response headers","1. API returns 200 OK
+2. Response Content-Type header is 'application/json' or 'application/json; charset=utf-8'
+3. Response body is valid JSON",200,"Assert status code == 200
+Assert response headers contain 'Content-Type'
+Assert Content-Type includes 'application/json'
+Assert response body is parseable JSON"
+TC_PLV_067,Get picklist values with special UUID formats (uppercase vs lowercase),"Verify API handles UUID in both uppercase and lowercase formats","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId in uppercase format","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/3FA85F64-5717-4562-B3FC-2C963F66AFA6 (uppercase UUID)","1. API returns 200 OK or 404 Not Found (based on existence)
+2. UUID case sensitivity is handled consistently
+3. API accepts both uppercase and lowercase UUIDs",200 or 404,"Assert status code in [200, 404]
+Verify API handles UUID case consistently
+If 200: Verify data returned correctly"
+TC_PLV_068,Get picklist values and verify required fields are non-null in response,"Verify that all required fields (id, picklistDefinition, value, displayOrder, isActive, isDefault, createdAt, createdBy) are non-null","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. At least one picklist value exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK
+2. Response contains data array
+3. All required fields are present and non-null in each picklist value object
+4. Schema compliance is maintained",200,"Assert status code == 200
+Assert response.body.data is array
+For each item:
+  Assert item.id is not null
+  Assert item.picklistDefinition is not null
+  Assert item.value is not null
+  Assert item.displayOrder is not null
+  Assert item.isActive is not null
+  Assert item.isDefault is not null
+  Assert item.createdAt is not null
+  Assert item.createdBy is not null"
+TC_PLV_069,Get picklist values and verify picklistDefinition object structure,"Verify that picklistDefinition nested object contains id and name as per SimpleReferenceDto","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. At least one picklist value exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK
+2. Each picklist value contains picklistDefinition object
+3. picklistDefinition has 'id' (UUID) and 'name' (string) fields
+4. picklistDefinition.id matches the path parameter",200,"Assert status code == 200
+Assert response.body.data is array
+For each item:
+  Assert item.picklistDefinition is object
+  Assert item.picklistDefinition.id is UUID
+  Assert item.picklistDefinition.name is string
+  Assert item.picklistDefinition.id == picklistDefinitionId from path"
+TC_PLV_070,Get picklist values with mixed active and inactive values using no filter,"Verify that when isActive filter is not provided, only active values are returned by default","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Both active and inactive picklist values exist","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId} (no isActive parameter)","1. API returns 200 OK
+2. Response contains only active picklist values (isActive=true)
+3. Default behavior filters to active values only
+4. Inactive values are not included",200,"Assert status code == 200
+Assert response.body.data is array
+For each item: Assert item.isActive == true
+Assert no inactive values in response"
+TC_PLV_071,Get picklist values with offset equal to total count,"Verify API behavior when offset equals the total number of records","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Known total count of picklist values (e.g., 10 values exist)","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?offset=10 (if 10 total values)","1. API returns 200 OK
+2. Response data array is empty
+3. Pagination totalResultCount shows total available records
+4. No error occurs",200,"Assert status code == 200
+Assert response.body.data.length == 0
+Assert response.body.pagination.totalResultCount == 10
+Assert no error"
+TC_PLV_072,Get picklist values with offset slightly less than total count,"Verify API returns remaining records when offset is near the end of result set","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Known total count of picklist values (e.g., 25 values exist)","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?offset=22&limit=10","1. API returns 200 OK
+2. Response data array contains remaining records (3 values if 25 total)
+3. Pagination reflects correct offset and totalResultCount
+4. Partial page is returned correctly",200,"Assert status code == 200
+Assert response.body.data.length == (totalCount - offset)
+Assert response.body.pagination.offset == 22
+Assert response.body.pagination.totalResultCount >= 25"
+TC_PLV_073,Get picklist values and verify createdAt is in ISO 8601 date-time format,"Verify that createdAt field follows ISO 8601 date-time format (YYYY-MM-DDTHH:mm:ssZ)","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. At least one picklist value exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK
+2. Response contains data array
+3. Each picklist value's createdAt field is in ISO 8601 format
+4. Format is parseable as date-time",200,"Assert status code == 200
+Assert response.body.data is array
+For each item:
+  Assert item.createdAt matches ISO 8601 format
+  Assert item.createdAt is parseable as date-time"
+TC_PLV_074,Get picklist values with zero query parameter for offset,"Verify that offset=0 is explicitly handled correctly (not treated as missing)","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Multiple picklist values exist","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?offset=0","1. API returns 200 OK
+2. Response returns records from the beginning
+3. offset=0 is treated same as default behavior
+4. No validation error occurs",200,"Assert status code == 200
+Assert response.body.data exists
+Assert records start from beginning
+Assert no error for explicit offset=0"
+TC_PLV_075,Get picklist values with empty string for query parameters,"Verify API validation when query parameters are provided as empty strings","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?offset=&limit=","1. API returns 400 Bad Request or applies defaults
+2. Empty string parameters are handled appropriately
+3. Error message explains validation failure if rejected",400 or 200,"Assert status code in [200, 400]
+If 400: Assert error message about parameter validation
+If 200: Verify default values are applied"
+TC_PLV_076,Get picklist values with Business Rule BR-PLV-FILTER-001 validation,"Verify that BR-PLV-FILTER-001 is enforced (picklistDefinitionId must be valid GUID format)","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/not-a-valid-guid","1. API returns 400 Bad Request
+2. Error response references BR-PLV-FILTER-001
+3. Error message explains GUID format requirement",400,"Assert status code == 400
+Assert response.body contains error details
+Assert error references BR-PLV-FILTER-001
+Assert error explains GUID validation failure"
+TC_PLV_077,Get picklist values with Business Rule BR-PLV-FILTER-002 validation,"Verify that BR-PLV-FILTER-002 is enforced (Returns 404 if picklistDefinitionId does not exist in workplace)","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid UUID format that doesn't exist in system","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/12345678-1234-1234-1234-123456789999","1. API returns 404 Not Found
+2. Error response references BR-PLV-FILTER-002
+3. Error message explains that picklistDefinitionId does not exist",404,"Assert status code == 404
+Assert response.body contains error details
+Assert error references BR-PLV-FILTER-002
+Assert error explains resource not found"
+TC_PLV_078,Get picklist values and verify no additional undocumented fields in response,"Verify that response contains only documented fields and no extra fields","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. At least one picklist value exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK
+2. Response structure matches OpenAPI specification exactly
+3. No undocumented fields are present
+4. Schema compliance is maintained",200,"Assert status code == 200
+For each item in data:
+  Verify only documented fields exist (id, picklistDefinition, value, label, parentPicklistValueId, displayOrder, isActive, isDefault, createdAt, createdBy, modifiedAt, modifiedBy)
+  Assert no extra fields"
+TC_PLV_079,Get picklist values with query parameter name case sensitivity,"Verify API handles query parameter names with different cases (isActive vs isactive vs ISACTIVE)","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?ISACTIVE=false","1. API returns 200 or 400 based on case sensitivity implementation
+2. Behavior is consistent with API design
+3. If case-insensitive, parameter works correctly",200 or 400,"Assert status code in [200, 400]
+If 200: Verify case-insensitive handling works
+If 400: Verify error message about unknown parameter"
+TC_PLV_080,Get picklist values with unknown/invalid query parameters,"Verify API behavior when unknown query parameters are provided","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?unknownParam=test&anotherParam=value","1. API returns 200 OK or 400 Bad Request
+2. If 200, unknown parameters are ignored
+3. If 400, error explains invalid parameters",200 or 400,"Assert status code in [200, 400]
+If 200: Verify unknown params are ignored and valid data returned
+If 400: Verify error explains unknown parameters"
+2. Valid picklistDefinitionId exists
+3. WorkplaceRef with 1 character (e.g., ""A"")","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/A/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK (if workplace exists) or 404 Not Found (if doesn't exist)
+2. MinLength constraint (1) is satisfied
+3. No validation error for length
+4. Request is processed correctly",200 or 404,"Assert status code in [200, 404]
+If 200: Verify data structure is valid
+If 404: Verify error indicates workplace not found
+Assert no minLength validation error"
+TC_PLV_082,WorkplaceRef with exactly 50 characters (maximum boundary),"Verify API handles workplaceRef with exactly 50 characters (maximum allowed length)","1. Valid OAuth 2.0 token
+2. Valid picklistDefinitionId exists
+3. WorkplaceRef with exactly 50 characters","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Create a 50-character workplaceRef string
+4. Send GET request to /workplaces/{50_char_workplaceRef}/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK (if workplace exists) or 404 Not Found (if doesn't exist)
+2. MaxLength constraint (50) is satisfied
+3. No validation error for length
+4. Request is processed correctly",200 or 404,"Assert status code in [200, 404]
+If 200: Verify data structure is valid
+If 404: Verify error indicates workplace not found
+Assert no maxLength validation error"
+TC_PLV_083,WorkplaceRef with leading and trailing spaces,"Verify API behavior when workplaceRef contains leading/trailing whitespace","1. Valid OAuth 2.0 token
+2. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/ partner-nfotrack-uat /picklist-values/{valid_picklistDefinitionId} (with spaces)","1. API either trims spaces and processes correctly (200/404) OR returns 400 Bad Request
+2. Behavior is consistent and documented
+3. If trimmed: matches workplace without spaces
+4. If rejected: error message explains whitespace issue",200 or 400 or 404,"Assert status code in [200, 400, 404]
+If 200/404: Verify spaces were trimmed
+If 400: Verify error about invalid format
+Document actual API behavior"
+TC_PLV_084,isActive parameter with numeric value 0 (as false),"Verify API behavior when isActive is provided as numeric 0 instead of boolean false","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Both active and inactive picklist values exist","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?isActive=0","1. API returns 200 OK with inactive values (if 0 treated as false) OR 400 Bad Request (if strict type checking)
+2. Behavior is consistent with API design
+3. If accepted: returns only inactive values",200 or 400,"Assert status code in [200, 400]
+If 200: Verify all returned values have isActive=false
+If 400: Verify error about boolean type expected
+Document API's handling of numeric booleans"
+TC_PLV_085,isActive parameter with numeric value 1 (as true),"Verify API behavior when isActive is provided as numeric 1 instead of boolean true","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Active picklist values exist","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?isActive=1","1. API returns 200 OK with active values (if 1 treated as true) OR 400 Bad Request (if strict type checking)
+2. Behavior is consistent with API design
+3. If accepted: returns only active values",200 or 400,"Assert status code in [200, 400]
+If 200: Verify all returned values have isActive=true
+If 400: Verify error about boolean type expected
+Document API's handling of numeric booleans"
+TC_PLV_086,isActive parameter with quoted string value,"Verify API validation when isActive is provided as quoted string ""true"" or ""false""","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?isActive=""true""","1. API returns 400 Bad Request (most likely) OR 200 OK if it parses the string
+2. Error message indicates type validation failure
+3. Behavior is consistent",200 or 400,"Assert status code in [200, 400]
+If 400: Verify error about type mismatch
+If 200: Verify string was parsed correctly
+Assert behavior is documented"
+TC_PLV_087,isActive parameter with explicit null value,"Verify API behavior when isActive is provided as explicit null value (not omitted)","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?isActive=null","1. API returns 400 Bad Request OR applies default behavior (true)
+2. Error message explains validation issue if rejected
+3. If accepted: behaves as if parameter not provided",200 or 400,"Assert status code in [200, 400]
+If 200: Verify default behavior (isActive=true) applied
+If 400: Verify error about invalid value
+Document null handling behavior"
+TC_PLV_088,Limit parameter with value 99 (just below maximum),"Verify pagination works correctly with limit=99 (one less than maximum)","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. At least 99 picklist values exist","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?limit=99","1. API returns 200 OK
+2. Response contains up to 99 records (not 100)
+3. Pagination object shows limit=99
+4. No validation error",200,"Assert status code == 200
+Assert response.body.data.length <= 99
+Assert response.body.pagination.limit == 99
+Assert no maxLength validation error"
+TC_PLV_089,Request without Accept header,"Verify API defaults to application/json when no Accept header is provided","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Remove or don't set Accept header
+4. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK
+2. Response Content-Type is application/json by default
+3. Response body is valid JSON
+4. No media type negotiation error",200,"Assert status code == 200
+Assert Content-Type header contains 'application/json'
+Assert response body is valid JSON
+Verify default behavior works"
+TC_PLV_090,Request with Accept header wildcard (*/*),"Verify API handles Accept: */* wildcard and returns JSON","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Set Accept header: */*
+4. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK
+2. Response Content-Type is application/json
+3. Wildcard Accept header is handled gracefully
+4. Response body is valid JSON",200,"Assert status code == 200
+Assert Content-Type header contains 'application/json'
+Assert response body is valid JSON
+Verify wildcard handling"
+TC_PLV_091,Verify exactly 20 records returned with default limit,"Verify that exactly 20 records are returned when limit is not specified and more than 20 exist","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. At least 25 active picklist values exist for this definition","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Ensure test data has 25+ active values
+4. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId} (no limit parameter)","1. API returns 200 OK
+2. Response data array contains exactly 20 records (default limit)
+3. Pagination totalResultCount shows total available (25+)
+4. Default limit behavior is correct",200,"Assert status code == 200
+Assert response.body.data.length == 20
+Assert response.body.pagination.totalResultCount >= 25
+Assert response.body.pagination.limit == 20
+Verify default limit is enforced"
+TC_PLV_092,Verify empty response when filter matches no records,"Verify proper empty response structure when isActive filter returns no matching records","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Only active values exist (no inactive values)","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Ensure only active values exist for test picklistDefinitionId
+4. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?isActive=false","1. API returns 200 OK
+2. Response data array is empty []
+3. Pagination object exists with totalResultCount=0
+4. Response structure is consistent even when empty",200,"Assert status code == 200
+Assert response.body.data is array
+Assert response.body.data.length == 0
+Assert response.body.pagination exists
+Assert response.body.pagination.totalResultCount == 0"
+TC_PLV_093,Validate 400 error response follows RFC 7807 Problem Details format,"Verify that 400 Bad Request responses conform to RFC 7807 Problem Details specification","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request with invalid parameter to trigger 400: /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?limit=abc","1. API returns 400 Bad Request
+2. Response contains RFC 7807 fields: type, title, status, detail
+3. Content-Type is application/problem+json or application/json
+4. Error structure is consistent and helpful",400,"Assert status code == 400
+Assert response.body.type exists (URI reference)
+Assert response.body.title exists (short summary)
+Assert response.body.status == 400
+Assert response.body.detail exists (explanation)
+Verify RFC 7807 compliance"
+TC_PLV_094,Validate 404 error response structure and message,"Verify that 404 Not Found responses have proper structure and helpful error messages","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Non-existent picklistDefinitionId (valid UUID format)","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/12345678-1234-1234-1234-123456789999","1. API returns 404 Not Found
+2. Response contains helpful error message explaining resource not found
+3. Error follows Problem Details format
+4. Error references BR-PLV-FILTER-002",404,"Assert status code == 404
+Assert response.body.status == 404
+Assert response.body.detail contains helpful message
+Assert error references that picklistDefinitionId doesn't exist
+Verify BR-PLV-FILTER-002 compliance"
+TC_PLV_095,WorkplaceRef with numbers only,"Verify API handles workplaceRef containing only numeric characters","1. Valid OAuth 2.0 token
+2. Valid picklistDefinitionId exists
+3. WorkplaceRef with numbers only (e.g., ""123456"")","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/123456/picklist-values/{valid_picklistDefinitionId}","1. API returns 200 OK (if workplace exists) or 404 Not Found (if doesn't exist)
+2. Numeric workplaceRef is valid as it's a string
+3. No validation error for format
+4. minLength and maxLength constraints are checked",200 or 404,"Assert status code in [200, 404]
+If 200: Verify data structure is valid
+If 404: Verify error indicates workplace not found
+Assert numeric string is accepted as valid workplaceRef"
+TC_PLV_096,WorkplaceRef with mixed case sensitivity,"Verify API handles case sensitivity for workplaceRef (mixed uppercase and lowercase)","1. Valid OAuth 2.0 token
+2. Valid picklistDefinitionId exists
+3. Original workplaceRef: partner-nfotrack-uat","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/Partner-Nfotrack-Uat/picklist-values/{valid_picklistDefinitionId} (mixed case)","1. API returns 200 OK (if case-insensitive) or 404 Not Found (if case-sensitive)
+2. Case sensitivity behavior is consistent
+3. If case-insensitive: matches regardless of case
+4. If case-sensitive: requires exact match",200 or 404,"Assert status code in [200, 404]
+Document case sensitivity behavior
+If 200: API is case-insensitive
+If 404: API is case-sensitive
+Verify consistency across multiple tests"
+TC_PLV_097,Multiple isActive parameters with conflicting values,"Verify API behavior when multiple isActive query parameters are provided with different values","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Both active and inactive values exist","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}?isActive=true&isActive=false","1. API returns 200 OK or 400 Bad Request
+2. If 200: Uses first occurrence, last occurrence, or implementation-specific behavior
+3. If 400: Error explains duplicate parameters not allowed
+4. Behavior is consistent and predictable",200 or 400,"Assert status code in [200, 400]
+If 200: Document which value is used (first/last)
+If 400: Verify error about duplicate parameters
+Test consistency across multiple requests"
+TC_PLV_098,Verify all returned picklist values belong to requested picklistDefinitionId,"Verify data consistency - ensure no data leakage from other picklist definitions","1. Valid OAuth 2.0 token
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists
+4. Multiple different picklist definitions exist in database","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner-nfotrack-uat/picklist-values/{specific_picklistDefinitionId}
+4. Check all returned picklistDefinition.id values","1. API returns 200 OK
+2. Every returned picklist value has picklistDefinition.id matching the path parameter
+3. No data from other picklist definitions is included
+4. Data isolation is maintained",200,"Assert status code == 200
+For each item in response.body.data:
+  Assert item.picklistDefinition.id == picklistDefinitionId from path
+Assert no data leakage
+Verify data isolation"
+TC_PLV_099,WorkplaceRef with consecutive hyphens,"Verify API handles workplaceRef with multiple consecutive hyphens","1. Valid OAuth 2.0 token
+2. Valid picklistDefinitionId exists
+3. WorkplaceRef with consecutive hyphens","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Set Authorization: Inherit auth from parent
+3. Send GET request to /workplaces/partner--nfotrack--uat/picklist-values/{valid_picklistDefinitionId} (double hyphens)","1. API returns 200 OK (if workplace exists), 404 Not Found (if doesn't exist), or 400 Bad Request (if format invalid)
+2. Consecutive hyphens handling is consistent
+3. Validation follows workplaceRef format rules",200 or 400 or 404,"Assert status code in [200, 400, 404]
+If 200/404: Consecutive hyphens accepted
+If 400: Verify error about invalid format
+Document handling of consecutive special characters"
+TC_PLV_100,Compare 401 Unauthorized vs 403 Forbidden error responses,"Verify clear distinction between 401 (not authenticated) and 403 (authenticated but not authorized) errors","1. Two OAuth tokens: one invalid, one valid but with insufficient permissions
+2. Valid workplaceRef = partner-nfotrack-uat
+3. Valid picklistDefinitionId exists","1. Set Base URL: https://apim.oneadvanced.io/legal/udf/v1
+2. Test A: Send request with no/invalid token to /workplaces/partner-nfotrack-uat/picklist-values/{valid_picklistDefinitionId}
+3. Test B: Send request with valid token but insufficient permissions","Test A:
+1. Returns 401 Unauthorized
+2. Error message indicates authentication required/failed
+
+Test B:
+1. Returns 403 Forbidden
+2. Error message indicates insufficient permissions/access denied",401 for Test A / 403 for Test B,"Test A:
+  Assert status code == 401
+  Assert error indicates authentication issue
+Test B:
+  Assert status code == 403
+  Assert error indicates authorization issue
+Verify clear distinction in error messages"

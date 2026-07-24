@@ -1,0 +1,2128 @@
+{
+	"info": {
+		"_postman_id": "9f4a2d1c-7b63-4e8a-c5d0-3b2e9a6f1c85",
+		"name": "PCMS - Search Time Entries API (LSS-1302)",
+		"description": "Comprehensive test collection for POST /v1/time-entries/search endpoint. This collection includes positive, negative, boundary, and edge case scenarios for API automation testing using Newman.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "12345678"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{bearerToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "Positive Test Cases",
+			"item": [
+				{
+					"name": "TC_STE_001 - Search by Fee Earner ID - Valid Request",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has valid structure\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('data');",
+									"    pm.expect(jsonData).to.have.property('totals');",
+									"    pm.expect(jsonData).to.have.property('pagination');",
+									"});",
+									"",
+									"pm.test(\"Data is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"});",
+									"",
+									"pm.test(\"Totals object has required fields\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.totals).to.have.property('totalTime');",
+									"    pm.expect(jsonData.totals).to.have.property('totalCost');",
+									"    pm.expect(jsonData.totals).to.have.property('totalCharge');",
+									"});",
+									"",
+									"pm.test(\"Pagination object has required fields\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination).to.have.property('offset');",
+									"    pm.expect(jsonData.pagination).to.have.property('limit');",
+									"    pm.expect(jsonData.pagination).to.have.property('totalResultCount');",
+									"    pm.expect(jsonData.pagination).to.have.property('hasMore');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\",\n  \"dateFrom\": \"2026-01-01T00:00:00Z\",\n  \"dateTo\": \"2026-06-30T23:59:59Z\",\n  \"status\": \"All\",\n  \"chargeableType\": \"Both\",\n  \"includeReversals\": false\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_002 - Search by Matter ID - Valid Request",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has data, totals, and pagination\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('data');",
+									"    pm.expect(jsonData).to.have.property('totals');",
+									"    pm.expect(jsonData).to.have.property('pagination');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"matterId\": \"{{validMatterId}}\",\n  \"dateFrom\": \"2026-01-01T00:00:00Z\",\n  \"dateTo\": \"2026-06-30T23:59:59Z\",\n  \"status\": \"All\",\n  \"chargeableType\": \"Both\",\n  \"includeReversals\": false\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_003 - Search by Both Fee Earner and Matter ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"All entries match both feeEarnerId and matterId\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data.length > 0) {",
+									"        jsonData.data.forEach(function(entry) {",
+									"            pm.expect(entry.feeEarner.id).to.eql(pm.environment.get('validFeeEarnerId'));",
+									"            pm.expect(entry.matter.id).to.eql(pm.environment.get('validMatterId'));",
+									"        });",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\",\n  \"matterId\": \"{{validMatterId}}\",\n  \"dateFrom\": \"2026-01-01T00:00:00Z\",\n  \"dateTo\": \"2026-06-30T23:59:59Z\",\n  \"status\": \"Unposted\",\n  \"chargeableType\": \"Both\",\n  \"includeReversals\": false\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_004 - Search with Status Filter - Posted",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"All entries have status Posted\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data.length > 0) {",
+									"        jsonData.data.forEach(function(entry) {",
+									"            pm.expect(entry.status).to.eql('Posted');",
+									"            pm.expect(entry.postedDate).to.not.be.null;",
+									"        });",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\",\n  \"status\": \"Posted\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_005 - Search with Status Filter - Unposted",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"All entries have status Unposted\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data.length > 0) {",
+									"        jsonData.data.forEach(function(entry) {",
+									"            pm.expect(entry.status).to.eql('Unposted');",
+									"        });",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\",\n  \"status\": \"Unposted\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_006 - Search with Status Filter - Unallocated",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"All entries have status Unallocated\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data.length > 0) {",
+									"        jsonData.data.forEach(function(entry) {",
+									"            pm.expect(entry.status).to.eql('Unallocated');",
+									"            pm.expect(entry.matter).to.be.null;",
+									"        });",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\",\n  \"status\": \"Unallocated\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_007 - Search with ChargeableType - Chargeable Only",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"All entries are chargeable\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data.length > 0) {",
+									"        jsonData.data.forEach(function(entry) {",
+									"            pm.expect(entry.charge).to.be.above(0);",
+									"        });",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\",\n  \"chargeableType\": \"Chargeable\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_008 - Search with ChargeableType - NonChargeable Only",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"All entries are non-chargeable\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data.length > 0) {",
+									"        jsonData.data.forEach(function(entry) {",
+									"            pm.expect(entry.charge).to.eql(0);",
+									"        });",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\",\n  \"chargeableType\": \"NonChargeable\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Pagination Tests",
+			"item": [
+				{
+					"name": "TC_STE_011 - Pagination - Default Values",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Default pagination values applied\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.offset).to.eql(0);",
+									"    pm.expect(jsonData.pagination.limit).to.eql(20);",
+									"    pm.expect(jsonData.data.length).to.be.at.most(20);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_012 - Pagination - Custom offset and limit",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Custom pagination values applied\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.offset).to.eql(10);",
+									"    pm.expect(jsonData.pagination.limit).to.eql(5);",
+									"    pm.expect(jsonData.data.length).to.be.at.most(5);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search?offset=10&limit=5",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "10"
+								},
+								{
+									"key": "limit",
+									"value": "5"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_013 - Pagination - Minimum Limit (limit=1)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Minimum limit applied\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.limit).to.eql(1);",
+									"    pm.expect(jsonData.data.length).to.be.at.most(1);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search?limit=1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "1"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_014 - Pagination - Maximum Limit (limit=100)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Maximum limit applied\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination.limit).to.eql(100);",
+									"    pm.expect(jsonData.data.length).to.be.at.most(100);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search?limit=100",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "100"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_017 - Pagination - hasMore Flag True",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"hasMore flag logic validation\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.pagination.totalResultCount > (jsonData.pagination.offset + jsonData.pagination.limit)) {",
+									"        pm.expect(jsonData.pagination.hasMore).to.be.true;",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search?offset=0&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_025 - Totals Aggregation Across All Pages",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Totals should be consistent across pages\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    ",
+									"    // Store totals in environment for comparison",
+									"    if (!pm.environment.get('page1Totals')) {",
+									"        pm.environment.set('page1Totals', JSON.stringify(jsonData.totals));",
+									"    } else {",
+									"        var page1Totals = JSON.parse(pm.environment.get('page1Totals'));",
+									"        pm.expect(jsonData.totals.totalTime).to.eql(page1Totals.totalTime);",
+									"        pm.expect(jsonData.totals.totalCost).to.eql(page1Totals.totalCost);",
+									"        pm.expect(jsonData.totals.totalCharge).to.eql(page1Totals.totalCharge);",
+									"        pm.environment.unset('page1Totals'); // Clean up",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search?offset=10&limit=10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "10"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Negative Test Cases - Validation Errors",
+			"item": [
+				{
+					"name": "TC_STE_027 - Missing Both feeEarnerId and matterId",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Error response follows RFC 7807\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('status');",
+									"    pm.expect(jsonData).to.have.property('title');",
+									"    pm.expect(jsonData.status).to.eql(400);",
+									"    pm.expect(jsonData.title).to.eql('Bad Request');",
+									"});",
+									"",
+									"pm.test(\"Error detail mentions required fields\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.detail).to.include('feeEarnerId');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"dateFrom\": \"2026-01-01T00:00:00Z\",\n  \"status\": \"All\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_028 - Invalid Date Range - dateFrom After dateTo",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Error detail mentions date range\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.detail).to.include('Date from');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\",\n  \"dateFrom\": \"2026-06-30T23:59:59Z\",\n  \"dateTo\": \"2026-01-01T00:00:00Z\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_029 - Invalid offset - Negative Value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Error response is RFC 7807 compliant\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('status');",
+									"    pm.expect(jsonData.status).to.eql(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search?offset=-1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							],
+							"query": [
+								{
+									"key": "offset",
+									"value": "-1"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_031 - Invalid limit - Zero Value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Error indicates limit validation failure\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.eql(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search?limit=0",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "0"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_033 - Invalid limit - Exceeds Maximum (>100)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Error indicates limit exceeds maximum\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.eql(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search?limit=101",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "101"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_038 - Invalid feeEarnerId - Invalid UUID Format",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Error mentions UUID validation\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.eql(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"invalid-uuid-format\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_040 - Invalid feeEarnerId - Empty GUID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Error indicates non-empty GUID required\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.eql(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"00000000-0000-0000-0000-000000000000\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_044 - Invalid status - Invalid Enum Value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Error mentions status validation\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.detail).to.include('status');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\",\n  \"status\": \"InvalidStatus\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_045 - Invalid chargeableType - Invalid Enum Value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Error mentions chargeableType validation\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.detail).to.include('chargeableType');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\",\n  \"chargeableType\": \"InvalidType\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Negative Test Cases - Authentication & Authorization",
+			"item": [
+				{
+					"name": "TC_STE_047 - Missing Authorization Header",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test(\"Error response indicates unauthorized\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.eql(401);",
+									"    pm.expect(jsonData.title).to.eql('Unauthorised');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_048 - Invalid JWT Token - Malformed",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test(\"Error indicates invalid authentication\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.eql(401);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "invalid.token.here",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_051 - Integrator Role - 403 Forbidden",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"",
+									"pm.test(\"Error indicates Integrators not allowed\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.eql(403);",
+									"    pm.expect(jsonData.title).to.eql('Forbidden');",
+									"    pm.expect(jsonData.detail).to.include('Integrators');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{integratorToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Negative Test Cases - Content Type",
+			"item": [
+				{
+					"name": "TC_STE_052 - Unsupported Media Type - No Content-Type",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 415\", function () {",
+									"    pm.response.to.have.status(415);",
+									"});",
+									"",
+									"pm.test(\"Error indicates unsupported media type\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.eql(415);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_053 - Unsupported Media Type - application/xml",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 415\", function () {",
+									"    pm.response.to.have.status(415);",
+									"});",
+									"",
+									"pm.test(\"Error response is problem+json\", function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('problem+json');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/xml"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Negative Test Cases - HTTP Methods",
+			"item": [
+				{
+					"name": "TC_STE_066 - Unsupported HTTP Method - GET",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 405\", function () {",
+									"    pm.response.to.have.status(405);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_067 - Unsupported HTTP Method - PUT",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 405\", function () {",
+									"    pm.response.to.have.status(405);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_068 - Unsupported HTTP Method - DELETE",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 405\", function () {",
+									"    pm.response.to.have.status(405);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Response Validation Tests",
+			"item": [
+				{
+					"name": "TC_STE_024 - Response Structure - Verify All Required Fields",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has all required top-level fields\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('data');",
+									"    pm.expect(jsonData).to.have.property('totals');",
+									"    pm.expect(jsonData).to.have.property('pagination');",
+									"});",
+									"",
+									"pm.test(\"Each time entry has required fields\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data.length > 0) {",
+									"        var entry = jsonData.data[0];",
+									"        pm.expect(entry).to.have.property('timeId');",
+									"        pm.expect(entry).to.have.property('status');",
+									"        pm.expect(entry).to.have.property('timeDate');",
+									"        pm.expect(entry).to.have.property('timeElapsed');",
+									"        pm.expect(entry).to.have.property('units');",
+									"        pm.expect(entry).to.have.property('minutesPerUnit');",
+									"        pm.expect(entry).to.have.property('cost');",
+									"        pm.expect(entry).to.have.property('charge');",
+									"    }",
+									"});",
+									"",
+									"pm.test(\"Totals has required fields\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.totals).to.have.property('totalTime');",
+									"    pm.expect(jsonData.totals).to.have.property('totalCost');",
+									"    pm.expect(jsonData.totals).to.have.property('totalCharge');",
+									"});",
+									"",
+									"pm.test(\"Pagination has required fields\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.pagination).to.have.property('offset');",
+									"    pm.expect(jsonData.pagination).to.have.property('limit');",
+									"    pm.expect(jsonData.pagination).to.have.property('totalResultCount');",
+									"    pm.expect(jsonData.pagination).to.have.property('hasMore');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_090 - UUID Format Validation in Response",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;",
+									"",
+									"pm.test(\"All UUID fields are in valid format\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data.length > 0) {",
+									"        jsonData.data.forEach(function(entry) {",
+									"            pm.expect(entry.timeId).to.match(uuidPattern);",
+									"            if (entry.feeEarner) {",
+									"                pm.expect(entry.feeEarner.id).to.match(uuidPattern);",
+									"            }",
+									"            if (entry.matter) {",
+									"                pm.expect(entry.matter.id).to.match(uuidPattern);",
+									"            }",
+									"        });",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_091 - ISO 8601 Date Format in Response",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const iso8601Pattern = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z?$/;",
+									"",
+									"pm.test(\"All date fields are in ISO 8601 format\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data.length > 0) {",
+									"        jsonData.data.forEach(function(entry) {",
+									"            pm.expect(entry.timeDate).to.match(iso8601Pattern);",
+									"            if (entry.startTime) {",
+									"                pm.expect(entry.startTime).to.match(iso8601Pattern);",
+									"            }",
+									"            if (entry.endTime) {",
+									"                pm.expect(entry.endTime).to.match(iso8601Pattern);",
+									"            }",
+									"        });",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_099 - Nested Object - FeeEarnerDto Structure",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"FeeEarner object has required fields\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data.length > 0 && jsonData.data[0].feeEarner) {",
+									"        var feeEarner = jsonData.data[0].feeEarner;",
+									"        pm.expect(feeEarner).to.have.property('id');",
+									"        pm.expect(feeEarner).to.have.property('reference');",
+									"        pm.expect(feeEarner).to.have.property('name');",
+									"        pm.expect(feeEarner.id).to.be.a('string');",
+									"        pm.expect(feeEarner.reference).to.be.a('string');",
+									"        pm.expect(feeEarner.name).to.be.a('string');",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_081 - Response Content-Type Validation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Content-Type is application/json\", function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_082 - Error Response Content-Type Validation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Content-Type is application/problem+json\", function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('problem+json');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Edge Cases & Business Logic",
+			"item": [
+				{
+					"name": "TC_STE_026 - Empty Result Set - Valid Request",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Empty result set returns correct structure\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.be.an('array').that.is.empty;",
+									"    pm.expect(jsonData.totals.totalTime).to.eql(0);",
+									"    pm.expect(jsonData.totals.totalCost).to.eql(0);",
+									"    pm.expect(jsonData.totals.totalCharge).to.eql(0);",
+									"    pm.expect(jsonData.pagination.totalResultCount).to.eql(0);",
+									"    pm.expect(jsonData.pagination.hasMore).to.be.false;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\",\n  \"dateFrom\": \"2020-01-01T00:00:00Z\",\n  \"dateTo\": \"2020-01-31T23:59:59Z\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_070 - Non-Existent feeEarnerId",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Non-existent ID returns empty result\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.be.an('array').that.is.empty;",
+									"    pm.expect(jsonData.pagination.totalResultCount).to.eql(0);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"ffffffff-ffff-ffff-ffff-ffffffffffff\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC_STE_116 - Units Calculation Consistency",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Units calculation is consistent\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data.length > 0) {",
+									"        jsonData.data.forEach(function(entry) {",
+									"            if (entry.minutesPerUnit > 0) {",
+									"                var calculatedUnits = Math.ceil(entry.timeElapsed / entry.minutesPerUnit);",
+									"                pm.expect(Math.abs(entry.units - calculatedUnits)).to.be.at.most(1);",
+									"            }",
+									"        });",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"feeEarnerId\": \"{{validFeeEarnerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/time-entries/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"time-entries",
+								"search"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://{{tenant}}.pcms.oneadvancedlegal.com",
+			"type": "string"
+		}
+	]
+}

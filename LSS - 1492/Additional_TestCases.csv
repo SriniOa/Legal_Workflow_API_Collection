@@ -1,0 +1,295 @@
+TC_STE_096,Request Body - Missing Required Body,Verify 400 error when request body is missing entirely,"1. Valid JWT Bearer token available
+2. Test tenant URL configured","1. Set Authorization header with valid Bearer token
+2. Set Content-Type header to 'application/json'
+3. Send POST request to /v1/time-entries/search with NO request body","Response returns 400 status code with RFC 7807 problem details indicating request body is required",400,"Assert.assertEquals(statusCode, 400)
+Assert.assertEquals(response.status, 400)"
+TC_STE_097,Invalid User Context - 401 Error,Verify 401 error when user context is invalid despite valid token,"1. Valid JWT token with invalid user context
+2. Test tenant URL configured","1. Set Authorization header with Bearer token having invalid user context
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}","Response returns 401 status code with RFC 7807 problem details indicating invalid user context",401,"Assert.assertEquals(statusCode, 401)
+Assert.assertEquals(response.status, 401)"
+TC_STE_098,Tenant Variable - Invalid Tenant URL,Verify appropriate error when tenant identifier is invalid,"1. Valid JWT Bearer token available
+2. Invalid tenant identifier in URL","1. Set Authorization header with valid Bearer token
+2. Send POST request to https://invalid-tenant.pcms.oneadvancedlegal.com/v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}","Response returns appropriate error (401/404/500) indicating invalid tenant",401 or 404 or 500,"Assert.assertTrue(statusCode == 401 || statusCode == 404 || statusCode == 500)"
+TC_STE_099,Nested Object Validation - FeeEarnerDto Structure,Verify feeEarner nested object contains required fields in response,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with time entries","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}
+4. Examine feeEarner object in response","Response returns 200 status code with feeEarner object containing required fields: id (UUID), reference (string), name (string)",200,"Assert.assertEquals(statusCode, 200)
+response.data.forEach(entry -> {
+  Assert.assertNotNull(entry.feeEarner.id)
+  Assert.assertNotNull(entry.feeEarner.reference)
+  Assert.assertNotNull(entry.feeEarner.name)
+})"
+TC_STE_100,Nested Object Validation - MatterDto Structure,Verify matter nested object contains required fields in response,"1. Valid JWT Bearer token available
+2. Valid matterId exists with allocated time entries","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""matterId"": ""b2c3d4e5-f6a7-8901-bcde-f12345678901"", ""status"": ""Posted""}
+4. Examine matter object in response","Response returns 200 status code with matter object containing required fields: id (UUID), reference (string), description (nullable string)",200,"Assert.assertEquals(statusCode, 200)
+response.data.forEach(entry -> {
+  if (entry.matter != null) {
+    Assert.assertNotNull(entry.matter.id)
+    Assert.assertNotNull(entry.matter.reference)
+  }
+})"
+TC_STE_101,Nested Object Validation - TimeTypeDto Structure,Verify timeType nested object contains required fields in response,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with time entries","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}
+4. Examine timeType object in response","Response returns 200 status code with timeType object containing required fields: id (UUID), code (string), description (nullable string)",200,"Assert.assertEquals(statusCode, 200)
+response.data.forEach(entry -> {
+  if (entry.timeType != null) {
+    Assert.assertNotNull(entry.timeType.id)
+    Assert.assertNotNull(entry.timeType.code)
+  }
+})"
+TC_STE_102,Nested Object Validation - BillingCodeDto Structure,Verify billingCode nested object contains required fields with integer ID,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with time entries having billing codes","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}
+4. Examine billingCode object in response","Response returns 200 status code with billingCode object containing required fields: id (int32), code (string)",200,"Assert.assertEquals(statusCode, 200)
+response.data.forEach(entry -> {
+  if (entry.billingCode != null) {
+    Assert.assertTrue(entry.billingCode.id instanceof Integer)
+    Assert.assertNotNull(entry.billingCode.code)
+  }
+})"
+TC_STE_103,Nested Object Validation - DepartmentDto Structure,Verify department nested object contains required int32 ID field,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with allocated time entries having department info","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890"", ""status"": ""Posted""}
+4. Examine department object in response","Response returns 200 status code with department object containing required fields: id (int32), name (nullable string)",200,"Assert.assertEquals(statusCode, 200)
+response.data.forEach(entry -> {
+  if (entry.department != null) {
+    Assert.assertTrue(entry.department.id instanceof Integer)
+  }
+})"
+TC_STE_104,Nested Object Validation - UserDto Structure,Verify recordedBy user nested object contains required fields,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with time entries","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}
+4. Examine recordedBy object in response","Response returns 200 status code with recordedBy object containing required fields: id (int32), name (nullable string)",200,"Assert.assertEquals(statusCode, 200)
+response.data.forEach(entry -> {
+  if (entry.recordedBy != null) {
+    Assert.assertTrue(entry.recordedBy.id instanceof Integer)
+  }
+})"
+TC_STE_105,Optional Fields - startTime and endTime,Verify optional startTime and endTime fields are nullable and in ISO 8601 format when present,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with time entries having startTime and endTime","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}
+4. Examine startTime and endTime fields in response","Response returns 200 status code with startTime and endTime as null or valid ISO 8601 date-time format",200,"Assert.assertEquals(statusCode, 200)
+response.data.forEach(entry -> {
+  if (entry.startTime != null) Assert.assertTrue(entry.startTime.matches(iso8601Pattern))
+  if (entry.endTime != null) Assert.assertTrue(entry.endTime.matches(iso8601Pattern))
+})"
+TC_STE_106,Response Field - clientName Validation,Verify clientName field is populated for allocated entries and null for unallocated,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with both allocated and unallocated entries","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search with status=All
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890"", ""status"": ""All""}
+4. Compare clientName in allocated vs unallocated entries","Response returns 200 status code with clientName populated (not null) for allocated entries and null for unallocated entries",200,"Assert.assertEquals(statusCode, 200)
+response.data.forEach(entry -> {
+  if (entry.status.equals(""Unallocated"")) {
+    Assert.assertNull(entry.clientName)
+  }
+})"
+TC_STE_107,Response Field - workType Validation,Verify workType field is populated for allocated entries and null for unallocated,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with both allocated and unallocated entries","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search with status=All
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890"", ""status"": ""All""}
+4. Compare workType in allocated vs unallocated entries","Response returns 200 status code with workType populated for allocated entries (where applicable) and null for unallocated entries",200,"Assert.assertEquals(statusCode, 200)
+response.data.forEach(entry -> {
+  if (entry.status.equals(""Unallocated"")) {
+    Assert.assertNull(entry.workType)
+  }
+})"
+TC_STE_108,Combination Filter - Status Unallocated with matterId,Verify search with status=Unallocated and matterId returns appropriate results,"1. Valid JWT Bearer token available
+2. Valid matterId exists
+3. Unallocated entries should not be associated with any matter","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""matterId"": ""b2c3d4e5-f6a7-8901-bcde-f12345678901"", ""status"": ""Unallocated""}","Response returns 200 status code with empty data array [] (logical conflict: unallocated entries cannot be filtered by matterId) or appropriate error",200,"Assert.assertEquals(statusCode, 200)
+Assert.assertTrue(response.data.isEmpty())"
+TC_STE_109,Date Boundary - Exact Millisecond Precision,Verify API handles millisecond precision in ISO 8601 date-time format,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890"", ""dateFrom"": ""2026-06-05T09:30:45.123Z"", ""dateTo"": ""2026-06-05T17:30:45.999Z""}","Response returns 200 status code with dates correctly parsed including milliseconds, results filtered correctly",200,"Assert.assertEquals(statusCode, 200)
+Assert.assertNotNull(response.data)"
+TC_STE_110,Date Format - Without Timezone (Local Time),Verify API handling when date is provided without timezone offset,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890"", ""dateFrom"": ""2026-06-01T00:00:00""}","Response returns 200 status code (accepts and interprets as UTC or server time) or 400 status code (requires timezone to be specified)",200 or 400,"Assert.assertTrue(statusCode == 200 || statusCode == 400)"
+TC_STE_111,Negative Cost Values,Verify handling of time entries with negative cost values (if applicable for reversals),"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with entries having negative cost values","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890"", ""includeReversals"": true}","Response returns 200 status code with entries potentially having negative cost/charge values for reversal entries",200,"Assert.assertEquals(statusCode, 200)
+Assert.assertNotNull(response.data)"
+TC_STE_112,Negative Charge Values,Verify handling of time entries with negative charge values (if applicable for adjustments),"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}","Response returns 200 status code with entries having non-negative or potentially negative charge values based on business rules",200,"Assert.assertEquals(statusCode, 200)
+Assert.assertNotNull(response.data)"
+TC_STE_113,Very Large Cost Values,Verify handling of very large cost values (boundary testing for double precision),"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with high-value time entries","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}
+4. Examine cost values in response","Response returns 200 status code with cost values accurately represented (e.g., 999999.99) without precision loss",200,"Assert.assertEquals(statusCode, 200)
+response.data.forEach(entry -> {
+  Assert.assertTrue(entry.cost >= 0)
+  Assert.assertNotNull(entry.cost)
+})"
+TC_STE_114,Very Large timeElapsed Values,Verify handling of very large timeElapsed values (e.g., thousands of minutes),"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with long-duration time entries","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}
+4. Examine timeElapsed values in response","Response returns 200 status code with timeElapsed values accurately represented as int32 (max ~2.1 billion)",200,"Assert.assertEquals(statusCode, 200)
+response.data.forEach(entry -> {
+  Assert.assertTrue(entry.timeElapsed >= 0)
+  Assert.assertTrue(entry.timeElapsed <= Integer.MAX_VALUE)
+})"
+TC_STE_115,Zero timeElapsed Value,Verify handling of time entries with zero minutes elapsed,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with time entries having timeElapsed=0","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}","Response returns 200 status code with entries having timeElapsed=0, units=0 (valid business scenario)",200,"Assert.assertEquals(statusCode, 200)
+response.data.forEach(entry -> {
+  if (entry.timeElapsed == 0) {
+    Assert.assertEquals(entry.units, 0)
+  }
+})"
+TC_STE_116,Units Calculation Consistency,Verify units calculation is consistent with timeElapsed and minutesPerUnit formula,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with time entries","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}
+4. Calculate and verify: units = timeElapsed / minutesPerUnit","Response returns 200 status code with units value matching the formula: units = ceil(timeElapsed / minutesPerUnit) or floor based on billing rules",200,"Assert.assertEquals(statusCode, 200)
+response.data.forEach(entry -> {
+  int calculatedUnits = entry.timeElapsed / entry.minutesPerUnit
+  Assert.assertTrue(Math.abs(entry.units - calculatedUnits) <= 1)
+})"
+TC_STE_117,Different minutesPerUnit Values,Verify time entries can have different billing unit increments (6-minute, 15-minute, etc.),"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with entries having different minutesPerUnit values","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}
+4. Examine minutesPerUnit values across entries","Response returns 200 status code with different minutesPerUnit values (e.g., 6, 10, 15, 30) based on billing configuration",200,"Assert.assertEquals(statusCode, 200)
+Assert.assertNotNull(response.data)"
+TC_STE_118,ChargeRate Object - Optional Description,Verify chargeRate object with nullable description field,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with time entries","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}
+4. Examine chargeRate object in response","Response returns 200 status code with chargeRate containing required id (UUID) and nullable description field",200,"Assert.assertEquals(statusCode, 200)
+response.data.forEach(entry -> {
+  if (entry.chargeRate != null) {
+    Assert.assertNotNull(entry.chargeRate.id)
+  }
+})"
+TC_STE_119,Branch Object - Optional Reference Field,Verify branch object with nullable reference field,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with allocated time entries","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890"", ""status"": ""Posted""}
+4. Examine branch object in response","Response returns 200 status code with branch containing required id (UUID) and nullable reference field",200,"Assert.assertEquals(statusCode, 200)
+response.data.forEach(entry -> {
+  if (entry.branch != null) {
+    Assert.assertNotNull(entry.branch.id)
+  }
+})"
+TC_STE_120,Status Enum - Verify Only Valid Values in Response,Verify status field in response only contains valid enum values,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with various types of time entries","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890"", ""status"": ""All""}
+4. Examine status field values in response","Response returns 200 status code with each entry's status being one of: Unposted, Posted, or Unallocated (valid enum values only)",200,"Assert.assertEquals(statusCode, 200)
+response.data.forEach(entry -> {
+  Assert.assertTrue(entry.status.equals(""Unposted"") || entry.status.equals(""Posted"") || entry.status.equals(""Unallocated""))
+})"
+TC_STE_121,Totals with Empty Result - Verify Zero Values,Verify totals object returns zero values when no entries match,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with no time entries in specified date range","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890"", ""dateFrom"": ""2020-01-01T00:00:00Z"", ""dateTo"": ""2020-01-31T23:59:59Z""}
+4. Examine totals object","Response returns 200 status code with totals.totalTime=0, totals.totalCost=0.00, totals.totalCharge=0.00",200,"Assert.assertEquals(statusCode, 200)
+Assert.assertEquals(response.totals.totalTime, 0)
+Assert.assertEquals(response.totals.totalCost, 0.00)
+Assert.assertEquals(response.totals.totalCharge, 0.00)"
+TC_STE_122,Totals Data Type Validation,Verify totals object fields have correct data types,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with time entries","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}
+4. Examine totals object field types","Response returns 200 status code with totals.totalTime as int32, totals.totalCost as double, totals.totalCharge as double",200,"Assert.assertEquals(statusCode, 200)
+Assert.assertTrue(response.totals.totalTime instanceof Integer)
+Assert.assertTrue(response.totals.totalCost instanceof Double)
+Assert.assertTrue(response.totals.totalCharge instanceof Double)"
+TC_STE_123,RFC 7807 Problem Details - Verify All Required Fields,Verify error responses contain all required RFC 7807 problem details fields,"1. Valid JWT Bearer token available
+2. Test scenario to trigger 400 error","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {} (trigger 400 error)
+4. Examine error response structure","Response returns 400 status code with required fields: status (integer), title (string); optional fields: type (URI), detail (string), instance (URI)",400,"Assert.assertEquals(statusCode, 400)
+Assert.assertNotNull(response.status)
+Assert.assertNotNull(response.title)
+Assert.assertTrue(response.status instanceof Integer)"
+TC_STE_124,RFC 7807 - type URI Format,Verify error response type field contains valid URI reference,"1. Valid JWT Bearer token available
+2. Test scenario to trigger error","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {}
+4. Examine type field in error response","Response returns error status code with type field as valid URI (e.g., 'https://tools.ietf.org/html/rfc7231#section-6.5.1')",400,"Assert.assertEquals(statusCode, 400)
+Assert.assertNotNull(response.type)
+Assert.assertTrue(response.type.startsWith(""https://""))"
+TC_STE_125,500 Internal Server Error Scenario,Verify 500 error response structure and content,"1. Valid JWT Bearer token available
+2. Test scenario that triggers server error (system dependent)","1. Set Authorization header with valid Bearer token
+2. Trigger 500 error scenario (implementation specific)
+3. Examine error response","Response returns 500 status code with RFC 7807 problem details: type, title='Internal Server Error', status=500, detail with support contact message",500,"Assert.assertEquals(statusCode, 500)
+Assert.assertEquals(response.status, 500)
+Assert.assertEquals(response.title, ""Internal Server Error"")"
+TC_STE_126,Special Characters in UUID Fields,Verify API rejects UUIDs with special characters,"1. Valid JWT Bearer token available
+2. Test tenant URL configured","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890!@#""}","Response returns 400 status code with RFC 7807 problem details indicating invalid UUID format",400,"Assert.assertEquals(statusCode, 400)
+Assert.assertEquals(response.status, 400)"
+TC_STE_127,Very Long String in Notes (2000 characters),Verify API correctly returns notes field with maximum 2000 characters,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with time entry having 2000 character notes","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}
+4. Find entry with maximum length notes","Response returns 200 status code with notes field containing exactly 2000 characters (or less), properly formatted",200,"Assert.assertEquals(statusCode, 200)
+response.data.forEach(entry -> {
+  if (entry.notes != null) {
+    Assert.assertTrue(entry.notes.length() <= 2000)
+  }
+})"
+TC_STE_128,Empty String vs Null in Optional Fields,Verify distinction between empty string and null values in nullable string fields,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with entries having empty vs null values","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}
+4. Examine nullable string fields","Response returns 200 status code with nullable fields as either null or non-empty string",200,"Assert.assertEquals(statusCode, 200)
+Assert.assertNotNull(response.data)"
+TC_STE_129,Response Consistency Across Multiple Identical Requests,Verify identical requests return consistent results (idempotency),"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search with identical body 3 times
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}
+4. Compare all three responses","All three requests return 200 status code with identical data, totals, and pagination (proving idempotency and consistency)",200,"Assert.assertEquals(statusCode, 200)
+Assert.assertEquals(response1.data, response2.data)
+Assert.assertEquals(response2.data, response3.data)"
+TC_STE_130,JSON Response Encoding - UTF-8 Characters,Verify API correctly handles UTF-8 encoded characters in response,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists with entries containing UTF-8 characters","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}
+4. Examine text fields for UTF-8 characters","Response returns 200 status code with UTF-8 characters correctly encoded in JSON response",200,"Assert.assertEquals(statusCode, 200)
+Assert.assertNotNull(response.data)"
+TC_STE_131,Authorization Header - Case Sensitivity,Verify Authorization header scheme case handling,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists","1. Set Authorization header with 'bearer' (lowercase) token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}","Response returns 200 status code (case-insensitive) or 401 status code (case-sensitive Bearer required)",200 or 401,"Assert.assertTrue(statusCode == 200 || statusCode == 401)"
+TC_STE_132,Query Parameter - Case Sensitivity,Verify query parameter names are case-sensitive,"1. Valid JWT Bearer token available
+2. Valid feeEarnerId exists","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search?Offset=10&Limit=5
+3. Request body: {""feeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}","Response returns 200 with default pagination values (case-sensitive) or with specified values (case-insensitive)",200,"Assert.assertEquals(statusCode, 200)"
+TC_STE_133,Request Body Field - Case Sensitivity,Verify request body field names are case-sensitive,"1. Valid JWT Bearer token available
+2. Test tenant URL configured","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""FeeEarnerId"": ""a1b2c3d4-e5f6-7890-abcd-ef1234567890""}","Response returns 400 status code indicating missing required field (case-sensitive validation)",400,"Assert.assertEquals(statusCode, 400)
+Assert.assertEquals(response.status, 400)"
+TC_STE_134,Empty String for UUID Fields,Verify API rejects empty string for UUID fields,"1. Valid JWT Bearer token available
+2. Test tenant URL configured","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": """"}","Response returns 400 status code with RFC 7807 problem details indicating invalid UUID format or missing required field",400,"Assert.assertEquals(statusCode, 400)
+Assert.assertEquals(response.status, 400)"
+TC_STE_135,Numeric String for UUID Fields,Verify API rejects numeric strings for UUID fields,"1. Valid JWT Bearer token available
+2. Test tenant URL configured","1. Set Authorization header with valid Bearer token
+2. Send POST request to /v1/time-entries/search
+3. Request body: {""feeEarnerId"": ""123456789""}","Response returns 400 status code with RFC 7807 problem details indicating invalid UUID format",400,"Assert.assertEquals(statusCode, 400)
+Assert.assertEquals(response.status, 400)"

@@ -1,0 +1,290 @@
+openapi: 3.0.0
+info:
+  title: PCMS Integration API - Diary Occurrence Priorities
+  description: API endpoints for retrieving occurrence priorities for appointments and tasks
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: api-support@oneadvanced.com
+
+servers:
+  - url: https://api.pcms.oneadvanced.com/v1
+    description: Production server
+  - url: https://api-staging.pcms.oneadvanced.com/v1
+    description: Staging server
+  - url: https://localhost:7186/v1
+    description: Local development server
+
+paths:
+  /diary/occurrence-priorities:
+    get:
+      operationId: getOccurrencePriorities
+      summary: Get occurrence priorities
+      description: |
+        Retrieves all occurrence priorities from the OccurrencePriorities table.
+
+        **Purpose:**
+        Occurrence priorities indicate the urgency or importance level of appointments and tasks.
+        Use this endpoint to populate priority dropdowns in the UI when creating or updating diary entries.
+
+        **Key Features:**
+        - Returns all active priorities ordered by display sequence (OPSortOrder)
+        - Indicates which priority is the default (used when no priority is specified)
+        - Priority codes are strings (e.g., "HIGH", "MEDIUM", "LOW"), not integers
+        - User-configurable through PCMS admin screens
+
+        **Usage:**
+        When creating appointments or tasks, clients can optionally specify an `occPriority` field
+        using the `opCode` value from this endpoint's response. If not specified or if an invalid
+        code is provided, the system uses the default priority (where isDefault=true).
+
+        **Related Endpoints:**
+        - Create appointment: POST /v1/diary/appointments (uses occPriority field)
+        - Create task: POST /v1/diary/tasks (uses occPriority field)
+        - Get statuses: GET /v1/diary/occurrence-statuses
+        - Get booking types: GET /v1/diary/booking-types
+
+      tags:
+        - Diary
+
+      security:
+        - BearerAuth: []
+
+      responses:
+        '200':
+          description: Successfully retrieved occurrence priorities
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OccurrencePrioritiesResponse'
+              examples:
+                typicalPriorities:
+                  summary: Typical priority list
+                  value:
+                    data:
+                      - opCode: "URGENT"
+                        opDescription: "Urgent Priority"
+                        opShortDescription: "Urgent"
+                        isDefault: false
+                        opSortOrder: 1
+                      - opCode: "HIGH"
+                        opDescription: "High Priority"
+                        opShortDescription: "High"
+                        isDefault: false
+                        opSortOrder: 2
+                      - opCode: "MEDIUM"
+                        opDescription: "Medium Priority"
+                        opShortDescription: "Medium"
+                        isDefault: true
+                        opSortOrder: 3
+                      - opCode: "LOW"
+                        opDescription: "Low Priority"
+                        opShortDescription: "Low"
+                        isDefault: false
+                        opSortOrder: 4
+                    total: 4
+
+                simplePriorities:
+                  summary: Simple priority list
+                  value:
+                    data:
+                      - opCode: "HIGH"
+                        opDescription: "High Priority"
+                        opShortDescription: "High"
+                        isDefault: false
+                        opSortOrder: 1
+                      - opCode: "NORMAL"
+                        opDescription: "Normal Priority"
+                        opShortDescription: "Normal"
+                        isDefault: true
+                        opSortOrder: 2
+                      - opCode: "LOW"
+                        opDescription: "Low Priority"
+                        opShortDescription: "Low"
+                        isDefault: false
+                        opSortOrder: 3
+                    total: 3
+
+                emptyResult:
+                  summary: No priorities configured
+                  value:
+                    data: []
+                    total: 0
+
+        '401':
+          description: Unauthorized - Missing or invalid authentication token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: "https://tools.ietf.org/html/rfc9110#section-15.5.2"
+                title: "Unauthorized"
+                status: 401
+                detail: "Invalid or missing authentication token."
+                traceId: "00-1234567890abcdef-fedcba0987654321-00"
+
+        '403':
+          description: Forbidden - Insufficient permissions or missing license
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingLicense:
+                  summary: Missing required license
+                  value:
+                    type: "https://tools.ietf.org/html/rfc9110#section-15.5.4"
+                    title: "Forbidden"
+                    status: 403
+                    detail: "Access denied - Missing required license: PCMS"
+                    traceId: "00-1234567890abcdef-fedcba0987654321-00"
+
+                missingPermission:
+                  summary: Missing required permission
+                  value:
+                    type: "https://tools.ietf.org/html/rfc9110#section-15.5.4"
+                    title: "Forbidden"
+                    status: 403
+                    detail: "Access denied - Missing required permission: ManageDiary"
+                    traceId: "00-1234567890abcdef-fedcba0987654321-00"
+
+        '429':
+          description: Too Many Requests - Rate limit exceeded
+          headers:
+            Retry-After:
+              description: Number of seconds to wait before retrying
+              schema:
+                type: integer
+                example: 60
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: "https://tools.ietf.org/html/rfc6585#section-4"
+                title: "Too Many Requests"
+                status: 429
+                detail: "Rate limit exceeded. Please retry after 60 seconds."
+                traceId: "00-1234567890abcdef-fedcba0987654321-00"
+
+        '500':
+          description: Internal Server Error - Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: "https://tools.ietf.org/html/rfc9110#section-15.6.1"
+                title: "Internal Server Error"
+                status: 500
+                detail: "An unexpected error occurred while processing the request."
+                traceId: "00-1234567890abcdef-fedcba0987654321-00"
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT Bearer token authentication
+
+  schemas:
+    OccurrencePrioritiesResponse:
+      type: object
+      required:
+        - data
+        - total
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/OccurrencePriorityDto'
+          description: Array of occurrence priorities ordered by display sequence
+
+        total:
+          type: integer
+          format: int32
+          description: Total count of priorities returned
+          example: 4
+
+    OccurrencePriorityDto:
+      type: object
+      required:
+        - opCode
+        - opDescription
+        - opShortDescription
+        - isDefault
+        - opSortOrder
+      properties:
+        opCode:
+          type: string
+          maxLength: 8
+          description: |
+            Priority code (primary key).
+            This is the value to use when creating appointments/tasks.
+            Common codes: "URGENT", "HIGH", "MEDIUM", "NORMAL", "LOW"
+          example: "HIGH"
+
+        opDescription:
+          type: string
+          maxLength: 50
+          description: Full priority description for display
+          example: "High Priority"
+
+        opShortDescription:
+          type: string
+          maxLength: 10
+          description: Short description for compact display (e.g., in lists or grids)
+          example: "High"
+
+        isDefault:
+          type: boolean
+          description: |
+            Indicates if this is the default priority.
+            When creating appointments/tasks, if occPriority is not specified or is invalid,
+            the system automatically uses the default priority.
+            Only one priority should have isDefault=true.
+          example: false
+
+        opSortOrder:
+          type: integer
+          format: int32
+          description: |
+            Display sort order for UI presentation.
+            Priorities are returned in ascending opSortOrder sequence.
+            Typically: Urgent(1) → High(2) → Medium(3) → Low(4)
+          example: 2
+
+    ErrorResponse:
+      type: object
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          description: URI reference identifying the problem type
+          example: "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+
+        title:
+          type: string
+          description: Short, human-readable summary of the problem
+          example: "Forbidden"
+
+        status:
+          type: integer
+          format: int32
+          description: HTTP status code
+          example: 403
+
+        detail:
+          type: string
+          description: Human-readable explanation specific to this occurrence
+          example: "Access denied - Missing required permission: ManageDiary"
+
+        traceId:
+          type: string
+          description: Unique identifier for this request (for troubleshooting)
+          example: "00-1234567890abcdef-fedcba0987654321-00"

@@ -1,0 +1,1120 @@
+Test Case ID,Test Case Name,Test Summary,Pre-Requisites,Test Steps,Expected Result,Expected Status Code,Automation Assertion
+TC_BULK_PV_001,Verify successful bulk creation of picklist values with new picklist definition,"Verify that bulk picklist values are created successfully when picklistDefinitionId is NOT provided, and new picklist definition is auto-generated","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1
+4. Auth Type: Inherit auth from parent","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""High"", ""Medium"", ""Low""]
+}","1. Response should contain picklistDefinitionId (UUID)
+2. Response should contain array of 3 picklist values with their IDs
+3. Each value should match the request (High, Medium, Low)
+4. Location header should be present with resource URI",201,"1. Assert response status code == 201
+2. Assert response.picklistDefinitionId is not null and matches UUID format
+3. Assert response.picklistValues.length == 3
+4. Assert response headers contain 'Location'
+5. Assert each picklistValue has 'id' and 'value' properties"
+TC_BULK_PV_002,Verify successful bulk creation with custom picklist definition name and description,"Verify that bulk picklist values are created with custom picklist definition name, description and dataType","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionName"": ""Priority List"",
+  ""picklistDefinitionDescription"": ""Priority levels for tasks"",
+  ""picklistDefinitionDataType"": ""String"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Critical"", ""High"", ""Medium"", ""Low""]
+}","1. Response should contain newly created picklistDefinitionId
+2. Response should contain 4 picklist values with IDs
+3. All values should be created successfully",201,"1. Assert response status code == 201
+2. Assert response.picklistDefinitionId matches UUID format
+3. Assert response.picklistValues.length == 4
+4. Assert picklistValues contain 'Critical', 'High', 'Medium', 'Low'"
+TC_BULK_PV_003,Verify successful bulk update of existing picklist definition,"Verify that existing picklist values are replaced when valid picklistDefinitionId is provided","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Pre-existing picklist definition with valid UUID (e.g., 3fa85f64-5717-4562-b3fc-2c963f66afa6)
+4. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""New Option 1"", ""New Option 2""]
+}","1. Response should contain same picklistDefinitionId as request
+2. Old values should be deleted and replaced with new values
+3. Response should contain 2 new picklist values",201,"1. Assert response status code == 201
+2. Assert response.picklistDefinitionId == request.picklistDefinitionId
+3. Assert response.picklistValues.length == 2
+4. Assert values are 'New Option 1' and 'New Option 2'"
+TC_BULK_PV_004,Verify bulk creation with allowMultipleValues set to true,"Verify that picklist is created successfully with allowMultipleValues enabled","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": true,
+  ""picklistValues"": [""Tag1"", ""Tag2"", ""Tag3"", ""Tag4""]
+}","1. Response should contain picklistDefinitionId
+2. Response should contain 4 picklist values
+3. Picklist should allow multiple values selection",201,"1. Assert response status code == 201
+2. Assert response.picklistDefinitionId is not null
+3. Assert response.picklistValues.length == 4"
+TC_BULK_PV_005,Verify bulk creation with Integer dataType,"Verify that picklist values are created with Int32 dataType","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionDataType"": ""Int32"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""1"", ""2"", ""3"", ""5"", ""10""]
+}","1. Response should contain picklistDefinitionId
+2. Response should contain 5 picklist values
+3. DataType should be Int32",201,"1. Assert response status code == 201
+2. Assert response.picklistDefinitionId is not null
+3. Assert response.picklistValues.length == 5"
+TC_BULK_PV_006,Verify bulk creation with Boolean dataType,"Verify that picklist values are created with Boolean dataType","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionDataType"": ""Boolean"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""True"", ""False""]
+}","1. Response should contain picklistDefinitionId
+2. Response should contain 2 picklist values
+3. DataType should be Boolean",201,"1. Assert response status code == 201
+2. Assert response.picklistDefinitionId is not null
+3. Assert response.picklistValues.length == 2"
+TC_BULK_PV_007,Verify bulk creation with Decimal dataType,"Verify that picklist values are created with Decimal dataType","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionDataType"": ""Decimal"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""10.5"", ""20.75"", ""30.25""]
+}","1. Response should contain picklistDefinitionId
+2. Response should contain 3 picklist values
+3. DataType should be Decimal",201,"1. Assert response status code == 201
+2. Assert response.picklistDefinitionId is not null
+3. Assert response.picklistValues.length == 3"
+TC_BULK_PV_008,Verify bulk creation with DateTime dataType,"Verify that picklist values are created with DateTime dataType","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionDataType"": ""DateTime"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""2024-01-01"", ""2024-06-15"", ""2024-12-31""]
+}","1. Response should contain picklistDefinitionId
+2. Response should contain 3 picklist values
+3. DataType should be DateTime",201,"1. Assert response status code == 201
+2. Assert response.picklistDefinitionId is not null
+3. Assert response.picklistValues.length == 3"
+TC_BULK_PV_009,Verify bulk creation with minimum boundary (1 value),"Verify that bulk creation succeeds with minimum allowed picklist values (1)","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Single Option""]
+}","1. Response should contain picklistDefinitionId
+2. Response should contain 1 picklist value",201,"1. Assert response status code == 201
+2. Assert response.picklistDefinitionId is not null
+3. Assert response.picklistValues.length == 1
+4. Assert response.picklistValues[0].value == 'Single Option'"
+TC_BULK_PV_010,Verify bulk creation with maximum boundary (100 values),"Verify that bulk creation succeeds with maximum allowed picklist values (100)","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1
+4. Generate array of 100 unique values","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body with 100 values:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Value1"", ""Value2"", ... ""Value100""]
+}","1. Response should contain picklistDefinitionId
+2. Response should contain exactly 100 picklist values",201,"1. Assert response status code == 201
+2. Assert response.picklistDefinitionId is not null
+3. Assert response.picklistValues.length == 100"
+TC_BULK_PV_011,Verify bulk creation with value at max length boundary (100 characters),"Verify that picklist value with 100 characters is accepted","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""A123456789B123456789C123456789D123456789E123456789F123456789G123456789H123456789I123456789J1234567890""]
+}
+(Note: string is exactly 100 characters)","1. Response should contain picklistDefinitionId
+2. Response should contain 1 picklist value with 100 character length",201,"1. Assert response status code == 201
+2. Assert response.picklistDefinitionId is not null
+3. Assert response.picklistValues[0].value length == 100"
+TC_BULK_PV_012,Verify bulk creation with picklist name at max length (100 characters),"Verify that picklistDefinitionName with 100 characters is accepted","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionName"": ""A123456789B123456789C123456789D123456789E123456789F123456789G123456789H123456789I123456789J1234567890"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Response should contain picklistDefinitionId
+2. Picklist definition name should be accepted",201,"1. Assert response status code == 201
+2. Assert response.picklistDefinitionId is not null"
+TC_BULK_PV_013,Verify bulk creation with description at max length (500 characters),"Verify that picklistDefinitionDescription with 500 characters is accepted","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body with 500 character description:
+{
+  ""picklistDefinitionDescription"": ""<500 character string>"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Response should contain picklistDefinitionId
+2. Description should be accepted",201,"1. Assert response status code == 201
+2. Assert response.picklistDefinitionId is not null"
+TC_BULK_PV_014,Verify error when picklistValues array is empty,"Verify that validation error occurs when picklistValues array is empty","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": []
+}","1. Request should fail with validation error
+2. Error message should indicate minimum 1 value required",400,"1. Assert response status code == 400
+2. Assert response contains error detail about minimum array items
+3. Assert error type is validation error"
+TC_BULK_PV_015,Verify error when picklistValues exceeds maximum (101 values),"Verify that validation error occurs when picklistValues array exceeds 100 items","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1
+4. Generate array of 101 values","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body with 101 values:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Value1"", ... ""Value101""]
+}","1. Request should fail with validation error
+2. Error message should indicate maximum 100 values allowed",400,"1. Assert response status code == 400
+2. Assert response contains error about maximum array items (100)
+3. Assert error type is validation error"
+TC_BULK_PV_016,Verify error when picklist value exceeds max length (101 characters),"Verify that validation error occurs when picklist value exceeds 100 characters","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""A123456789B123456789C123456789D123456789E123456789F123456789G123456789H123456789I123456789J12345678901""]
+}
+(Note: 101 characters)","1. Request should fail with validation error
+2. Error message should indicate max 100 characters allowed for value",400,"1. Assert response status code == 400
+2. Assert response contains error about maximum value length
+3. Assert error type is validation error"
+TC_BULK_PV_017,Verify error when picklist name exceeds max length (101 characters),"Verify that validation error occurs when picklistDefinitionName exceeds 100 characters","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionName"": ""<101 character string>"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with validation error
+2. Error message should indicate max 100 characters allowed",400,"1. Assert response status code == 400
+2. Assert response contains error about maximum name length
+3. Assert error type is validation error"
+TC_BULK_PV_018,Verify error when description exceeds max length (501 characters),"Verify that validation error occurs when picklistDefinitionDescription exceeds 500 characters","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body with 501 character description:
+{
+  ""picklistDefinitionDescription"": ""<501 character string>"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with validation error
+2. Error message should indicate max 500 characters allowed",400,"1. Assert response status code == 400
+2. Assert response contains error about maximum description length
+3. Assert error type is validation error"
+TC_BULK_PV_019,Verify error when duplicate values exist in picklistValues array,"Verify that validation error occurs when duplicate values are present (BR-BULK-002)","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1"", ""Option2"", ""Option1"", ""Option3""]
+}","1. Request should fail with validation error
+2. Error message should indicate duplicate values not allowed",400,"1. Assert response status code == 400
+2. Assert response contains error about duplicate values
+3. Assert error mentions BR-BULK-002 or duplicate validation"
+TC_BULK_PV_020,Verify error when allowMultipleValues field is missing,"Verify that validation error occurs when required field allowMultipleValues is missing","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistValues"": [""Option1"", ""Option2""]
+}","1. Request should fail with validation error
+2. Error message should indicate allowMultipleValues is required",400,"1. Assert response status code == 400
+2. Assert response contains error about required field
+3. Assert error mentions 'allowMultipleValues'"
+TC_BULK_PV_021,Verify error when picklistValues field is missing,"Verify that validation error occurs when required field picklistValues is missing","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false
+}","1. Request should fail with validation error
+2. Error message should indicate picklistValues is required",400,"1. Assert response status code == 400
+2. Assert response contains error about required field
+3. Assert error mentions 'picklistValues'"
+TC_BULK_PV_022,Verify error when empty string value is provided in picklistValues,"Verify that validation error occurs when empty string exists in picklistValues (minLength = 1)","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1"", """", ""Option2""]
+}","1. Request should fail with validation error
+2. Error message should indicate minimum length 1 required",400,"1. Assert response status code == 400
+2. Assert response contains error about minimum string length
+3. Assert error type is validation error"
+TC_BULK_PV_023,Verify error when empty picklistDefinitionName is provided,"Verify that validation error occurs when empty picklistDefinitionName is provided","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionName"": """",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with validation error
+2. Error message should indicate minimum length 1 required",400,"1. Assert response status code == 400
+2. Assert response contains error about minimum name length
+3. Assert error type is validation error"
+TC_BULK_PV_024,Verify error when invalid dataType is provided,"Verify that validation error occurs when invalid picklistDefinitionDataType is provided","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionDataType"": ""InvalidType"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with validation error
+2. Error message should indicate valid dataType values (Boolean, DateTime, Decimal, Int32, String)",400,"1. Assert response status code == 400
+2. Assert response contains error about invalid dataType enum
+3. Assert error mentions allowed values"
+TC_BULK_PV_025,Verify error when metadata fields are provided in update mode,"Verify that validation error occurs when picklistDefinitionName is provided with picklistDefinitionId (update mode)","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Pre-existing picklist definition with valid UUID
+4. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"",
+  ""picklistDefinitionName"": ""New Name"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with validation error
+2. Error message should indicate metadata fields not allowed in update mode",400,"1. Assert response status code == 400
+2. Assert response contains error about metadata fields in update mode
+3. Assert error mentions picklistDefinitionName not allowed"
+TC_BULK_PV_026,Verify error when picklistDefinitionDescription is provided in update mode,"Verify that validation error occurs when picklistDefinitionDescription is provided with picklistDefinitionId","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Pre-existing picklist definition with valid UUID
+4. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"",
+  ""picklistDefinitionDescription"": ""New Description"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with validation error
+2. Error message should indicate metadata fields not allowed in update mode",400,"1. Assert response status code == 400
+2. Assert response contains error about metadata fields in update mode
+3. Assert error mentions description not allowed"
+TC_BULK_PV_027,Verify error when picklistDefinitionDataType is provided in update mode,"Verify that validation error occurs when picklistDefinitionDataType is provided with picklistDefinitionId","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Pre-existing picklist definition with valid UUID
+4. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"",
+  ""picklistDefinitionDataType"": ""Int32"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with validation error
+2. Error message should indicate metadata fields not allowed in update mode",400,"1. Assert response status code == 400
+2. Assert response contains error about metadata fields in update mode
+3. Assert error mentions dataType not allowed"
+TC_BULK_PV_028,Verify error when invalid UUID format for picklistDefinitionId,"Verify that validation error occurs when picklistDefinitionId is not in valid UUID format","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionId"": ""invalid-uuid-123"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with validation error
+2. Error message should indicate invalid UUID format",400,"1. Assert response status code == 400
+2. Assert response contains error about invalid UUID format
+3. Assert error type is validation error"
+TC_BULK_PV_029,Verify error when non-existent picklistDefinitionId is provided,"Verify that 404 error occurs when picklistDefinitionId does not exist","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body with non-existent UUID:
+{
+  ""picklistDefinitionId"": ""00000000-0000-0000-0000-000000000000"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with 404 error
+2. Error message should indicate picklist definition not found",404,"1. Assert response status code == 404
+2. Assert response contains error about resource not found
+3. Assert error mentions picklist definition"
+TC_BULK_PV_030,Verify error with invalid workplaceRef,"Verify that 404 error occurs when invalid workplaceRef is provided in path","1. Valid authentication token available
+2. Invalid workplaceRef: invalid-workplace-ref
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/invalid-workplace-ref/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with 404 error
+2. Error message should indicate workplace not found",404,"1. Assert response status code == 404
+2. Assert response contains error about workplace not found"
+TC_BULK_PV_031,Verify error when workplaceRef is empty,"Verify that 404 error occurs when workplaceRef path parameter is empty","1. Valid authentication token available
+2. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces//picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with 404 or 400 error
+2. Error should indicate invalid path",404,"1. Assert response status code == 404 or 400
+2. Assert response contains error about invalid path or missing parameter"
+TC_BULK_PV_032,Verify error when workplaceRef exceeds max length (51 characters),"Verify that validation error occurs when workplaceRef exceeds 50 characters","1. Valid authentication token available
+2. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/A12345678901234567890123456789012345678901234567891/picklist-values/bulk
+(Note: 51 characters)
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with validation error
+2. Error message should indicate max 50 characters allowed",400,"1. Assert response status code == 400
+2. Assert response contains error about workplaceRef length"
+TC_BULK_PV_033,Verify error with missing Content-Type header,"Verify that 415 error occurs when Content-Type header is missing","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Do NOT set Content-Type header
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with 415 error
+2. Error message should indicate unsupported media type",415,"1. Assert response status code == 415
+2. Assert response contains error about unsupported media type"
+TC_BULK_PV_034,Verify error with incorrect Content-Type header,"Verify that 415 error occurs when Content-Type is not application/json","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: text/plain
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with 415 error
+2. Error message should indicate unsupported media type",415,"1. Assert response status code == 415
+2. Assert response contains error about unsupported media type
+3. Assert error mentions application/json expected"
+TC_BULK_PV_035,Verify error with malformed JSON body,"Verify that 400 error occurs when request body contains malformed JSON","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Malformed JSON body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""
+}
+(Note: missing closing bracket)","1. Request should fail with 400 error
+2. Error message should indicate JSON parsing error",400,"1. Assert response status code == 400
+2. Assert response contains error about invalid JSON format"
+TC_BULK_PV_036,Verify error with empty request body,"Verify that 400 error occurs when request body is empty","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Empty request body: {}","1. Request should fail with 400 error
+2. Error message should indicate required fields missing",400,"1. Assert response status code == 400
+2. Assert response contains errors about required fields
+3. Assert error mentions allowMultipleValues and picklistValues"
+TC_BULK_PV_037,Verify error with missing authentication token,"Verify that 401 error occurs when authentication token is missing","1. No authentication token provided
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk WITHOUT Authorization header
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with 401 error
+2. Error message should indicate unauthorized access",401,"1. Assert response status code == 401
+2. Assert response contains error about authentication required"
+TC_BULK_PV_038,Verify error with invalid authentication token,"Verify that 401 error occurs when invalid authentication token is provided","1. Invalid authentication token
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk with invalid token
+2. Set headers: Content-Type: application/json, Authorization: Bearer invalid_token_123
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with 401 error
+2. Error message should indicate invalid or expired token",401,"1. Assert response status code == 401
+2. Assert response contains error about invalid authentication"
+TC_BULK_PV_039,Verify error with expired authentication token,"Verify that 401 error occurs when expired authentication token is provided","1. Expired authentication token
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk with expired token
+2. Set headers: Content-Type: application/json, Authorization: Bearer <expired_token>
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with 401 error
+2. Error message should indicate token expired",401,"1. Assert response status code == 401
+2. Assert response contains error about expired token"
+TC_BULK_PV_040,Verify error with insufficient permissions (403),"Verify that 403 error occurs when user lacks permission to create picklist values","1. Valid authentication token with limited permissions
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk with limited permission token
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with 403 error
+2. Error message should indicate insufficient permissions",403,"1. Assert response status code == 403
+2. Assert response contains error about forbidden access or insufficient permissions"
+TC_BULK_PV_041,Verify transaction rollback on validation failure,"Verify that no data is created when validation fails mid-operation (atomicity - BR-BULK-004)","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body with invalid data that will fail validation:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1"", ""Option2"", """"]
+}","1. Request should fail with 400 error
+2. No picklist definition or values should be created
+3. Transaction should rollback completely",400,"1. Assert response status code == 400
+2. Verify no partial data created by querying the same endpoint
+3. Assert atomicity maintained"
+TC_BULK_PV_042,Verify error with SQL injection attempt in picklistValues,"Verify that SQL injection attempts are rejected or sanitized","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body with SQL injection:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""'; DROP TABLE PicklistValues; --""]
+}","1. Request should either succeed (treating as literal string) or fail safely
+2. No database manipulation should occur
+3. Response should be 201 if treated as literal or 400 if rejected",201 or 400,"1. Assert response status code == 201 or 400
+2. Assert no database damage occurred
+3. If 201, verify value stored as literal string"
+TC_BULK_PV_043,Verify error with XSS attempt in picklistValues,"Verify that XSS attempts in picklist values are handled safely","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body with XSS:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""<script>alert('XSS')</script>""]
+}","1. Request should either succeed (storing as literal) or fail
+2. No script execution should occur
+3. Response should be 201 if accepted or 400 if rejected",201 or 400,"1. Assert response status code == 201 or 400
+2. If 201, verify value stored as escaped/literal string
+3. Verify no script execution risk"
+TC_BULK_PV_044,Verify special characters handling in picklist values,"Verify that special characters are accepted in picklist values","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option@#$%"", ""Value&*()"", ""Test!~`""]
+}","1. Response should return 201
+2. All values with special characters should be created successfully
+3. Special characters should be preserved",201,"1. Assert response status code == 201
+2. Assert response.picklistValues.length == 3
+3. Assert special characters preserved in response"
+TC_BULK_PV_045,Verify Unicode characters handling in picklist values,"Verify that Unicode characters are accepted in picklist values","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json; charset=UTF-8
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""優先度"", ""Приоритет"", ""우선순위"", ""🔥High""]
+}","1. Response should return 201
+2. All Unicode values should be created successfully
+3. Unicode characters should be preserved",201,"1. Assert response status code == 201
+2. Assert response.picklistValues.length == 4
+3. Assert Unicode characters preserved correctly"
+TC_BULK_PV_046,Verify whitespace handling in picklist values,"Verify that leading/trailing whitespace in picklist values is handled correctly","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""  Leading Space"", ""Trailing Space  "", ""  Both  ""]
+}","1. Response should return 201
+2. Values should be created (may be trimmed or preserved based on business logic)
+3. Verify whitespace handling is consistent",201,"1. Assert response status code == 201
+2. Assert response.picklistValues.length == 3
+3. Verify whitespace handling (trimmed or preserved)"
+TC_BULK_PV_047,Verify case sensitivity in duplicate detection,"Verify that duplicate detection is case-sensitive or case-insensitive as per business rules","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1"", ""OPTION1"", ""option1""]
+}","1. If case-sensitive: Response 201 with 3 values
+2. If case-insensitive: Response 400 with duplicate error
+3. Behavior should be documented",201 or 400,"1. Assert response status code == 201 or 400
+2. If 201, assert 3 distinct values created
+3. If 400, assert duplicate error message"
+TC_BULK_PV_048,Verify rate limiting (429),"Verify that rate limiting is enforced when too many requests are sent","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1
+4. Ability to send multiple rapid requests","1. Send multiple POST requests rapidly to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body for each:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Test""]
+}","1. After threshold is reached, requests should return 429
+2. Error message should indicate rate limit exceeded
+3. Retry-After header may be present",429,"1. Assert response status code == 429 after threshold
+2. Assert response contains rate limiting error
+3. Check for Retry-After header if present"
+TC_BULK_PV_049,Verify internal server error handling (500),"Verify that internal server errors are handled gracefully","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1
+4. Conditions that trigger server error (if possible to simulate)","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request that might trigger server error (based on environment setup)","1. If server error occurs, response should be 500
+2. Error message should be generic and not expose internal details
+3. Transaction should rollback",500,"1. Assert response status code == 500
+2. Assert error message is generic
+3. Assert no sensitive data exposed"
+TC_BULK_PV_050,Verify unsupported HTTP method - GET,"Verify that GET method is not supported for bulk endpoint","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send GET request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json","1. Request should fail with 405 Method Not Allowed
+2. Error should indicate only POST is supported",405,"1. Assert response status code == 405
+2. Assert error indicates method not allowed
+3. Check Allow header lists only POST"
+TC_BULK_PV_051,Verify unsupported HTTP method - PUT,"Verify that PUT method is not supported for bulk endpoint","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send PUT request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with 405 Method Not Allowed
+2. Error should indicate only POST is supported",405,"1. Assert response status code == 405
+2. Assert error indicates method not allowed
+3. Check Allow header lists only POST"
+TC_BULK_PV_052,Verify unsupported HTTP method - DELETE,"Verify that DELETE method is not supported for bulk endpoint","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send DELETE request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json","1. Request should fail with 405 Method Not Allowed
+2. Error should indicate only POST is supported",405,"1. Assert response status code == 405
+2. Assert error indicates method not allowed
+3. Check Allow header lists only POST"
+TC_BULK_PV_053,Verify unsupported HTTP method - PATCH,"Verify that PATCH method is not supported for bulk endpoint","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send PATCH request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with 405 Method Not Allowed
+2. Error should indicate only POST is supported",405,"1. Assert response status code == 405
+2. Assert error indicates method not allowed
+3. Check Allow header lists only POST"
+TC_BULK_PV_054,Verify response headers for successful request,"Verify that appropriate response headers are present for successful request","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Response should return 201
+2. Location header should be present with resource URI
+3. Content-Type header should be application/json",201,"1. Assert response status code == 201
+2. Assert 'Location' header is present and valid URI
+3. Assert 'Content-Type' header == 'application/json'"
+TC_BULK_PV_055,Verify null value handling in picklistValues array,"Verify that null values in picklistValues array are rejected","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1"", null, ""Option2""]
+}","1. Request should fail with 400 validation error
+2. Error should indicate null values not allowed",400,"1. Assert response status code == 400
+2. Assert error message about null values not allowed"
+TC_BULK_PV_056,Verify boolean value for allowMultipleValues - true,"Verify that boolean true is accepted for allowMultipleValues","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": true,
+  ""picklistValues"": [""Option1"", ""Option2""]
+}","1. Response should return 201
+2. Picklist should be created with allowMultipleValues = true",201,"1. Assert response status code == 201
+2. Assert response.picklistDefinitionId is not null
+3. Verify allowMultipleValues is set to true (if returned)"
+TC_BULK_PV_057,Verify invalid boolean value for allowMultipleValues,"Verify that non-boolean values for allowMultipleValues are rejected","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": ""yes"",
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with 400 validation error
+2. Error should indicate boolean expected",400,"1. Assert response status code == 400
+2. Assert error about invalid type for allowMultipleValues"
+TC_BULK_PV_058,Verify conflict error when duplicate picklist name exists (409),"Verify that 409 conflict occurs when picklistDefinitionName already exists","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Pre-existing picklist with name ""Existing Picklist""
+4. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionName"": ""Existing Picklist"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with 409 conflict error
+2. Error message should indicate name already exists",409,"1. Assert response status code == 409
+2. Assert error message about duplicate name
+3. Assert error type is conflict"
+TC_BULK_PV_059,Verify idempotency of update operation,"Verify that calling update with same data twice produces consistent results","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Pre-existing picklist definition with valid UUID
+4. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Request body:
+{
+  ""picklistDefinitionId"": ""3fa85f64-5717-4562-b3fc-2c963f66afa6"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Value1"", ""Value2""]
+}
+3. Send same request again","1. Both requests should return 201
+2. Both responses should have same picklistDefinitionId
+3. Result should be same for both calls",201,"1. Assert both response status codes == 201
+2. Assert both responses have same picklistDefinitionId
+3. Assert idempotent behavior maintained"
+TC_BULK_PV_060,Verify Location header format in successful response,"Verify that Location header contains correct URI format","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Response should return 201
+2. Location header should contain full URI to created resource
+3. URI should follow pattern: .../workplaces/{workplaceRef}/picklist-values",201,"1. Assert response status code == 201
+2. Assert Location header is present
+3. Assert Location URI matches expected pattern
+4. Verify Location URI is valid and properly formatted"
+TC_BULK_PV_061,Verify display order assignment based on array index,"Verify that display order is automatically assigned based on array index (0, 1, 2, ...)","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""First"", ""Second"", ""Third"", ""Fourth""]
+}
+4. Retrieve the created picklist values using GET endpoint
+5. Verify display order","1. Response should return 201
+2. When retrieved, values should have displayOrder 0, 1, 2, 3 respectively
+3. Display order should match array index",201,"1. Assert response status code == 201
+2. Retrieve picklist values via GET
+3. Assert displayOrder values are 0, 1, 2, 3
+4. Assert order matches array index"
+TC_BULK_PV_062,Verify validation occurs before operations (BR-BULK-001),"Verify that all values are validated upfront before any operations are performed","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body with one invalid value at the end:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Valid1"", ""Valid2"", ""<101 character string>""]
+}","1. Request should fail with 400 error
+2. Error should indicate validation issue with third value
+3. No values should be created (all-or-nothing)
+4. Validates BR-BULK-001",400,"1. Assert response status code == 400
+2. Assert error indicates validation failure
+3. Verify no partial data created
+4. Assert atomicity maintained"
+TC_BULK_PV_063,Verify null picklistDefinitionId is treated as create mode,"Verify that explicitly setting picklistDefinitionId to null creates a new picklist definition","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionId"": null,
+  ""picklistDefinitionName"": ""Test Picklist"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Response should return 201
+2. New picklist definition should be created
+3. Should behave same as omitting picklistDefinitionId",201,"1. Assert response status code == 201
+2. Assert response.picklistDefinitionId is not null
+3. Assert new picklist created successfully"
+TC_BULK_PV_064,Verify error when picklistValues contains only whitespace strings,"Verify that values containing only whitespace are rejected","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""   "", ""    ""]
+}","1. Request should fail with 400 validation error
+2. Error should indicate invalid values (if trimmed to empty)
+3. Or succeed if whitespace is preserved as valid",400 or 201,"1. Assert response status code == 400 or 201
+2. If 400, assert error about empty/invalid values
+3. If 201, verify whitespace preserved"
+TC_BULK_PV_065,Verify response structure matches schema for successful creation,"Verify that response contains all required fields as per BulkPicklistValuesCreatedResponse schema","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Test1"", ""Test2""]
+}","1. Response should return 201
+2. Response must contain picklistDefinitionId (UUID format)
+3. Response must contain picklistValues array
+4. Each item in array must have 'id' (UUID) and 'value' (string)",201,"1. Assert response status code == 201
+2. Assert response.picklistDefinitionId exists and is UUID
+3. Assert response.picklistValues is array
+4. Assert each item has 'id' and 'value' properties
+5. Assert all IDs are valid UUIDs"
+TC_BULK_PV_066,Verify replace-all semantics for update operation,"Verify that update operation deletes ALL existing values before creating new ones (replace-all behavior)","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Pre-existing picklist with 5 values
+4. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Create initial picklist with 5 values using bulk endpoint
+2. Note the picklistDefinitionId from response
+3. Send POST request with same picklistDefinitionId but only 2 new values
+4. Request body:
+{
+  ""picklistDefinitionId"": ""<from step 1>"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""NewValue1"", ""NewValue2""]
+}
+5. Retrieve picklist values via GET","1. Response should return 201
+2. Old 5 values should be deleted
+3. Only 2 new values should exist
+4. Replace-all behavior confirmed",201,"1. Assert response status code == 201
+2. Assert response.picklistValues.length == 2
+3. Verify via GET that only 2 values exist
+4. Assert old values are deleted"
+TC_BULK_PV_067,Verify transaction rollback when create fails after delete in update mode,"Verify that if create fails during update, delete operation is rolled back (transaction guarantee)","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Pre-existing picklist definition
+4. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body with invalid data that will fail create:
+{
+  ""picklistDefinitionId"": ""<existing-id>"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Valid"", ""<value exceeding 100 chars>""]
+}
+4. Retrieve original picklist values via GET","1. Request should fail with 400 error
+2. Original values should remain intact (not deleted)
+3. Transaction rollback successful
+4. No data loss occurred",400,"1. Assert response status code == 400
+2. Verify original values still exist via GET
+3. Assert no values were deleted
+4. Assert transaction atomicity maintained"
+TC_BULK_PV_068,Verify case sensitivity in enum values for dataType,"Verify that dataType enum values are case-sensitive","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body with lowercase dataType:
+{
+  ""picklistDefinitionDataType"": ""string"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with 400 validation error
+2. Error should indicate invalid enum value
+3. Expected values are: Boolean, DateTime, Decimal, Int32, String (PascalCase)",400,"1. Assert response status code == 400
+2. Assert error about invalid enum value
+3. Assert case-sensitivity is enforced"
+TC_BULK_PV_069,Verify numeric string values with Int32 dataType,"Verify that numeric string values are accepted for Int32 dataType","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionDataType"": ""Int32"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""100"", ""200"", ""-50"", ""0""]
+}","1. Response should return 201
+2. All numeric string values should be accepted
+3. Values created successfully",201,"1. Assert response status code == 201
+2. Assert response.picklistValues.length == 4
+3. Assert all numeric strings accepted"
+TC_BULK_PV_070,Verify non-numeric string values with Int32 dataType,"Verify behavior when non-numeric values are provided for Int32 dataType","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionDataType"": ""Int32"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""NotANumber"", ""123abc""]
+}","1. Request should either succeed (no validation) or fail
+2. If fails, error should indicate invalid format for Int32
+3. If succeeds, values stored as strings",201 or 400,"1. Assert response status code == 201 or 400
+2. If 400, assert error about invalid numeric format
+3. If 201, verify values stored successfully"
+TC_BULK_PV_071,Verify decimal values with Decimal dataType,"Verify that decimal string values are accepted for Decimal dataType","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionDataType"": ""Decimal"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""10.5"", ""20.75"", ""-5.25"", ""0.0"", ""100""]
+}","1. Response should return 201
+2. All decimal string values should be accepted
+3. Integer values should also be accepted",201,"1. Assert response status code == 201
+2. Assert response.picklistValues.length == 5
+3. Assert all decimal/integer strings accepted"
+TC_BULK_PV_072,Verify DateTime format values with DateTime dataType,"Verify that various DateTime format values are accepted for DateTime dataType","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionDataType"": ""DateTime"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""2024-01-01T00:00:00Z"", ""2024-12-31"", ""2024-06-15T14:30:00""]
+}","1. Response should return 201
+2. All DateTime format values should be accepted
+3. Values created successfully",201,"1. Assert response status code == 201
+2. Assert response.picklistValues.length == 3
+3. Assert all DateTime formats accepted"
+TC_BULK_PV_073,Verify boolean string values with Boolean dataType,"Verify that boolean string values are accepted for Boolean dataType","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionDataType"": ""Boolean"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""true"", ""false"", ""True"", ""False""]
+}","1. Response should return 201
+2. Boolean string values should be accepted
+3. Test case sensitivity handling",201,"1. Assert response status code == 201
+2. Assert response.picklistValues.length == 4 or 2 (if duplicates detected)
+3. Verify boolean string handling"
+TC_BULK_PV_074,Verify creation without optional fields (only required fields),"Verify that picklist can be created with only required fields (allowMultipleValues and picklistValues)","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body with only required fields:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1"", ""Option2"", ""Option3""]
+}","1. Response should return 201
+2. Picklist definition should be auto-generated
+3. Name, description auto-generated; dataType defaults to String",201,"1. Assert response status code == 201
+2. Assert response.picklistDefinitionId is not null
+3. Assert response.picklistValues.length == 3
+4. Verify auto-generation of metadata"
+TC_BULK_PV_075,Verify auto-generated picklist name format,"Verify that auto-generated picklist name follows expected format (e.g., Picklist_abc123...)","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk (without picklistDefinitionName)
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}
+4. Retrieve created picklist definition via GET to check name","1. Response should return 201
+2. Retrieve picklist definition to verify auto-generated name
+3. Name should follow pattern like ""Picklist_<unique_identifier>""",201,"1. Assert response status code == 201
+2. Retrieve picklist via GET endpoint
+3. Assert name follows auto-generation pattern
+4. Verify name is unique"
+TC_BULK_PV_076,Verify error when workplaceRef contains special characters,"Verify that special characters in workplaceRef are handled appropriately","1. Valid authentication token available
+2. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/test@workplace#123/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Request should fail with 400 or 404 error
+2. Error should indicate invalid workplaceRef format
+3. Special characters may need to be URL-encoded",400 or 404,"1. Assert response status code == 400 or 404
+2. Assert error about invalid workplaceRef"
+TC_BULK_PV_077,Verify allowMultipleValues default value behavior,"Verify behavior when allowMultipleValues is not provided (should be required, not defaulted)","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body without allowMultipleValues:
+{
+  ""picklistValues"": [""Option1"", ""Option2""]
+}","1. Request should fail with 400 error
+2. Error should indicate allowMultipleValues is required
+3. Field is marked as required in schema",400,"1. Assert response status code == 400
+2. Assert error mentions required field 'allowMultipleValues'
+3. Verify no default value applied"
+TC_BULK_PV_078,Verify creating picklist with mixed dataType values,"Verify that String dataType accepts any string values (most permissive)","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionDataType"": ""String"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Text"", ""123"", ""12.45"", ""2024-01-01"", ""true"", ""@#$""]
+}","1. Response should return 201
+2. All values should be accepted as strings
+3. No validation on content format",201,"1. Assert response status code == 201
+2. Assert response.picklistValues.length == 6
+3. Assert all values accepted regardless of format"
+TC_BULK_PV_079,Verify error response structure for 400 errors,"Verify that 400 error responses follow ProblemDetails schema","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request with invalid data to trigger 400 error
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": []
+}","1. Response should return 400
+2. Response should contain problem details (title, status, detail)
+3. Should follow RFC 7807 Problem Details format",400,"1. Assert response status code == 400
+2. Assert response has 'title' property
+3. Assert response has 'status' property == 400
+4. Assert response has 'detail' property with error description
+5. Verify ProblemDetails schema compliance"
+TC_BULK_PV_080,Verify error response structure for 404 errors,"Verify that 404 error responses follow ProblemDetails schema","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request with non-existent picklistDefinitionId
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionId"": ""00000000-0000-0000-0000-000000000000"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Response should return 404
+2. Response should contain problem details
+3. Should follow RFC 7807 Problem Details format",404,"1. Assert response status code == 404
+2. Assert response has 'title' property
+3. Assert response has 'status' property == 404
+4. Assert response has 'detail' property
+5. Verify ProblemDetails schema compliance"
+TC_BULK_PV_081,Verify picklistDefinitionDescription can be empty string,"Verify that empty string is allowed for picklistDefinitionDescription (minLength: 0)","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body:
+{
+  ""picklistDefinitionName"": ""Test Picklist"",
+  ""picklistDefinitionDescription"": """",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""Option1""]
+}","1. Response should return 201
+2. Empty description should be accepted (minLength is 0)
+3. Picklist created successfully",201,"1. Assert response status code == 201
+2. Assert response.picklistDefinitionId is not null
+3. Verify empty description is allowed"
+TC_BULK_PV_082,Verify update with same values (no actual change),"Verify that update operation succeeds even when new values are identical to existing ones","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Pre-existing picklist with specific values
+4. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Create picklist with values [""A"", ""B"", ""C""]
+2. Note picklistDefinitionId
+3. Send POST request with same picklistDefinitionId and same values:
+{
+  ""picklistDefinitionId"": ""<from step 1>"",
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [""A"", ""B"", ""C""]
+}","1. Response should return 201
+2. Operation should succeed (idempotent)
+3. Values replaced with identical values",201,"1. Assert response status code == 201
+2. Assert operation succeeds
+3. Verify values remain [""A"", ""B"", ""C""]"
+TC_BULK_PV_083,Verify large payload with maximum values and maximum length,"Verify system handles maximum payload size (100 values × 100 chars each)","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1
+4. Generate 100 unique 100-character strings","1. Send POST request to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Set headers: Content-Type: application/json
+3. Request body with 100 values, each 100 characters:
+{
+  ""allowMultipleValues"": false,
+  ""picklistValues"": [<100 values of 100 chars each>]
+}","1. Response should return 201
+2. System should handle maximum payload size
+3. All 100 values created successfully
+4. Performance should be acceptable",201,"1. Assert response status code == 201
+2. Assert response.picklistValues.length == 100
+3. Verify all values are 100 characters
+4. Check response time is reasonable"
+TC_BULK_PV_084,Verify concurrent requests to same endpoint,"Verify system handles concurrent bulk creation requests correctly","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Base URL: https://apim.oneadvanced.io/legal/udf/v1
+4. Ability to send concurrent requests","1. Send 5 concurrent POST requests to {{baseURL}}/workplaces/partner-nfotrack-uat/picklist-values/bulk
+2. Each with different values:
+Request 1: {""allowMultipleValues"": false, ""picklistValues"": [""Set1_A""]}
+Request 2: {""allowMultipleValues"": false, ""picklistValues"": [""Set2_A""]}
+... etc","1. All 5 requests should return 201
+2. Each should create separate picklist definition
+3. No conflicts or data corruption
+4. All responses should have unique picklistDefinitionIds",201,"1. Assert all response status codes == 201
+2. Assert all picklistDefinitionIds are unique
+3. Verify no data corruption or conflicts
+4. Assert concurrent handling works correctly"
+TC_BULK_PV_085,Verify updating with different allowMultipleValues value,"Verify that allowMultipleValues can be changed during update operation","1. Valid authentication token available
+2. Valid workplaceRef: partner-nfotrack-uat
+3. Pre-existing picklist with allowMultipleValues=false
+4. Base URL: https://apim.oneadvanced.io/legal/udf/v1","1. Create picklist with allowMultipleValues=false
+2. Note picklistDefinitionId
+3. Send POST request with same ID but allowMultipleValues=true:
+{
+  ""picklistDefinitionId"": ""<from step 1>"",
+  ""allowMultipleValues"": true,
+  ""picklistValues"": [""Option1"", ""Option2""]
+}","1. Response should return 201
+2. allowMultipleValues setting should be updated
+3. Values replaced successfully",201,"1. Assert response status code == 201
+2. Verify allowMultipleValues updated (if retrievable)
+3. Assert operation successful"

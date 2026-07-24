@@ -1,0 +1,4352 @@
+openapi: 3.0.2
+info:
+  title: User Defined Functions API
+  version: 1.1.1
+  contact:
+    name: OneAdvanced
+    url: https://oneadvanced.com/contact-us
+    email: api@oneadvanced.com
+  license:
+    name: Commercial License - OneAdvanced
+    url: "https://oneadvanced.com"
+  termsOfService: "https://www.oneadvanced.com/advanced-terms-and-conditions/"
+  x-audience: company-internal
+  x-api-id: 41569c45-770f-45c7-883d-59fb04aa63ac
+  description: API for managing custom fields, field types, record types, work types, and picklist definitions in the PCMS system.
+servers:
+  - description: User Defined Functions APIs
+    url: https://app-adv-uks-nonprod-udf-001.azurewebsites.net/v1
+tags:
+  - name: Audit Logs
+    description: Audit log management for tracking changes to custom fields
+  - name: Custom Fields
+    description: Custom field definition management
+  - name: Custom Field Usage
+    description: Custom field usage registration and tracking for Forms, Templates, and Formulas applications
+  - name: Field Sub-Types
+    description: Field sub-type management
+  - name: Field Types
+    description: Field type management
+  - name: Picklist Definitions
+    description: Picklist definition management
+  - name: Picklist Values
+    description: Picklist value management
+  - name: Record Types
+    description: Record type management
+  - name: Work Types
+    description: Work type management
+security:
+  - oAuth: []
+paths:
+  /workplaces/{workplaceRef}/audit-logs/{recordId}:
+    get:
+      tags:
+        - Audit Logs
+      summary: Get audit logs for a specific record
+      description: |
+        Retrieves audit log entries for any record (custom fields, picklists, etc.), including CREATE, UPDATE, and DELETE operations.
+        Returns logs even for deleted records to maintain audit trail integrity.
+
+        **Note:** Logs are ordered by ChangedAt timestamp in descending order (most recent first).
+      operationId: GetAuditLogsByRecordId
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+        - name: recordId
+          in: path
+          required: true
+          description: Record ID (GUID) - can be any entity such as custom field, picklist, etc.
+          schema:
+            type: string
+            format: uuid
+          example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+      responses:
+        "200":
+          description: Successfully retrieved audit logs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListAuditLog"
+              examples:
+                withLogs:
+                  summary: Custom field with audit history
+                  value:
+                    data:
+                      - auditLogId: "a1b2c3d4-5678-90ab-cdef-1234567890ab"
+                        tableName: "CustomFieldDefinitions"
+                        recordId: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                        operation: "UPDATE"
+                        oldValues: "{\"Name\":\"Old Field Name\",\"Status\":\"Draft\"}"
+                        newValues: "{\"Name\":\"New Field Name\",\"Status\":\"Active\"}"
+                        changedAt: "2024-01-15T10:30:00Z"
+                        changedBy: "user@example.com"
+                        ipAddress: "192.168.1.100"
+                        userAgent: "Mozilla/5.0"
+                      - auditLogId: "b2c3d4e5-6789-01bc-def1-234567890abc"
+                        tableName: "CustomFieldDefinitions"
+                        recordId: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                        operation: "INSERT"
+                        oldValues: null
+                        newValues: "{\"Name\":\"Old Field Name\",\"Status\":\"Draft\"}"
+                        changedAt: "2024-01-10T09:00:00Z"
+                        changedBy: "admin@example.com"
+                        ipAddress: "192.168.1.101"
+                        userAgent: "Mozilla/5.0"
+                    totalCount: 2
+                emptyLogs:
+                  summary: Custom field with no audit history
+                  value:
+                    data: []
+                    totalCount: 0
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+
+  /workplaces/{workplaceRef}/custom-field-usage:
+    get:
+      tags:
+        - Custom Field Usage
+      summary: Get custom field usage records
+      description: |
+        Retrieves a paginated list of artefacts using the specified custom field.
+        Supports lookup by either customFieldId OR fqn query parameter (provide one, not both).
+
+        **Business Rules:**
+        - BR-USAGE-XOR: Must provide either customFieldId OR fqn, not both and not neither
+      operationId: GetCustomFieldUsage
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+        - name: customFieldId
+          in: query
+          description: Custom field ID (UUID). Provide either this OR fqn, not both.
+          required: false
+          schema:
+            type: string
+            format: uuid
+          example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+        - name: fqn
+          in: query
+          description: Fully Qualified Name of the custom field. Provide either this OR customFieldId, not both.
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 360
+          example: "matter.client.email"
+        - name: offset
+          in: query
+          required: false
+          description: Number of records to skip for pagination
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 1000000000
+            default: 0
+          example: 0
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of records to return
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+          example: 10
+      responses:
+        "200":
+          description: Successfully retrieved usage records
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListCustomFieldUsageDto"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+    post:
+      tags:
+        - Custom Field Usage
+      summary: Register custom field usage
+      description: |
+        Registers an artefact as using the specified custom field.
+        Supports lookup by either CustomFieldId OR Fqn in request body (provide one, not both).
+
+        **Idempotent Operation:** If an active record already exists for the same custom field + reference combination,
+        returns the existing usage ID (200 OK). If an inactive record exists, it will be reactivated with updated data.
+
+        **Business Rules:**
+        - BR-USAGE-001: Custom field must exist
+        - BR-USAGE-002: Idempotent registration on natural key (CustomField + ReferenceDefinitionId)
+        - BR-USAGE-XOR: Must provide either CustomFieldId OR Fqn, not both and not neither
+        - BR-USAGE-TYPE: UsageType must be one of: Forms, Templates, Formulas
+        - BR-USAGE-JSON: Metadata must be valid JSON if provided
+      operationId: RegisterCustomFieldUsage
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+      requestBody:
+        required: true
+        description: Usage registration request payload
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomFieldUsageCreateRequest"
+      responses:
+        "201":
+          description: Usage registered successfully (new record created or inactive record reactivated)
+          headers:
+            Location:
+              description: URI of the created usage record resource
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedResponse"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "409":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem409Response"
+        "415":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem415Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+    put:
+      tags:
+        - Custom Field Usage
+      summary: Update usage registration (full update)
+      description: |
+        Updates an existing custom field usage registration with all fields.
+        Uses natural key lookup (CustomFieldId/Fqn + ReferenceDefinitionId) to identify the record.
+        Either CustomFieldId OR Fqn must be provided (XOR validation).
+
+        **Business Rules:**
+        - BR-USAGE-004: Usage record must exist and belong to organization
+        - BR-USAGE-XOR: Must provide either CustomFieldId OR Fqn, not both and not neither
+        - BR-USAGE-TYPE: UsageType must be one of: Forms, Templates, Formulas
+        - BR-USAGE-JSON: Metadata must be valid JSON if provided
+      operationId: UpdateCustomFieldUsage
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+      requestBody:
+        required: true
+        description: Usage update request payload (uses natural key lookup)
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomFieldUsageUpdateRequest"
+      responses:
+        "200":
+          description: Usage registration updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateApiResponse"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "415":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem415Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+    delete:
+      tags:
+        - Custom Field Usage
+      summary: Deactivate custom field usage
+      description: |
+        Marks a usage record as inactive (soft delete). The record is never hard-deleted.
+        Supports lookup by either CustomFieldId OR Fqn in request body (provide one, not both).
+        Idempotent - returns success even if record is already inactive.
+
+        **Business Rules:**
+        - BR-USAGE-003: Soft deactivation only (no hard delete)
+        - BR-USAGE-XOR: Must provide either CustomFieldId OR Fqn, not both and not neither
+      operationId: DeactivateCustomFieldUsage
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+      requestBody:
+        required: true
+        description: Delete request payload
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomFieldUsageDeleteRequest"
+      responses:
+        "200":
+          description: Usage deactivated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateApiResponse"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+
+  /workplaces/{workplaceRef}/custom-field-usage/bulk:
+    post:
+      tags:
+        - Custom Field Usage
+      summary: Register multiple UDF usages by FQNs (bulk operation with replace-all semantics)
+      description: |
+        Registers multiple custom fields (by FQNs) as being used by the same reference in a single operation.
+        All FQNs share common UsageType, ReferenceDefinitionId, ReferenceName, and optional Metadata.
+
+        **Replace-All Semantics:**
+        This endpoint uses "replace all" behavior to ensure consistency:
+        1. **Deletes** all existing usage records for the given ReferenceDefinitionId
+        2. **Creates** fresh records for all FQNs in the current request
+
+        **Transaction Guarantee:**
+        Both delete and create operations are wrapped in a single database transaction.
+        If the create operation fails, the delete is automatically rolled back, preventing data loss.
+
+        This ensures only the FQNs in the current request are associated with the reference definition.
+        For example:
+        - First call: 10 FQNs with ReferenceDefinitionId='123' → Creates 10 records
+        - Second call: 8 FQNs with ReferenceDefinitionId='123' → Deletes 10 old records, creates 8 new records
+        - Result: Only the 8 FQNs from the second call remain associated with '123'
+
+        **Business Rules:**
+        - BR-USAGE-001: All FQNs must exist before performing bulk registration
+        - BR-USAGE-TYPE: UsageType must be one of: Forms, Templates, Formulas
+        - BR-USAGE-JSON: Metadata must be valid JSON if provided
+        - BR-USAGE-BULK: Maximum 100 FQNs per bulk request
+        - BR-USAGE-UNIQUE: Duplicate FQNs are not allowed in the request
+
+        **Validation:**
+        - FQNs array is required (minimum 1, maximum 100 items)
+        - Duplicate FQNs are not allowed; request will fail with 400 if duplicates are detected
+        - All FQNs are validated upfront; if any FQN is missing, the entire request fails with a list of all missing FQNs
+        - UsageType, ReferenceDefinitionId, and ReferenceName are required and common for all FQNs
+        - UsageType must be one of: Forms, Templates, Formulas (case-insensitive)
+        - ReferenceDefinitionId must be valid GUID format
+        - Metadata must be valid JSON if provided
+        - No partial inserts - all-or-nothing operation
+      operationId: BulkRegisterCustomFieldUsage
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+      requestBody:
+        required: true
+        description: Bulk usage registration request payload
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkCustomFieldUsageCreateRequest"
+      responses:
+        "201":
+          description: Usage records created successfully with IDs
+          headers:
+            Location:
+              description: URI of the custom field usage resource endpoint
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BulkCreatedResponse"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "409":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem409Response"
+        "415":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem415Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+
+  /workplaces/{workplaceRef}/field-types:
+    get:
+      tags:
+        - Field Types
+      summary: Get field types
+      description: Retrieves all field types with optional filtering by active status and pagination support
+      operationId: GetFieldTypes
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+        - name: isActive
+          in: query
+          description: Filter active/inactive field types
+          required: false
+          schema:
+            type: boolean
+            default: true
+          example: true
+        - name: offset
+          in: query
+          description: The number of clients to skip over
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 1000000000
+            default: 0
+          example: 5
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of records to return
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          example: 20
+      responses:
+        "200":
+          description: Successfully retrieved field types
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListFieldType"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+    post:
+      tags:
+        - Field Types
+      summary: Create field type
+      description: |
+        Creates a new field type.
+
+        **Business Rules:**
+        - BR-FT-001: Name must be unique
+      operationId: CreateFieldType
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+      requestBody:
+        required: true
+        description: Field type creation request payload
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FieldTypeCreateRequest"
+      responses:
+        "201":
+          description: Field type created successfully
+          headers:
+            Location:
+              description: URI of the created field type resource
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedResponse"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "409":
+          description: Conflict - name already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "415":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem415Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+
+  /workplaces/{workplaceRef}/field-sub-types:
+    get:
+      tags:
+        - Field Sub-Types
+      summary: Get field sub types
+      description: Retrieves all field sub types with optional filtering by field type ID and active status, with pagination support
+      operationId: GetFieldSubTypes
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+        - name: fieldTypeName
+          in: query
+          description: Filter by field type name
+          required: false
+          schema:
+            type: string
+            minLength: 0
+            maxLength: 100
+          example: "ExampleFieldTypeName"
+        - name: isActive
+          in: query
+          description: Filter active/inactive field sub types
+          required: false
+          schema:
+            type: boolean
+            default: true
+          example: true
+        - name: offset
+          in: query
+          required: false
+          description: Number of records to skip for pagination
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 1000000000
+            default: 0
+          example: 5
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of records to return
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          example: 20
+      responses:
+        "200":
+          description: Successfully retrieved field sub types
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListFieldSubType"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+    post:
+      tags:
+        - Field Sub-Types
+      summary: Create field sub type
+      description: |
+        Creates a new field sub type.
+
+        **Business Rules:**
+        - BR-FST-001: Name must be unique within field type
+        - BR-FST-002: Field type must exist
+      operationId: CreateFieldSubType
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+      requestBody:
+        required: true
+        description: Field sub type creation request payload
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FieldSubTypeCreateRequest"
+      responses:
+        "201":
+          description: Field sub type created successfully
+          headers:
+            Location:
+              description: URI of the created field sub type resource
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedResponse"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "409":
+          description: Conflict - name already exists within field type
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "415":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem415Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+
+  /workplaces/{workplaceRef}/record-types:
+    get:
+      tags:
+        - Record Types
+      summary: Get record types
+      description: Retrieves all record types for a workplace with optional filtering by active status and pagination support
+      operationId: GetRecordTypes
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+        - name: isActive
+          in: query
+          description: Filter active/inactive record types
+          required: false
+          schema:
+            type: boolean
+            default: true
+          example: true
+        - name: offset
+          in: query
+          required: false
+          description: Number of records to skip for pagination
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 1000000000
+            default: 0
+          example: 5
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of records to return
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          example: 20
+      responses:
+        "200":
+          description: Successfully retrieved record types
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListRecordType"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+    post:
+      tags:
+        - Record Types
+      summary: Create record type
+      description: |
+        Creates a new record type for a workplace.
+
+        **Business Rules:**
+        - BR-RT-001: Name must be unique within organization
+      operationId: CreateRecordType
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+      requestBody:
+        required: true
+        description: Record type creation request payload
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecordTypeCreateRequest"
+      responses:
+        "201":
+          description: Record type created successfully
+          headers:
+            Location:
+              description: URI of the created record type resource
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedResponse"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "409":
+          description: Conflict - name already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "415":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem415Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+
+  /workplaces/{workplaceRef}/work-types:
+    get:
+      tags:
+        - Work Types
+      summary: Get work types
+      description: Retrieves all work types for a workplace with optional filtering by active status and pagination support
+      operationId: GetCustomFieldWorkTypes
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+        - name: isActive
+          in: query
+          description: Filter active/inactive work types
+          required: false
+          schema:
+            type: boolean
+            default: true
+          example: true
+        - name: offset
+          in: query
+          required: false
+          description: Number of records to skip for pagination
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 1000000000
+            default: 0
+          example: 5
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of records to return
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          example: 20
+      responses:
+        "200":
+          description: Successfully retrieved work types
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListCustomFieldWorkType"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+    post:
+      tags:
+        - Work Types
+      summary: Create work type
+      description: |
+        Creates a new work type for a workplace.
+
+        **Business Rules:**
+        - BR-WT-001: Name must be unique within organization
+      operationId: CreateWorkType
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+      requestBody:
+        required: true
+        description: Work type creation request payload
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkTypeCreateRequest"
+      responses:
+        "201":
+          description: Work type created successfully
+          headers:
+            Location:
+              description: URI of the created work type resource
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedResponse"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "409":
+          description: Conflict - name already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "415":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem415Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+
+  /workplaces/{workplaceRef}/picklist-definitions:
+    get:
+      tags:
+        - Picklist Definitions
+      summary: Get picklist definitions
+      description: Retrieves all picklist definitions for a workplace with optional filtering by active status and pagination support
+      operationId: GetPicklistDefinitions
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+        - name: isActive
+          in: query
+          description: Filter active/inactive picklist definitions
+          required: false
+          schema:
+            type: boolean
+            default: true
+          example: true
+        - name: offset
+          in: query
+          required: false
+          description: Number of records to skip for pagination
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 1000000000
+            default: 0
+          example: 5
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of records to return
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          example: 20
+      responses:
+        "200":
+          description: Successfully retrieved picklist definitions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListPicklistDefinition"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+    post:
+      tags:
+        - Picklist Definitions
+      summary: Create picklist definition
+      description: |
+        Creates a new picklist definition for a workplace.
+
+        **Business Rules:**
+        - BR-PD-001: Name must be unique within organization
+      operationId: CreatePicklistDefinition
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+      requestBody:
+        required: true
+        description: Picklist definition creation request payload
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PicklistDefinitionCreateRequest"
+      responses:
+        "201":
+          description: Picklist definition created successfully
+          headers:
+            Location:
+              description: URI of the created picklist definition resource
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedResponse"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "409":
+          description: Conflict - name already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "415":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem415Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+
+  /workplaces/{workplaceRef}/picklist-values:
+    get:
+      tags:
+        - Picklist Values
+      summary: Get picklist values
+      description: |
+        Retrieves all picklist values with optional filtering by picklist definition ID or name and active status, with pagination support.
+
+        **Important:** Only one of `picklistDefinitionId` or `picklistDefinitionName` should be provided. If both are provided, the request will fail with a 400 error.
+
+        **Business Rules:**
+        - BR-PLV-FILTER-XOR: Cannot provide both picklistDefinitionId and picklistDefinitionName simultaneously
+        - BR-PLV-FILTER-001: picklistDefinitionId must be a valid GUID format if provided
+        - BR-PLV-FILTER-002: Returns 404 if picklistDefinitionId or picklistDefinitionName does not exist
+      operationId: GetPicklistValues
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+        - name: picklistDefinitionId
+          in: query
+          description: Filter by picklist definition ID (UUID). Cannot be used together with picklistDefinitionName.
+          required: false
+          schema:
+            type: string
+            format: uuid
+          example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+        - name: picklistDefinitionName
+          in: query
+          description: Filter by picklist definition name. Cannot be used together with picklistDefinitionId.
+          required: false
+          schema:
+            type: string
+            minLength: 0
+            maxLength: 100
+          example: "Priority"
+        - name: isActive
+          in: query
+          description: Filter active/inactive picklist values
+          required: false
+          schema:
+            type: boolean
+            default: true
+          example: true
+        - name: offset
+          in: query
+          required: false
+          description: Number of records to skip for pagination
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 1000000000
+            default: 0
+          example: 5
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of records to return
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          example: 20
+      responses:
+        "200":
+          description: Successfully retrieved picklist values
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListPicklistValue"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+    post:
+      tags:
+        - Picklist Values
+      summary: Create picklist value
+      description: |
+        Creates a new picklist value.
+
+        **Business Rules:**
+        - BR-PV-001: Value must be unique within picklist
+        - BR-PV-002: Picklist definition must exist
+      operationId: CreatePicklistValue
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+      requestBody:
+        required: true
+        description: Picklist value creation request payload
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PicklistValueCreateRequest"
+      responses:
+        "201":
+          description: Picklist value created successfully
+          headers:
+            Location:
+              description: URI of the created picklist value resource
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedResponse"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "409":
+          description: Conflict - value already exists within picklist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "415":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem415Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+
+  /workplaces/{workplaceRef}/picklist-values/bulk:
+    post:
+      tags:
+        - Picklist Values
+      summary: Bulk create/update picklist values
+      description: |
+        Creates or updates multiple picklist values in a single operation.
+
+        **Behavior:**
+        - If picklistDefinitionId is provided: deletes all existing values and replaces with new values
+        - If picklistDefinitionId is not provided: creates a new picklist definition with the values
+
+        **Display Order:** Automatically assigned based on array index (0, 1, 2, ...)
+
+        **Business Rules:**
+        - BR-BULK-001: Validates all values before operations
+        - BR-BULK-002: No duplicate values within request
+        - BR-BULK-004: Uses transaction for atomicity
+      operationId: BulkCreatePicklistValues
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+      requestBody:
+        required: true
+        description: Bulk picklist values creation request payload
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkPicklistValuesCreateRequest"
+      responses:
+        "201":
+          description: Picklist values created successfully
+          headers:
+            Location:
+              description: URI of the created resource
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BulkPicklistValuesCreatedResponse"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "409":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem409Response"
+        "415":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem415Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+
+  /workplaces/{workplaceRef}/picklist-values/{picklistDefinitionId}:
+    get:
+      tags:
+        - Picklist Values
+      summary: Get picklist values by picklist definition ID
+      description: |
+        Retrieves all picklist values for a specific picklist definition with optional active status filtering and pagination support.
+
+        **Business Rules:**
+        - BR-PLV-FILTER-001: picklistDefinitionId must be a valid GUID format
+        - BR-PLV-FILTER-002: Returns 404 if picklistDefinitionId does not exist in the workplace
+      operationId: GetPicklistValuesByDefinitionId
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+        - name: picklistDefinitionId
+          in: path
+          description: Picklist definition ID (UUID)
+          required: true
+          schema:
+            type: string
+            format: uuid
+          example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+        - name: isActive
+          in: query
+          description: Filter active/inactive picklist values
+          required: false
+          schema:
+            type: boolean
+            default: true
+          example: true
+        - name: offset
+          in: query
+          required: false
+          description: Number of records to skip for pagination
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 1000000000
+            default: 0
+          example: 5
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of records to return
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          example: 20
+      responses:
+        "200":
+          description: Successfully retrieved picklist values
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListPicklistValue"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+
+  /workplaces/{workplaceRef}/custom-fields:
+    get:
+      tags:
+        - Custom Fields
+      summary: Get list of custom fields
+      description: Retrieves a paginated list of custom field definitions with optional filtering by field type, field sub type, record type, status, and search term
+      operationId: getCustomFields
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+        - name: fieldTypeName
+          in: query
+          required: false
+          description: Filter by field type name
+          schema:
+            type: string
+            minLength: 0
+            maxLength: 100
+          example: "Text"
+        - name: fieldSubTypeName
+          in: query
+          required: false
+          description: Filter by field sub type name
+          schema:
+            type: string
+            minLength: 0
+            maxLength: 100
+          example: "SingleLine"
+        - name: recordTypeName
+          in: query
+          required: false
+          description: Filter by record type name
+          schema:
+            type: string
+            minLength: 0
+            maxLength: 100
+          example: "Client"
+        - name: status
+          in: query
+          required: false
+          description: Filter by status (e.g., Active, Inactive)
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "Active"
+        - name: searchTerm
+          in: query
+          required: false
+          description: Search term for name, alias, or description
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+          example: "client"
+        - name: sortBy
+          in: query
+          required: false
+          description: Field to sort by (DisplayOrder, Name, Alias, Status, CreatedAt, ModifiedAt)
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+            default: "DisplayOrder"
+          example: "DisplayOrder"
+        - name: sortOrder
+          in: query
+          required: false
+          description: Sort order (asc or desc)
+          schema:
+            type: string
+            minLength: 3
+            maxLength: 4
+            enum: [asc, desc]
+            default: "asc"
+          example: "asc"
+        - name: offset
+          in: query
+          required: false
+          description: Number of records to skip for pagination
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 1000000000
+            default: 0
+          example: 5
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of records to return
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          example: 20
+      responses:
+        "200":
+          description: Custom fields retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListCustomFieldApiResponse"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+    post:
+      tags:
+        - Custom Fields
+      summary: Create a new custom field
+      description: Creates a new custom field definition
+      operationId: createCustomField
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+      requestBody:
+        required: true
+        description: Custom field creation request payload
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomFieldCreateRequest"
+      responses:
+        "201":
+          description: Custom field created successfully
+          headers:
+            Location:
+              description: URI of the created custom field resource
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedResponse"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "409":
+          description: Conflict - name or FQN already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "415":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem415Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+
+  /workplaces/{workplaceRef}/custom-fields/{id}:
+    get:
+      tags:
+        - Custom Fields
+      summary: Get custom field by ID
+      description: Retrieves a single custom field definition by its ID
+      operationId: getCustomFieldById
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+        - name: id
+          in: path
+          required: true
+          description: Custom field definition ID (GUID)
+          schema:
+            type: string
+            format: uuid
+          example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+      responses:
+        "200":
+          description: Custom field retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomFieldDto"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+    patch:
+      tags:
+        - Custom Fields
+      summary: Update custom field (partial update)
+      description: |
+        Partially updates an existing custom field definition. Only provided fields will be updated, all others remain unchanged.
+
+        **Business Rules:**
+        - BR-CF-001: Name must be unique within organization
+        - BR-CF-002: FQN must be unique within organization
+        - BR-CF-003: Field type must exist
+        - BR-CF-004: Record type must exist
+      operationId: patchCustomField
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+        - name: id
+          in: path
+          required: true
+          description: Custom field definition ID (GUID)
+          schema:
+            type: string
+            format: uuid
+          example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+      requestBody:
+        required: true
+        description: Custom field partial update request payload
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomFieldPatchRequest"
+      responses:
+        "200":
+          description: Custom field updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateApiResponse"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "409":
+          description: Conflict - name or FQN already exists, or update conflict
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+              examples:
+                duplicateName:
+                  summary: Duplicate name or FQN
+                  value:
+                    title: Conflict
+                    status: 409
+                    detail: "A custom field with this name or FQN already exists"
+                concurrencyConflict:
+                  summary: Concurrent update conflict
+                  value:
+                    title: Conflict
+                    status: 409
+                    detail: "The custom field was modified by another user. Please refresh and try again."
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+    put:
+      tags:
+        - Custom Fields
+      summary: Update custom field (full update)
+      description: |
+        Updates an existing custom field definition with all fields. All required fields must be provided.
+
+        **Business Rules:**
+        - BR-CF-001: Name must be unique within organization
+        - BR-CF-002: FQN must be unique within organization
+        - BR-CF-003: Field type must exist
+        - BR-CF-004: Record type must exist
+      operationId: updateCustomField
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+        - name: id
+          in: path
+          required: true
+          description: Custom field definition ID (GUID)
+          schema:
+            type: string
+            format: uuid
+          example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+      requestBody:
+        required: true
+        description: Custom field full update request payload
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomFieldUpdateRequest"
+      responses:
+        "200":
+          description: Custom field updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateApiResponse"
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "409":
+          description: Conflict - name or FQN already exists, or update conflict
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  detail:
+                    type: string
+              examples:
+                duplicateName:
+                  summary: Duplicate name or FQN
+                  value:
+                    title: Conflict
+                    status: 409
+                    detail: "A custom field with this name or FQN already exists"
+                concurrencyConflict:
+                  summary: Concurrent update conflict
+                  value:
+                    title: Conflict
+                    status: 409
+                    detail: "The custom field was modified by another user. Please refresh and try again."
+        "415":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem415Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+    delete:
+      tags:
+        - Custom Fields
+      summary: Delete custom field
+      description: Deletes a custom field definition by ID
+      operationId: deleteCustomField
+      parameters:
+        - name: workplaceRef
+          in: path
+          description: Organization reference identifier
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+          example: "ORG123"
+        - name: id
+          in: path
+          required: true
+          description: Custom field definition ID (GUID)
+          schema:
+            type: string
+            format: uuid
+          example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+      responses:
+        "204":
+          description: Custom field deleted successfully
+        "400":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem400Response"
+        "401":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem401Response"
+        "403":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem403Response"
+        "404":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem404Response"
+        "429":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem429Response"
+        "500":
+          $ref: "https://api.swaggerhub.com/domains/AdvancedComputerSoft/advanced-common-oas3/1.9.0#/components/responses/Problem500Response"
+
+components:
+  securitySchemes:
+    oAuth:
+      type: oauth2
+      description: Endpoints using OAuth 2 with the Client Credentials flow.
+      flows:
+        clientCredentials:
+          tokenUrl: https://identity.oneadvanced.com/auth/realms/XXX/protocol/openid-connect/token
+          scopes: {}
+
+  schemas:
+    # Field Type Schemas
+    FieldTypeDto:
+      type: object
+      description: Response model for field type
+      required:
+        - id
+        - name
+        - displayOrder
+        - isActive
+        - createdAt
+        - createdBy
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier for the field type
+        name:
+          type: string
+          maxLength: 100
+          description: Name of the field type
+        description:
+          type: string
+          maxLength: 500
+          nullable: true
+          description: Description of the field type
+        displayOrder:
+          type: integer
+          description: Display order for the field type
+        isActive:
+          type: boolean
+          description: Whether the field type is active
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp when the field type was created
+        createdBy:
+          type: string
+          maxLength: 100
+          description: User who created the field type
+        modifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Timestamp when the field type was last modified
+        modifiedBy:
+          type: string
+          maxLength: 100
+          nullable: true
+          description: User who last modified the field type
+
+    FieldTypeCreateRequest:
+      type: object
+      description: Request model for creating a new field type
+      required:
+        - name
+        - displayOrder
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Name of the field type
+        description:
+          type: string
+          minLength: 0
+          maxLength: 500
+          nullable: true
+          description: Description of the field type
+        displayOrder:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          description: Display order for the field type
+        isActive:
+          type: boolean
+          default: true
+          description: Whether the field type is active
+
+    ListFieldType:
+      type: object
+      description: Response model for paginated list of field types
+      required:
+        - data
+        - pagination
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/FieldTypeDto"
+          description: List of field types
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+
+    # Field Sub Type Schemas
+    FieldSubTypeDto:
+      type: object
+      description: Response model for field sub type
+      required:
+        - id
+        - fieldType
+        - name
+        - displayOrder
+        - isActive
+        - createdAt
+        - createdBy
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier for the field sub type
+        fieldType:
+          allOf:
+            - $ref: "#/components/schemas/SimpleReferenceDto"
+          description: Field type details (id and name only)
+        name:
+          type: string
+          maxLength: 100
+          description: Name of the field sub type
+        description:
+          type: string
+          maxLength: 500
+          nullable: true
+          description: Description of the field sub type
+        displayOrder:
+          type: integer
+          description: Display order for the field sub type
+        isActive:
+          type: boolean
+          description: Whether the field sub type is active
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp when the field sub type was created
+        createdBy:
+          type: string
+          maxLength: 100
+          description: User who created the field sub type
+        modifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Timestamp when the field sub type was last modified
+        modifiedBy:
+          type: string
+          maxLength: 100
+          nullable: true
+          description: User who last modified the field sub type
+
+    FieldSubTypeCreateRequest:
+      type: object
+      description: Request model for creating a new field sub type
+      required:
+        - fieldTypeId
+        - name
+        - displayOrder
+      properties:
+        fieldTypeId:
+          type: string
+          format: uuid
+          description: ID of the parent field type
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Name of the field sub type
+        description:
+          type: string
+          minLength: 0
+          maxLength: 500
+          nullable: true
+          description: Description of the field sub type
+        displayOrder:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          description: Display order for the field sub type
+        isActive:
+          type: boolean
+          default: true
+          description: Whether the field sub type is active
+
+    ListFieldSubType:
+      type: object
+      description: Response model for paginated list of field sub types
+      required:
+        - data
+        - pagination
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/FieldSubTypeDto"
+          description: List of field sub types
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+
+    # Record Type Schemas
+    RecordTypeDto:
+      type: object
+      description: Response model for record type
+      required:
+        - id
+        - name
+        - isActive
+        - createdAt
+        - createdBy
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier for the record type
+        organisationReference:
+          type: string
+          maxLength: 100
+          description: Organization reference identifier
+        name:
+          type: string
+          maxLength: 100
+          description: Name of the record type
+        description:
+          type: string
+          maxLength: 500
+          nullable: true
+          description: Description of the record type
+        isSystemEntity:
+          type: boolean
+          description: Whether this is a system-defined entity
+        isActive:
+          type: boolean
+          description: Whether the record type is active
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp when the record type was created
+        createdBy:
+          type: string
+          maxLength: 100
+          description: User who created the record type
+        modifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Timestamp when the record type was last modified
+        modifiedBy:
+          type: string
+          maxLength: 100
+          nullable: true
+          description: User who last modified the record type
+
+    RecordTypeCreateRequest:
+      type: object
+      description: Request model for creating a new record type
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Name of the record type
+        description:
+          type: string
+          minLength: 0
+          maxLength: 500
+          nullable: true
+          description: Description of the record type
+        isActive:
+          type: boolean
+          default: true
+          description: Whether the record type is active
+
+    ListRecordType:
+      type: object
+      description: Response model for paginated list of record types
+      required:
+        - data
+        - pagination
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecordTypeDto"
+          description: List of record types
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+
+    # Work Type Schemas
+    WorkTypeDto:
+      type: object
+      description: Response model for work type
+      required:
+        - id
+        - recordType
+        - name
+        - isActive
+        - createdAt
+        - createdBy
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier for the work type
+        organisationReference:
+          type: string
+          maxLength: 100
+          description: Organization reference identifier
+        recordType:
+          allOf:
+            - $ref: "#/components/schemas/SimpleReferenceDto"
+          description: Record type details (id and name only)
+        name:
+          type: string
+          maxLength: 100
+          description: Name of the work type
+        description:
+          type: string
+          maxLength: 500
+          nullable: true
+          description: Description of the work type
+        displayOrder:
+          type: integer
+          nullable: true
+          description: Display order for the work type
+        isActive:
+          type: boolean
+          description: Whether the work type is active
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp when the work type was created
+        createdBy:
+          type: string
+          maxLength: 100
+          description: User who created the work type
+        modifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Timestamp when the work type was last modified
+        modifiedBy:
+          type: string
+          maxLength: 100
+          nullable: true
+          description: User who last modified the work type
+
+    WorkTypeCreateRequest:
+      type: object
+      description: Request model for creating a new work type
+      required:
+        - recordTypeId
+        - name
+      properties:
+        recordTypeId:
+          type: string
+          format: uuid
+          description: ID of the parent record type
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Name of the work type
+        description:
+          type: string
+          minLength: 0
+          maxLength: 500
+          nullable: true
+          description: Description of the work type
+        displayOrder:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          nullable: true
+          description: Display order for the work type
+        isActive:
+          type: boolean
+          default: true
+          description: Whether the work type is active
+
+    ListCustomFieldWorkType:
+      type: object
+      description: Response model for paginated list of work types
+      required:
+        - data
+        - pagination
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkTypeDto"
+          description: List of work types
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+
+    # Picklist Definition Schemas
+    PicklistDefinitionDto:
+      type: object
+      description: Response model for picklist definition
+      required:
+        - id
+        - name
+        - dataType
+        - allowMultipleValues
+        - displayLabel
+        - isActive
+        - createdAt
+        - createdBy
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier for the picklist definition
+        name:
+          type: string
+          maxLength: 100
+          description: Name of the picklist definition
+        description:
+          type: string
+          maxLength: 500
+          nullable: true
+          description: Description of the picklist definition
+        dataType:
+          type: string
+          maxLength: 50
+          description: Data type of the picklist values
+        allowMultipleValues:
+          type: boolean
+          description: Whether the picklist allows multiple values to be selected
+        parentPicklistId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of parent picklist definition for hierarchical picklists
+        displayLabel:
+          type: boolean
+          description: Whether to display the label for picklist values
+        decimalPlaces:
+          type: integer
+          format: byte
+          nullable: true
+          minimum: 0
+          maximum: 255
+          description: Number of decimal places for numeric picklist values
+        isActive:
+          type: boolean
+          description: Whether the picklist definition is active
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp when the picklist definition was created
+        createdBy:
+          type: string
+          maxLength: 100
+          description: User who created the picklist definition
+        modifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Timestamp when the picklist definition was last modified
+        modifiedBy:
+          type: string
+          maxLength: 100
+          nullable: true
+          description: User who last modified the picklist definition
+
+    PicklistDefinitionCreateRequest:
+      type: object
+      description: Request model for creating a new picklist definition
+      required:
+        - name
+        - dataType
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Name of the picklist definition
+        description:
+          type: string
+          minLength: 0
+          maxLength: 500
+          nullable: true
+          description: Description of the picklist definition
+        dataType:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: Data type of the picklist values allowed for 'Boolean','DateTime','Decimal','Int32','String'
+        allowMultipleValues:
+          type: boolean
+          default: false
+          description: Whether the picklist allows multiple values to be selected
+        parentPicklistId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of parent picklist definition for hierarchical picklists
+        displayLabel:
+          type: boolean
+          default: true
+          description: Whether to display the label for picklist values
+        decimalPlaces:
+          type: integer
+          format: byte
+          nullable: true
+          minimum: 0
+          maximum: 28
+          description: Number of decimal places for numeric picklist values
+        isActive:
+          type: boolean
+          default: true
+          description: Whether the picklist definition is active
+
+    ListPicklistDefinition:
+      type: object
+      description: Response model for paginated list of picklist definitions
+      required:
+        - data
+        - pagination
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/PicklistDefinitionDto"
+          description: List of picklist definitions
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+
+    # Picklist Value Schemas
+    PicklistValueDto:
+      type: object
+      description: Response model for picklist value
+      required:
+        - id
+        - picklistDefinition
+        - value
+        - displayOrder
+        - isActive
+        - isDefault
+        - createdAt
+        - createdBy
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier for the picklist value
+        picklistDefinition:
+          allOf:
+            - $ref: "#/components/schemas/SimpleReferenceDto"
+          description: Picklist definition details (id and name only)
+        value:
+          type: string
+          maxLength: 100
+          description: Value of the picklist item
+        label:
+          type: string
+          maxLength: 200
+          nullable: true
+          description: Display label for the picklist value
+        parentPicklistValueId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of parent picklist value for hierarchical picklists
+        displayOrder:
+          type: integer
+          description: Display order for the picklist value
+        isActive:
+          type: boolean
+          description: Whether the picklist value is active
+        isDefault:
+          type: boolean
+          description: Whether this is the default picklist value
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp when the picklist value was created
+        createdBy:
+          type: string
+          maxLength: 100
+          description: User who created the picklist value
+        modifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Timestamp when the picklist value was last modified
+        modifiedBy:
+          type: string
+          maxLength: 100
+          nullable: true
+          description: User who last modified the picklist value
+
+    PicklistValueCreateRequest:
+      type: object
+      description: Request model for creating a new picklist value
+      required:
+        - picklistDefinitionId
+        - value
+      properties:
+        picklistDefinitionId:
+          type: string
+          format: uuid
+          description: ID of the parent picklist definition
+        value:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Value of the picklist item
+        label:
+          type: string
+          minLength: 0
+          maxLength: 200
+          nullable: true
+          description: Display label for the picklist value
+        parentPicklistValueId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of parent picklist value for hierarchical picklists
+        displayOrder:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          nullable: true
+          description: Display order for the picklist value
+        isActive:
+          type: boolean
+          default: true
+          description: Whether the picklist value is active
+
+    ListPicklistValue:
+      type: object
+      description: Response model for paginated list of picklist values
+      required:
+        - data
+        - pagination
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/PicklistValueDto"
+          description: List of picklist values
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+
+    BulkPicklistValuesCreateRequest:
+      type: object
+      description: |
+        Request model for bulk creation/update of picklist values.
+
+        **Update mode (when picklistDefinitionId is provided):**
+        - Only picklistDefinitionId and picklistValues should be provided
+        - picklistDefinitionName, picklistDefinitionDescription, and picklistDefinitionDataType are NOT allowed and will cause validation errors
+
+        **Create mode (when picklistDefinitionId is NOT provided):**
+        - picklistDefinitionName, picklistDefinitionDescription, and picklistDefinitionDataType are optional
+        - If not provided, they will be auto-generated:
+          - Name: Auto-generated unique name (e.g., "Picklist_abc123...")
+          - Description: Auto-generated description
+          - DataType: Defaults to "String"
+      required:
+        - allowMultipleValues
+        - picklistValues
+      properties:
+        picklistDefinitionId:
+          type: string
+          format: uuid
+          nullable: true
+          description: |
+            Optional picklist definition ID (GUID format)
+            - If provided: Updates existing picklist (replaces all values). Metadata fields NOT allowed.
+            - If not provided: Creates new picklist definition. Metadata fields optional (auto-generated if not provided).
+        picklistDefinitionName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          nullable: true
+          description: |
+            Name of the picklist definition.
+            - Create mode: Optional (auto-generated if not provided)
+            - Update mode: NOT allowed (will cause validation error)
+        picklistDefinitionDescription:
+          type: string
+          minLength: 0
+          maxLength: 500
+          nullable: true
+          description: |
+            Description of the picklist definition.
+            - Create mode: Optional (auto-generated if not provided)
+            - Update mode: NOT allowed (will cause validation error)
+        picklistDefinitionDataType:
+          type: string
+          enum:
+            - Boolean
+            - DateTime
+            - Decimal
+            - Int32
+            - String
+          nullable: true
+          description: |
+            Data type of the picklist.
+            - Create mode: Optional (defaults to "String" if not provided)
+            - Update mode: NOT allowed (will cause validation error)
+        allowMultipleValues:
+          type: boolean
+          default: false
+          description: Whether multiple values are allowed in the picklist
+        picklistValues:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+          description: Array of string values to be created. Display order is automatically assigned based on array index (0, 1, 2, ...)
+          example:
+            - "Option 1"
+            - "Option 2"
+            - "Option 3"
+
+    BulkPicklistValuesCreatedResponse:
+      type: object
+      description: Response model for bulk picklist values creation
+      required:
+        - picklistDefinitionId
+        - picklistValues
+      properties:
+        picklistDefinitionId:
+          type: string
+          format: uuid
+          description: The picklist definition ID (newly created or existing)
+        picklistValues:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - value
+            properties:
+              id:
+                type: string
+                format: uuid
+                description: Picklist value ID
+              value:
+                type: string
+                description: The value that was created
+          description: Array of created picklist values
+          example:
+            - id: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+              value: "Option 1"
+            - id: "4fb85f64-5717-4562-b3fc-2c963f66afa7"
+              value: "Option 2"
+
+    # Custom Field Schemas
+    CustomFieldDto:
+      type: object
+      description: Response model for custom field definition
+      required:
+        - id
+        - organisationReference
+        - name
+        - fieldTypeId
+        - recordTypeId
+        - status
+        - createdAt
+        - createdBy
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier for the custom field definition
+        organisationReference:
+          type: string
+          maxLength: 100
+          description: Organisation reference
+        name:
+          type: string
+          maxLength: 300
+          description: Name of the custom field
+        alias:
+          type: string
+          minLength: 0
+          maxLength: 300
+          nullable: true
+          description: Alternative name/alias for the custom field
+        description:
+          type: string
+          minLength: 0
+          maxLength: 1000
+          nullable: true
+          description: Description of the custom field
+        helpMessage:
+          type: string
+          minLength: 0
+          maxLength: 500
+          nullable: true
+          description: Help message for users
+        fqn:
+          type: string
+          minLength: 0
+          maxLength: 360
+          nullable: true
+          description: Fully qualified name
+        fqnReserved:
+          type: string
+          minLength: 0
+          maxLength: 300
+          nullable: true
+          description: Reserved fully qualified name
+        fieldType:
+          allOf:
+            - $ref: "#/components/schemas/SimpleReferenceDto"
+          nullable: true
+          description: Field type details (id and name only)
+        fieldSubType:
+          allOf:
+            - $ref: "#/components/schemas/SimpleReferenceDto"
+          nullable: true
+          description: Field sub type details (id and name only)
+        recordType:
+          allOf:
+            - $ref: "#/components/schemas/SimpleReferenceDto"
+          nullable: true
+          description: Record type details (id and name only)
+        parentFieldId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the parent field
+        formulaId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the formula
+        pickList:
+          allOf:
+            - $ref: "#/components/schemas/SimpleReferenceDto"
+          nullable: true
+          description: Picklist details (id and name only)
+        fieldGroupId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the field group
+        placeholder:
+          type: string
+          minLength: 0
+          maxLength: 200
+          nullable: true
+          description: Placeholder text
+        displayOrder:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          nullable: true
+          description: Display order
+        isMandatory:
+          type: boolean
+          nullable: true
+          description: Whether the field is mandatory
+        isReadOnly:
+          type: boolean
+          nullable: true
+          description: Whether the field is read-only
+        defaultValue:
+          type: string
+          minLength: 0
+          nullable: true
+          description: Default value
+        defaultValueExpression:
+          type: string
+          minLength: 0
+          nullable: true
+          description: Default value expression
+        minLength:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          nullable: true
+          description: Minimum length for text fields
+        maxLength:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          nullable: true
+          description: Maximum length for text fields
+        decimalPlaces:
+          type: integer
+          minimum: 0
+          maximum: 28
+          nullable: true
+          description: Number of decimal places for numeric fields
+        isNegativeAllowed:
+          type: boolean
+          nullable: true
+          description: Whether negative values are allowed for numeric fields
+        minValue:
+          type: number
+          format: decimal
+          minimum: -9999999999.99
+          maximum: 9999999999.99
+          nullable: true
+          description: Minimum value for numeric fields
+        maxValue:
+          type: number
+          format: decimal
+          minimum: -9999999999.99
+          maximum: 9999999999.99
+          nullable: true
+          description: Maximum value for numeric fields
+        fieldSuffix:
+          type: string
+          minLength: 0
+          maxLength: 50
+          nullable: true
+          description: Suffix to display after the field value
+        fieldPrefix:
+          type: string
+          minLength: 0
+          maxLength: 50
+          nullable: true
+          description: Prefix to display before the field value
+        thousandSeparator:
+          type: boolean
+          nullable: true
+          description: Enable thousand separator
+        dateFormat:
+          type: string
+          minLength: 0
+          maxLength: 50
+          nullable: true
+          description: Date format string
+        timeFormat:
+          type: string
+          minLength: 0
+          maxLength: 50
+          nullable: true
+          description: Time format string
+        enableDate:
+          type: boolean
+          nullable: true
+          description: Whether date component is enabled
+        enableTime:
+          type: boolean
+          nullable: true
+          description: Whether time component is enabled
+        enableTimezone:
+          type: boolean
+          nullable: true
+          description: Whether timezone component is enabled
+        defaultToCurrentDate:
+          type: boolean
+          nullable: true
+          description: Whether to default to current date
+        renderMode:
+          type: string
+          minLength: 0
+          maxLength: 50
+          nullable: true
+          description: Rendering mode
+        durationUnit:
+          type: string
+          minLength: 0
+          maxLength: 20
+          nullable: true
+          description: Duration unit (e.g., hours, days)
+        showInHoursMinutes:
+          type: boolean
+          nullable: true
+          description: Whether to show duration in hours and minutes
+        regexPattern:
+          type: string
+          minLength: 0
+          maxLength: 500
+          nullable: true
+          description: Regular expression pattern for validation
+        validationMessage:
+          type: string
+          minLength: 0
+          maxLength: 500
+          nullable: true
+          description: Custom validation message
+        visibilityCondition:
+          type: string
+          minLength: 0
+          maxLength: 1000
+          nullable: true
+          description: Condition for field visibility
+        valueType:
+          type: string
+          minLength: 0
+          maxLength: 50
+          nullable: true
+          description: Value type
+        status:
+          type: string
+          maxLength: 20
+          description: Status (e.g., Active, Inactive)
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp when the custom field was created
+        createdBy:
+          type: string
+          maxLength: 100
+          description: User who created the custom field
+        modifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Timestamp when the custom field was last modified
+        modifiedBy:
+          type: string
+          maxLength: 100
+          nullable: true
+          description: User who last modified the custom field
+        publishedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Timestamp when the custom field was published
+        publishedBy:
+          type: string
+          maxLength: 100
+          nullable: true
+          description: User who published the custom field
+        archivedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Timestamp when the custom field was archived
+        archivedBy:
+          type: string
+          maxLength: 100
+          nullable: true
+          description: User who archived the custom field
+
+    CustomFieldCreateRequest:
+      type: object
+      description: Request model for creating a new custom field definition
+      required:
+        - name
+        - fqn
+        - fieldTypeId
+        - recordTypeId
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 300
+          description: Name of the custom field
+        alias:
+          type: string
+          minLength: 0
+          maxLength: 300
+          nullable: true
+          description: Alternative name/alias for the custom field
+        description:
+          type: string
+          minLength: 0
+          maxLength: 1000
+          nullable: true
+          description: Description of the custom field
+        helpMessage:
+          type: string
+          minLength: 0
+          maxLength: 500
+          nullable: true
+          description: Help message for users
+        fqn:
+          type: string
+          minLength: 1
+          maxLength: 360
+          description: Fully qualified name (required)
+        fqnReserved:
+          type: string
+          minLength: 0
+          maxLength: 300
+          nullable: true
+          description: Reserved fully qualified name
+        fieldTypeId:
+          type: string
+          format: uuid
+          description: ID of the field type
+        fieldSubTypeId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the field sub type
+        recordTypeId:
+          type: string
+          format: uuid
+          description: ID of the record type
+        parentFieldId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the parent field
+        formulaId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the formula
+        pickListId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the picklist
+        fieldGroupId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the field group
+        placeholder:
+          type: string
+          minLength: 0
+          maxLength: 200
+          nullable: true
+          description: Placeholder text
+        displayOrder:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          nullable: true
+          description: Display order
+        isMandatory:
+          type: boolean
+          nullable: true
+          description: Whether the field is mandatory
+        isReadOnly:
+          type: boolean
+          nullable: true
+          description: Whether the field is read-only
+        defaultValue:
+          type: string
+          minLength: 0
+          nullable: true
+          description: Default value
+        defaultValueExpression:
+          type: string
+          minLength: 0
+          nullable: true
+          description: Default value expression
+        minLength:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          nullable: true
+          description: Minimum length for text fields
+        maxLength:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          nullable: true
+          description: Maximum length for text fields
+        decimalPlaces:
+          type: integer
+          minimum: 0
+          maximum: 28
+          nullable: true
+          description: Number of decimal places for numeric fields
+        isNegativeAllowed:
+          type: boolean
+          nullable: true
+          description: Whether negative values are allowed for numeric fields
+        minValue:
+          type: number
+          format: decimal
+          minimum: -9999999999.99
+          maximum: 9999999999.99
+          nullable: true
+          description: Minimum value for numeric fields
+        maxValue:
+          type: number
+          format: decimal
+          minimum: -9999999999.99
+          maximum: 9999999999.99
+          nullable: true
+          description: Maximum value for numeric fields
+        fieldSuffix:
+          type: string
+          minLength: 0
+          maxLength: 50
+          nullable: true
+          description: Suffix to display after the field value
+        fieldPrefix:
+          type: string
+          minLength: 0
+          maxLength: 50
+          nullable: true
+          description: Prefix to display before the field value
+        thousandSeparator:
+          type: boolean
+          nullable: true
+          description: Enable thousand separator
+        dateFormat:
+          type: string
+          minLength: 0
+          maxLength: 50
+          nullable: true
+          description: Date format string
+        timeFormat:
+          type: string
+          minLength: 0
+          maxLength: 50
+          nullable: true
+          description: Time format string
+        enableDate:
+          type: boolean
+          nullable: true
+          description: Whether date component is enabled
+        enableTime:
+          type: boolean
+          nullable: true
+          description: Whether time component is enabled
+        enableTimezone:
+          type: boolean
+          nullable: true
+          description: Whether timezone component is enabled
+        defaultToCurrentDate:
+          type: boolean
+          nullable: true
+          description: Whether to default to current date
+        renderMode:
+          type: string
+          minLength: 0
+          maxLength: 50
+          nullable: true
+          description: Rendering mode
+        durationUnit:
+          type: string
+          minLength: 0
+          maxLength: 20
+          nullable: true
+          description: Duration unit (e.g., hours, days)
+        showInHoursMinutes:
+          type: boolean
+          nullable: true
+          description: Whether to show duration in hours and minutes
+        regexPattern:
+          type: string
+          minLength: 0
+          maxLength: 500
+          nullable: true
+          description: Regular expression pattern for validation
+        validationMessage:
+          type: string
+          minLength: 0
+          maxLength: 500
+          nullable: true
+          description: Custom validation message
+        visibilityCondition:
+          type: string
+          minLength: 0
+          maxLength: 1000
+          nullable: true
+          description: Condition for field visibility
+        valueType:
+          type: string
+          minLength: 0
+          maxLength: 50
+          nullable: true
+          description: Value type
+        status:
+          type: string
+          minLength: 0
+          maxLength: 20
+          nullable: true
+          default: "Active"
+          description: Status (e.g., Active, Inactive)
+
+    CustomFieldUpdateRequest:
+      type: object
+      description: Request model for updating a custom field definition (PUT - full update). All required fields must be provided.
+      required:
+        - name
+        - fqn
+        - fieldTypeId
+        - recordTypeId
+        - status
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 300
+          description: Name of the custom field
+        alias:
+          type: string
+          minLength: 0
+          maxLength: 300
+          nullable: true
+          description: Alternative name/alias for the custom field
+        description:
+          type: string
+          minLength: 0
+          maxLength: 1000
+          nullable: true
+          description: Description of the custom field
+        helpMessage:
+          type: string
+          minLength: 0
+          maxLength: 500
+          nullable: true
+          description: Help message for users
+        fqn:
+          type: string
+          minLength: 1
+          maxLength: 360
+          description: Fully qualified name (required)
+        fqnReserved:
+          type: string
+          minLength: 0
+          maxLength: 300
+          nullable: true
+          description: Reserved fully qualified name
+        fieldTypeId:
+          type: string
+          format: uuid
+          description: ID of the field type
+        fieldSubTypeId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the field sub type
+        recordTypeId:
+          type: string
+          format: uuid
+          description: ID of the record type
+        parentFieldId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the parent field
+        formulaId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the formula
+        pickListId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the picklist
+        fieldGroupId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the field group
+        placeholder:
+          type: string
+          maxLength: 100
+          nullable: true
+          description: Placeholder text
+        displayOrder:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          description: Display order in forms
+        isMandatory:
+          type: boolean
+          description: Whether the field is mandatory
+        isReadOnly:
+          type: boolean
+          description: Whether the field is read-only
+        defaultValue:
+          type: string
+          minLength: 0
+          nullable: true
+          description: Default value
+        defaultValueExpression:
+          type: string
+          minLength: 0
+          nullable: true
+          description: Default value expression
+        minLength:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          nullable: true
+          description: Minimum length for text fields
+        maxLength:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          nullable: true
+          description: Maximum length for text fields
+        decimalPlaces:
+          type: integer
+          minimum: 0
+          maximum: 28
+          nullable: true
+          description: Number of decimal places for numeric fields
+        isNegativeAllowed:
+          type: boolean
+          nullable: true
+          description: Whether negative values are allowed for numeric fields
+        minValue:
+          type: number
+          format: decimal
+          minimum: -9999999999.99
+          maximum: 9999999999.99
+          nullable: true
+          description: Minimum value for numeric fields
+        maxValue:
+          type: number
+          format: decimal
+          minimum: -9999999999.99
+          maximum: 9999999999.99
+          nullable: true
+          description: Maximum value for numeric fields
+        fieldSuffix:
+          type: string
+          maxLength: 50
+          nullable: true
+          description: Suffix to display after field value
+        fieldPrefix:
+          type: string
+          maxLength: 50
+          nullable: true
+          description: Prefix to display before field value
+        thousandSeparator:
+          type: boolean
+          nullable: true
+          description: Enable thousand separator
+        dateFormat:
+          type: string
+          maxLength: 50
+          nullable: true
+          description: Date format pattern
+        timeFormat:
+          type: string
+          maxLength: 50
+          nullable: true
+          description: Time format pattern
+        enableDate:
+          type: boolean
+          nullable: true
+          description: Whether date picker is enabled
+        enableTime:
+          type: boolean
+          nullable: true
+          description: Whether time picker is enabled
+        enableTimezone:
+          type: boolean
+          nullable: true
+          description: Whether timezone selection is enabled
+        defaultToCurrentDate:
+          type: boolean
+          nullable: true
+          description: Whether field defaults to current date
+        renderMode:
+          type: string
+          maxLength: 20
+          nullable: true
+          description: Render mode for the field UI
+        durationUnit:
+          type: string
+          maxLength: 20
+          nullable: true
+          description: Duration unit for duration fields
+        showInHoursMinutes:
+          type: boolean
+          nullable: true
+          description: Whether duration should be shown in hours and minutes
+        regexPattern:
+          type: string
+          minLength: 0
+          maxLength: 500
+          nullable: true
+          description: Regular expression pattern for validation
+        validationMessage:
+          type: string
+          maxLength: 500
+          nullable: true
+          description: Validation error message
+        visibilityCondition:
+          type: string
+          maxLength: 1000
+          nullable: true
+          description: Condition expression for field visibility
+        valueType:
+          type: string
+          minLength: 0
+          maxLength: 50
+          nullable: true
+          description: Value type for the field
+        status:
+          type: string
+          minLength: 1
+          maxLength: 20
+          description: Status of the field (Draft, Active, Archived)
+
+    CustomFieldPatchRequest:
+      type: object
+      description: Request model for partially updating a custom field definition (PATCH). Only provided fields will be updated.
+      properties:
+        name:
+          type: string
+          minLength: 0
+          maxLength: 300
+          nullable: true
+          description: Name of the custom field
+        alias:
+          type: string
+          minLength: 0
+          maxLength: 300
+          nullable: true
+          description: Alternative name/alias for the custom field
+        description:
+          type: string
+          minLength: 0
+          maxLength: 1000
+          nullable: true
+          description: Description of the custom field
+        helpMessage:
+          type: string
+          minLength: 0
+          maxLength: 500
+          nullable: true
+          description: Help message for users
+        fqn:
+          type: string
+          minLength: 0
+          maxLength: 360
+          nullable: true
+          description: Fully qualified name
+        fqnReserved:
+          type: string
+          minLength: 0
+          maxLength: 300
+          nullable: true
+          description: Reserved fully qualified name
+        fieldTypeId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the field type
+        fieldSubTypeId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the field sub type
+        recordTypeId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the record type
+        parentFieldId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the parent field
+        formulaId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the formula
+        pickListId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the picklist
+        fieldGroupId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the field group
+        placeholder:
+          type: string
+          maxLength: 100
+          nullable: true
+          description: Placeholder text
+        displayOrder:
+          type: integer
+          nullable: true
+          description: Display order in forms
+        isMandatory:
+          type: boolean
+          nullable: true
+          description: Whether the field is mandatory
+        isReadOnly:
+          type: boolean
+          nullable: true
+          description: Whether the field is read-only
+        defaultValue:
+          type: string
+          minLength: 0
+          nullable: true
+          description: Default value
+        defaultValueExpression:
+          type: string
+          minLength: 0
+          nullable: true
+          description: Default value expression
+        minLength:
+          type: integer
+          nullable: true
+          description: Minimum length for text fields
+        maxLength:
+          type: integer
+          nullable: true
+          description: Maximum length for text fields
+        decimalPlaces:
+          type: integer
+          minimum: 0
+          maximum: 28
+          nullable: true
+          description: Number of decimal places for numeric fields
+        isNegativeAllowed:
+          type: boolean
+          nullable: true
+          description: Whether negative values are allowed for numeric fields
+        minValue:
+          type: number
+          format: decimal
+          nullable: true
+          description: Minimum value for numeric fields
+        maxValue:
+          type: number
+          format: decimal
+          nullable: true
+          description: Maximum value for numeric fields
+        fieldSuffix:
+          type: string
+          maxLength: 50
+          nullable: true
+          description: Suffix to display after field value
+        fieldPrefix:
+          type: string
+          maxLength: 50
+          nullable: true
+          description: Prefix to display before field value
+        thousandSeparator:
+          type: boolean
+          nullable: true
+          description: Enable thousand separator
+        dateFormat:
+          type: string
+          maxLength: 50
+          nullable: true
+          description: Date format pattern
+        timeFormat:
+          type: string
+          maxLength: 50
+          nullable: true
+          description: Time format pattern
+        enableDate:
+          type: boolean
+          nullable: true
+          description: Whether date picker is enabled
+        enableTime:
+          type: boolean
+          nullable: true
+          description: Whether time picker is enabled
+        enableTimezone:
+          type: boolean
+          nullable: true
+          description: Whether timezone selection is enabled
+        defaultToCurrentDate:
+          type: boolean
+          nullable: true
+          description: Whether field defaults to current date
+        renderMode:
+          type: string
+          maxLength: 20
+          nullable: true
+          description: Render mode for the field UI
+        durationUnit:
+          type: string
+          maxLength: 20
+          nullable: true
+          description: Duration unit for duration fields
+        showInHoursMinutes:
+          type: boolean
+          nullable: true
+          description: Whether duration should be shown in hours and minutes
+        regexPattern:
+          type: string
+          minLength: 0
+          maxLength: 500
+          nullable: true
+          description: Regular expression pattern for validation
+        validationMessage:
+          type: string
+          maxLength: 500
+          nullable: true
+          description: Validation error message
+        visibilityCondition:
+          type: string
+          maxLength: 1000
+          nullable: true
+          description: Condition expression for field visibility
+        valueType:
+          type: string
+          minLength: 0
+          maxLength: 50
+          nullable: true
+          description: Value type for the field
+        status:
+          type: string
+          maxLength: 20
+          nullable: true
+          description: Status of the field (Draft, Active, Archived)
+
+    SimpleReferenceDto:
+      type: object
+      description: Simple reference object containing only id and name
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier
+        name:
+          type: string
+          description: Display name
+
+    CustomFieldApiResponse:
+      type: object
+      description: API response model for custom field definition (simplified for list operations)
+      required:
+        - id
+        - organisationReference
+        - name
+        - fieldType
+        - recordType
+        - status
+        - createdAt
+        - createdBy
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier for the custom field definition
+        organisationReference:
+          type: string
+          maxLength: 100
+          description: Organisation reference
+        name:
+          type: string
+          maxLength: 300
+          description: Name of the custom field
+        alias:
+          type: string
+          maxLength: 300
+          nullable: true
+          description: Alternative name/alias for the custom field
+        description:
+          type: string
+          maxLength: 1000
+          nullable: true
+          description: Description of the custom field
+        helpMessage:
+          type: string
+          maxLength: 500
+          nullable: true
+          description: Help message for users
+        fqn:
+          type: string
+          maxLength: 360
+          nullable: true
+          description: Fully qualified name
+        fqnReserved:
+          type: string
+          maxLength: 300
+          nullable: true
+          description: Reserved fully qualified name
+        fieldType:
+          allOf:
+            - $ref: "#/components/schemas/SimpleReferenceDto"
+          description: Field type details (id and name only)
+        fieldSubType:
+          allOf:
+            - $ref: "#/components/schemas/SimpleReferenceDto"
+          nullable: true
+          description: Field sub type details (id and name only)
+        recordType:
+          allOf:
+            - $ref: "#/components/schemas/SimpleReferenceDto"
+          description: Record type details (id and name only)
+        pickList:
+          allOf:
+            - $ref: "#/components/schemas/SimpleReferenceDto"
+          nullable: true
+          description: Picklist details (id and name only)
+        parentFieldId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the parent field
+        formulaId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the formula
+        fieldGroupId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the field group
+        placeholder:
+          type: string
+          maxLength: 200
+          nullable: true
+          description: Placeholder text
+        displayOrder:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          nullable: true
+          description: Display order
+        isMandatory:
+          type: boolean
+          nullable: true
+          description: Whether the field is mandatory
+        isReadOnly:
+          type: boolean
+          nullable: true
+          description: Whether the field is read-only
+        defaultValue:
+          type: string
+          nullable: true
+          description: Default value
+        defaultValueExpression:
+          type: string
+          nullable: true
+          description: Default value expression
+        minLength:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          nullable: true
+          description: Minimum length for text fields
+        maxLength:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          nullable: true
+          description: Maximum length for text fields
+        decimalPlaces:
+          type: integer
+          minimum: 0
+          maximum: 28
+          nullable: true
+          description: Number of decimal places for numeric fields
+        isNegativeAllowed:
+          type: boolean
+          nullable: true
+          description: Whether negative values are allowed for numeric fields
+        minValue:
+          type: number
+          format: decimal
+          minimum: -9999999999.99
+          maximum: 9999999999.99
+          nullable: true
+          description: Minimum value for numeric fields
+        maxValue:
+          type: number
+          format: decimal
+          minimum: -9999999999.99
+          maximum: 9999999999.99
+          nullable: true
+          description: Maximum value for numeric fields
+        fieldSuffix:
+          type: string
+          maxLength: 50
+          nullable: true
+          description: Suffix to display after the field value
+        fieldPrefix:
+          type: string
+          maxLength: 50
+          nullable: true
+          description: Prefix to display before the field value
+        thousandSeparator:
+          type: string
+          maxLength: 1
+          nullable: true
+          description: Thousand separator character
+        dateFormat:
+          type: string
+          maxLength: 50
+          nullable: true
+          description: Date format string
+        timeFormat:
+          type: string
+          maxLength: 50
+          nullable: true
+          description: Time format string
+        enableDate:
+          type: boolean
+          nullable: true
+          description: Whether date component is enabled
+        enableTime:
+          type: boolean
+          nullable: true
+          description: Whether time component is enabled
+        enableTimezone:
+          type: boolean
+          nullable: true
+          description: Whether timezone component is enabled
+        defaultToCurrentDate:
+          type: boolean
+          nullable: true
+          description: Whether to default to current date
+        renderMode:
+          type: string
+          maxLength: 50
+          nullable: true
+          description: Rendering mode
+        durationUnit:
+          type: string
+          maxLength: 20
+          nullable: true
+          description: Duration unit (e.g., hours, days)
+        showInHoursMinutes:
+          type: boolean
+          nullable: true
+          description: Whether to show duration in hours and minutes
+        regexPattern:
+          type: string
+          maxLength: 500
+          nullable: true
+          description: Regular expression pattern for validation
+        validationMessage:
+          type: string
+          maxLength: 500
+          nullable: true
+          description: Custom validation message
+        visibilityCondition:
+          type: string
+          maxLength: 1000
+          nullable: true
+          description: Condition for field visibility
+        valueType:
+          type: string
+          maxLength: 50
+          nullable: true
+          description: Value type
+        status:
+          type: string
+          maxLength: 20
+          description: Status (e.g., Active, Inactive)
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp when the custom field was created
+        createdBy:
+          type: string
+          maxLength: 100
+          description: User who created the custom field
+        modifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Timestamp when the custom field was last modified
+        modifiedBy:
+          type: string
+          maxLength: 100
+          nullable: true
+          description: User who last modified the custom field
+        publishedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Timestamp when the custom field was published
+        publishedBy:
+          type: string
+          maxLength: 100
+          nullable: true
+          description: User who published the custom field
+        archivedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Timestamp when the custom field was archived
+        archivedBy:
+          type: string
+          maxLength: 100
+          nullable: true
+          description: User who archived the custom field
+
+    ListCustomFieldApiResponse:
+      type: object
+      description: Response model for paginated list of custom fields (using CustomFieldApiResponse)
+      required:
+        - data
+        - pagination
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/CustomFieldApiResponse"
+          description: List of custom field definitions
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+
+    ListCustomField:
+      type: object
+      description: Response model for paginated list of custom fields
+      required:
+        - data
+        - pagination
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/CustomFieldDto"
+          description: List of custom field definitions
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+
+    # Common Response Schemas
+    CreatedResponse:
+      type: object
+      description: Standard response for resource creation operations
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier of the created resource
+          example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+
+    UpdateApiResponse:
+      type: object
+      description: Standard response for resource update operations
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          description: Success message for the update operation
+          example: "Record updated successfully"
+
+    # Common Schemas
+    Pagination:
+      type: object
+      description: Standard pagination metadata following OneAdvanced conventions
+      required:
+        - offset
+        - limit
+        - totalResultCount
+      properties:
+        offset:
+          type: integer
+          description: Number of records skipped
+          minimum: 0
+          maximum: 1000000000
+          default: 0
+          example: 0
+        limit:
+          type: integer
+          description: Maximum number of records returned
+          minimum: 1
+          maximum: 100
+          default: 20
+          example: 20
+        totalResultCount:
+          type: integer
+          description: Total number of records available
+          minimum: 0
+          example: 27
+
+    # Audit Log Schemas
+    AuditLogDto:
+      type: object
+      description: Response model for audit log entry
+      required:
+        - auditLogId
+        - tableName
+        - recordId
+        - operation
+        - changedAt
+        - changedBy
+      properties:
+        auditLogId:
+          type: string
+          format: uuid
+          description: Unique identifier for the audit log entry
+          example: "a1b2c3d4-5678-90ab-cdef-1234567890ab"
+        tableName:
+          type: string
+          maxLength: 100
+          description: Name of the table where the change occurred
+          example: "CustomFieldDefinitions"
+        recordId:
+          type: string
+          format: uuid
+          description: Unique identifier of the record that was changed
+          example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+        operation:
+          type: string
+          enum: [INSERT, UPDATE, DELETE]
+          description: Type of operation performed (INSERT, UPDATE, or DELETE)
+          example: "UPDATE"
+        oldValues:
+          type: string
+          nullable: true
+          description: JSON string containing the old values before the change (null for INSERT operations)
+          example: "{\"Name\":\"Old Field Name\",\"Status\":\"Draft\"}"
+        newValues:
+          type: string
+          nullable: true
+          description: JSON string containing the new values after the change (null for DELETE operations)
+          example: "{\"Name\":\"New Field Name\",\"Status\":\"Active\"}"
+        changedAt:
+          type: string
+          format: date-time
+          description: Timestamp when the change occurred (UTC)
+          example: "2024-01-15T10:30:00Z"
+        changedBy:
+          type: string
+          maxLength: 255
+          description: Email address or identifier of the user who made the change
+          example: "user@example.com"
+        ipAddress:
+          type: string
+          maxLength: 45
+          nullable: true
+          description: IP address of the user who made the change (IPv4 or IPv6)
+          example: "192.168.1.100"
+        userAgent:
+          type: string
+          maxLength: 500
+          nullable: true
+          description: User agent string of the client that made the change
+          example: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+
+    ListAuditLog:
+      type: object
+      description: Response model for list of audit log entries
+      required:
+        - data
+        - totalCount
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditLogDto"
+          description: List of audit log entries ordered by ChangedAt descending (most recent first)
+        totalCount:
+          type: integer
+          minimum: 0
+          description: Total number of audit log entries for the specified record
+          example: 5
+
+    ProblemDetails:
+      type: object
+      description: RFC 7807 Problem Details for HTTP APIs
+      properties:
+        type:
+          type: string
+          format: uri
+          description: URI reference that identifies the problem type
+          example: "https://tools.ietf.org/html/rfc7231#section-6.5.1"
+        title:
+          type: string
+          description: Short, human-readable summary of the problem type
+          example: "Bad Request"
+        status:
+          type: integer
+          description: HTTP status code
+          example: 400
+        detail:
+          type: string
+          description: Human-readable explanation specific to this occurrence
+          example: "The request body is invalid"
+        instance:
+          type: string
+          format: uri
+          description: URI reference that identifies the specific occurrence of the problem
+          example: "https://api.example.com/v1/workplaces/ABC123/custom-fields"
+        errors:
+          type: object
+          description: Validation errors keyed by field name
+          additionalProperties:
+            type: array
+            items:
+              type: string
+
+    # Custom Field Usage Schemas
+    CustomFieldUsageDto:
+      type: object
+      description: Response model for custom field usage record
+      required:
+        - usageId
+        - customFieldDefinitionId
+        - organisationReference
+        - usageType
+        - referenceDefinitionId
+        - referenceName
+        - isActive
+        - createdAt
+        - createdBy
+      properties:
+        usageId:
+          type: string
+          format: uuid
+          description: Unique identifier for this usage record
+        customFieldDefinitionId:
+          type: string
+          format: uuid
+          description: Reference to the custom field definition
+        fqn:
+          type: string
+          maxLength: 360
+          nullable: true
+          description: Fully Qualified Name of the custom field
+        organisationReference:
+          type: string
+          maxLength: 100
+          description: Organization reference
+        usageType:
+          type: string
+          maxLength: 20
+          enum: [Forms, Templates, Formulas]
+          description: Type of usage (Forms, Templates, or Formulas)
+        referenceDefinitionId:
+          type: string
+          format: uuid
+          description: ID of the entity using this field (Form ID, Template ID, Formula ID)
+        referenceName:
+          type: string
+          maxLength: 200
+          description: Name of the referencing entity
+        metadata:
+          type: string
+          nullable: true
+          description: Additional metadata as JSON string (validated on input)
+        url:
+          type: string
+          maxLength: 2000
+          nullable: true
+          description: URL to view/edit the referencing entity
+        applicationIconLink:
+          type: string
+          maxLength: 2000
+          nullable: true
+          description: Icon URL for the application
+        isActive:
+          type: boolean
+          description: Indicates if this usage is active
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp when this usage was registered
+        createdBy:
+          type: string
+          maxLength: 100
+          description: User who registered this usage
+        modifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Timestamp when this usage was last modified
+        modifiedBy:
+          type: string
+          maxLength: 100
+          nullable: true
+          description: User who last modified this usage
+
+    CustomFieldUsageCreateRequest:
+      type: object
+      description: Request model for registering a new custom field usage. Either CustomFieldId OR Fqn must be provided (XOR validation).
+      required:
+        - usageType
+        - referenceDefinitionId
+        - referenceName
+      properties:
+        customFieldId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Custom field ID (UUID). Provide either this OR Fqn, not both.
+          example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+        fqn:
+          type: string
+          minLength: 1
+          maxLength: 360
+          nullable: true
+          description: Fully Qualified Name of the custom field. Provide either this OR CustomFieldId, not both.
+          example: "matter.client.email"
+        usageType:
+          type: string
+          minLength: 1
+          maxLength: 20
+          enum: [Forms, Templates, Formulas]
+          description: Type of usage (required). Allowed values - Forms, Templates, Formulas
+          example: "Forms"
+        referenceDefinitionId:
+          type: string
+          format: uuid
+          description: ID of the entity using this field (Form ID, Template ID, Formula ID)
+          example: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+        referenceName:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Name of the referencing entity
+          example: "Client Intake Form"
+        metadata:
+          type: string
+          nullable: true
+          description: Additional metadata as valid JSON string (will be validated on submit)
+          example: '{"version": "1.0", "formType": "intake"}'
+        url:
+          type: string
+          maxLength: 2000
+          nullable: true
+          description: URL to view/edit the referencing entity
+          example: "https://app.example.com/forms/12345"
+        applicationIconLink:
+          type: string
+          maxLength: 2000
+          nullable: true
+          description: Icon URL for the application using this field
+          example: "https://cdn.example.com/icons/form-icon.png"
+        isActive:
+          type: boolean
+          default: true
+          description: Indicates if this usage is active (defaults to true)
+
+    CustomFieldUsageUpdateRequest:
+      type: object
+      description: |
+        Request model for updating an existing custom field usage record (PUT - full update).
+        Uses natural key lookup (CustomFieldId/Fqn + ReferenceDefinitionId) to identify the record.
+        Either CustomFieldId OR Fqn must be provided (XOR validation).
+      required:
+        - usageType
+        - referenceDefinitionId
+        - referenceName
+      properties:
+        customFieldId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Custom field ID (UUID). Provide either this OR Fqn, not both.
+          example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+        fqn:
+          type: string
+          minLength: 1
+          maxLength: 360
+          nullable: true
+          description: Fully Qualified Name of the custom field. Provide either this OR CustomFieldId, not both.
+          example: "matter.client.email"
+        usageType:
+          type: string
+          minLength: 1
+          maxLength: 20
+          enum: [Forms, Templates, Formulas]
+          description: Type of usage (required). Allowed values - Forms, Templates, Formulas
+          example: "Templates"
+        referenceDefinitionId:
+          type: string
+          format: uuid
+          description: ID of the entity using this field. Used with CustomFieldId/Fqn to identify the record via natural key.
+          example: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+        referenceName:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Name of the referencing entity
+          example: "Matter Template - Litigation"
+        metadata:
+          type: string
+          nullable: true
+          description: Additional metadata as JSON string (must be valid JSON if provided)
+          example: '{"version": "2.0", "templateType": "litigation"}'
+        url:
+          type: string
+          maxLength: 2000
+          nullable: true
+          description: URL to view/edit the referencing entity
+          example: "https://app.example.com/templates/67890"
+        applicationIconLink:
+          type: string
+          maxLength: 2000
+          nullable: true
+          description: Icon URL for the application using this field
+          example: "https://cdn.example.com/icons/template-icon.png"
+        isActive:
+          type: boolean
+          default: true
+          description: Indicates if this usage is active
+
+    CustomFieldUsageDeleteRequest:
+      type: object
+      description: Request model for deactivating a custom field usage record. Either CustomFieldId OR Fqn must be provided (XOR validation).
+      required:
+        - referenceDefinitionId
+      properties:
+        customFieldId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Custom field ID (UUID). Provide either this OR Fqn, not both.
+          example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+        fqn:
+          type: string
+          minLength: 1
+          maxLength: 360
+          nullable: true
+          description: Fully Qualified Name of the custom field. Provide either this OR CustomFieldId, not both.
+          example: "matter.client.email"
+        referenceDefinitionId:
+          type: string
+          format: uuid
+          description: ID of the entity using this field. Required to identify which usage record to deactivate.
+          example: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+
+    ListCustomFieldUsageDto:
+      type: object
+      description: Response model for paginated list of custom field usage records
+      required:
+        - data
+        - pagination
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/CustomFieldUsageDto"
+          description: List of usage records
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+
+    BulkCustomFieldUsageCreateRequest:
+      type: object
+      description: Request model for bulk registration of custom field usages using FQN-based structure
+      required:
+        - fqns
+        - usageType
+        - referenceDefinitionId
+        - referenceName
+      properties:
+        fqns:
+          type: array
+          description: Array of Fully Qualified Names (FQNs) for custom fields (minimum 1, maximum 100)
+          minItems: 1
+          maxItems: 100
+          items:
+            type: string
+            example: "matter.client.email"
+        usageType:
+          type: string
+          minLength: 1
+          maxLength: 100
+          enum: [Forms, Templates, Formulas]
+          description: Type of usage - common for all FQNs. Allowed values - Forms, Templates, Formulas
+          example: "Forms"
+        referenceDefinitionId:
+          type: string
+          format: uuid
+          description: Reference definition ID (GUID format) - common for all FQNs
+          example: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+        referenceName:
+          type: string
+          description: Reference name - common for all FQNs
+          maxLength: 300
+          example: "Contact Form"
+        metadata:
+          type: string
+          nullable: true
+          description: Optional metadata (JSON format) - common for all FQNs
+          example: '{"key": "value"}'
+        url:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Optional URL to the artefact using this custom field - common for all FQNs
+          example: "https://app.example.com/forms/contact-form"
+        applicationIconLink:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Optional icon link for the consuming application - common for all FQNs
+          example: "https://cdn.example.com/icons/forms.png"
+        isActive:
+          type: boolean
+          default: true
+          description: Indicates if the usage is active (always set to true; this field is ignored in bulk operations to ensure all registered usages are immediately visible)
+
+    BulkCreatedResponse:
+      type: object
+      description: Response model for bulk custom field usage registration
+      required:
+        - created
+        - totalCreated
+      properties:
+        created:
+          type: array
+          description: Successfully created usage record IDs with reference information
+          items:
+            type: object
+            required:
+              - id
+              - customFieldDefinitionId
+              - fqn
+              - referenceDefinitionId
+            properties:
+              id:
+                type: string
+                format: uuid
+                description: Usage record ID
+                example: "9f5e8d2a-1234-5678-90ab-cdef12345678"
+              customFieldDefinitionId:
+                type: string
+                format: uuid
+                description: Custom field ID this usage belongs to
+                example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+              fqn:
+                type: string
+                maxLength: 360
+                description: Fully Qualified Name of the custom field
+                example: "matter.client.firstname"
+              referenceDefinitionId:
+                type: string
+                format: uuid
+                description: Reference definition ID
+                example: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+        totalCreated:
+          type: integer
+          minimum: 0
+          description: Total number of usage records created
+          example: 15

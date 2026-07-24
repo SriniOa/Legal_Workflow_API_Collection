@@ -1,0 +1,157 @@
+{
+  "id": "lss-1492-environment",
+  "name": "LSS-1492 Transfer To Matter Environment",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:7186",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "bearerToken",
+      "value": "YOUR_BEARER_TOKEN_HERE",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "validTargetMatterId",
+      "value": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "validTimeEntryId1",
+      "value": "201",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "validTimeEntryId2",
+      "value": "202",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "validTimeEntryId3",
+      "value": "203",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "archivedMatterId",
+      "value": "ARCHIVED_MATTER_UUID_HERE",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "completedMatterId",
+      "value": "COMPLETED_MATTER_UUID_HERE",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "markedForArchivingMatterId",
+      "value": "MARKED_FOR_ARCHIVING_MATTER_UUID_HERE",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "reversedTimeEntryId",
+      "value": "REVERSED_TIME_ENTRY_ID_HERE",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "billedTimeEntryId",
+      "value": "BILLED_TIME_ENTRY_ID_HERE",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "writtenOffTimeEntryId",
+      "value": "WRITTEN_OFF_TIME_ENTRY_ID_HERE",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "alreadyAssignedTimeEntryId",
+      "value": "ALREADY_ASSIGNED_TIME_ENTRY_ID_HERE",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "unallocatedTimeId",
+      "value": "UNALLOCATED_TIME_ID_HERE",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "privateFundedMatterId",
+      "value": "PRIVATE_FUNDED_MATTER_UUID_HERE",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "laFundedTimeEntryId",
+      "value": "LA_FUNDED_TIME_ENTRY_ID_HERE",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "differentMatterTypeMatterId",
+      "value": "DIFFERENT_MATTER_TYPE_UUID_HERE",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "incompatibleBillingCodeEntryId",
+      "value": "INCOMPATIBLE_BILLING_CODE_ENTRY_ID_HERE",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "entryWithUnrelatedContactId",
+      "value": "ENTRY_WITH_UNRELATED_CONTACT_ID_HERE",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "integratorToken",
+      "value": "INTEGRATOR_BEARER_TOKEN_HERE",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "tokenWithoutPermission",
+      "value": "TOKEN_WITHOUT_PERMISSION_HERE",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "entryFromMatterA",
+      "value": "ENTRY_FROM_MATTER_A_ID_HERE",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "entryFromMatterB",
+      "value": "ENTRY_FROM_MATTER_B_ID_HERE",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "entryFromMatterC",
+      "value": "ENTRY_FROM_MATTER_C_ID_HERE",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "entryWithoutContact",
+      "value": "ENTRY_WITHOUT_CONTACT_ID_HERE",
+      "type": "default",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

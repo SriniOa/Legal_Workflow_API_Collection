@@ -1,0 +1,757 @@
+openapi: 3.0.2
+info:
+  title: Practice And Case Management System API Search Time Entries
+  description: >
+    OpenAPI specification for the Search Time Entries endpoint (LSS-1302).
+    This spec covers POST /v1/time-entries/search for searching allocated and
+    unallocated time entries in the PCMS Integration API.
+  version: "1.0.0"
+  contact:
+    name: OneAdvanced
+    url: https://oneadvanced.com/contact-us
+    email: api@oneadvanced.com
+  license:
+    name: Commercial License - OneAdvanced
+    url: https://oneadvanced.com
+  termsOfService: https://www.oneadvanced.com/advanced-terms-and-conditions/
+  x-api-id: 9f4a2d1c-7b63-4e8a-c5d0-3b2e9a6f1c85
+  x-ticket: LSS-1302
+  x-author: Rachana
+  x-created: "2026-06-10"
+
+servers:
+  - url: https://{tenant}.pcms.oneadvancedlegal.com
+    description: PCMS Integration API
+    variables:
+      tenant:
+        default: demo
+        description: Tenant identifier
+
+tags:
+  - name: Time
+    description: Time entries for recording billable and non-billable work
+
+paths:
+  /v1/time-entries/search:
+    post:
+      tags:
+        - Time
+      operationId: searchTimeEntries
+      summary: Search Time Entries
+      description: >
+        Searches allocated (dbo.Time) and unallocated (dbo.TimeUnAlloc) time entries
+        by fee earner, matter, or both. Supports filtering by date range, status
+        (All / Posted / Unposted / Unallocated), and chargeability.
+        Returns a paginated list of time entries with pagination metadata.
+
+
+        **Filter Requirements:** At least one of feeEarnerId or matterId must be provided.
+        Both can be provided together to find time entries for a specific earner on a specific matter.
+
+
+        If status is omitted or null, defaults to All — all entries are returned
+        regardless of posting state. If chargeableType is omitted or null,
+        defaults to Both — all entries are returned regardless of chargeability.
+
+
+        **Authorization:** Requires a valid JWT Bearer token. Integrators are not
+        permitted (403). No specific license or permission claim is required beyond
+        authentication.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: offset
+          in: query
+          required: false
+          description: Zero-based index of the first record to return. Defaults to 0. Range 0 to 1,000,000,000.
+          schema:
+            type: integer
+            format: int32
+            default: 0
+            minimum: 0
+            maximum: 1000000000
+          example: 0
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of records to return per page. Defaults to 20. Range 1 to 100.
+          schema:
+            type: integer
+            format: int32
+            default: 20
+            minimum: 1
+            maximum: 100
+          example: 20
+      requestBody:
+        required: true
+        description: Search criteria including fee earner, optional date range, and status filters.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchTimeEntriesRequest'
+            examples:
+              searchByFeeEarner:
+                summary: Search by fee earner only
+                value:
+                  feeEarnerId: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+                  dateFrom: "2026-01-01T00:00:00Z"
+                  dateTo: "2026-06-30T23:59:59Z"
+                  status: "All"
+                  chargeableType: "Both"
+                  includeReversals: false
+              searchByMatter:
+                summary: Search by matter only
+                value:
+                  matterId: "b2c3d4e5-f6a7-8901-bcde-f12345678901"
+                  dateFrom: "2026-01-01T00:00:00Z"
+                  dateTo: "2026-06-30T23:59:59Z"
+                  status: "All"
+                  chargeableType: "Both"
+                  includeReversals: false
+              searchByBoth:
+                summary: Search by both fee earner and matter
+                value:
+                  feeEarnerId: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+                  matterId: "b2c3d4e5-f6a7-8901-bcde-f12345678901"
+                  dateFrom: "2026-01-01T00:00:00Z"
+                  dateTo: "2026-06-30T23:59:59Z"
+                  status: "Unposted"
+                  chargeableType: "Both"
+                  includeReversals: false
+      responses:
+        '200':
+          description: Search completed successfully. Returns a paged list of time entries.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeEntrySearchResponse'
+              example:
+                data:
+                  - timeId: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+                    status: "Unposted"
+                    timeDate: "2026-06-05T00:00:00Z"
+                    timeElapsed: 90
+                    units: 15
+                    minutesPerUnit: 6
+                    notes: "Client call re: contract review"
+                    cost: 125.00
+                    charge: 250.00
+                    clientName: "Acme Corporation"
+                    feeEarner:
+                      id: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+                      reference: "JD"
+                      name: "John Doe"
+                    matter:
+                      id: "b2c3d4e5-f6a7-8901-bcde-f12345678901"
+                      reference: "MAT001"
+                      description: "Contract Review Matter"
+                    timeType:
+                      id: "c3d4e5f6-a7b8-9012-cdef-123456789012"
+                      code: "LT"
+                      description: "Letter"
+                    chargeRate:
+                      id: "d4e5f6a7-b8c9-0123-defa-234567890123"
+                      description: "Partner Rate"
+                    billingCode:
+                      id: 5
+                      code: "BCOD01"
+                    department:
+                      id: 3
+                      name: "Commercial"
+                    branch:
+                      id: "e5f6a7b8-c9d0-1234-efab-345678901234"
+                      reference: "HQ"
+                    recordedBy:
+                      id: 42
+                      name: "Jane Smith"
+                totals:
+                  totalTime: 90
+                  totalCost: 125.00
+                  totalCharge: 250.00
+                pagination:
+                  offset: 0
+                  limit: 20
+                  totalResultCount: 1
+                  hasMore: false
+        '400':
+          description: >
+            Bad Request. Possible causes:
+            - Both feeEarnerId and matterId are missing (at least one required)
+            - dateFrom is after dateTo
+            - offset or limit is out of range
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                missingBothIds:
+                  summary: Both fee earner ID and matter ID missing
+                  value:
+                    type: "https://tools.ietf.org/html/rfc7231#section-6.5.1"
+                    title: "Bad Request"
+                    status: 400
+                    detail: "At least one of feeEarnerId or matterId must be provided"
+                dateRangeInvalid:
+                  summary: Date from after date to
+                  value:
+                    type: "https://tools.ietf.org/html/rfc7231#section-6.5.1"
+                    title: "Bad Request"
+                    status: 400
+                    detail: "Date from must not be after date to"
+        '401':
+          description: Unauthorised. JWT token is missing, expired, or invalid; or user context is invalid.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: "https://tools.ietf.org/html/rfc7235#section-3.1"
+                title: "Unauthorised"
+                status: 401
+                detail: "Unauthorised - Invalid or missing authentication"
+        '403':
+          description: Forbidden. Integrators are not permitted to access this endpoint.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: "https://tools.ietf.org/html/rfc7231#section-6.5.3"
+                title: "Forbidden"
+                status: 403
+                detail: "Integrators are not allowed to access."
+        '415':
+          description: Unsupported Media Type. Request body must be application/json.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '429':
+          description: Too Many Requests. Rate limit exceeded.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '500':
+          description: Internal Server Error. An unexpected server-side error occurred.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: "https://tools.ietf.org/html/rfc7231#section-6.6.1"
+                title: "Internal Server Error"
+                status: 500
+                detail: "An unexpected error occurred. Please contact support."
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT Bearer token obtained from the identity provider.
+
+  schemas:
+    SearchTimeEntriesRequest:
+      type: object
+      description: >
+        Search criteria for retrieving time entries. At least one of feeEarnerId or matterId
+        must be provided. Both can be provided together to search for time entries for a
+        specific earner on a specific matter.
+        If status is omitted or null, defaults to All — all entries are returned
+        regardless of posting state. If both chargeability flags are false, both
+        are treated as true (no filter applied).
+      properties:
+        feeEarnerId:
+          type: string
+          format: uuid
+          nullable: true
+          description: >
+            Optional unique identifier of the fee earner (Member) whose time entries to search.
+            Must be a valid non-empty GUID when provided.
+            At least one of feeEarnerId or matterId is required.
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        matterId:
+          type: string
+          format: uuid
+          nullable: true
+          description: >
+            Optional unique identifier of the matter (Project) whose time entries to search.
+            Must be a valid non-empty GUID when provided.
+            At least one of feeEarnerId or matterId is required.
+          example: "b2c3d4e5-f6a7-8901-bcde-f12345678901"
+        dateFrom:
+          type: string
+          format: date-time
+          nullable: true
+          description: >
+            Start of the date range filter (inclusive). ISO 8601 format.
+            If omitted, no lower date bound is applied.
+            Must not be after dateTo when both are provided.
+          example: "2026-01-01T00:00:00Z"
+        dateTo:
+          type: string
+          format: date-time
+          nullable: true
+          description: >
+            End of the date range filter (inclusive). ISO 8601 format.
+            If omitted, no upper date bound is applied.
+            Must not be before dateFrom when both are provided.
+          example: "2026-06-30T23:59:59Z"
+        status:
+          type: string
+          nullable: true
+          description: >
+            Status filter for time entries. Defaults to All if omitted or null.
+            All = all entries regardless of posting state (allocated and unallocated).
+            Posted = only allocated entries posted to accounts (TimePostedToAccounts != '1753-01-01').
+            Unposted = only allocated entries not yet posted (TimePostedToAccounts = '1753-01-01').
+            Unallocated = only entries with no matter association (dbo.TimeUnAlloc).
+          enum:
+            - All
+            - Posted
+            - Unposted
+            - Unallocated
+          default: All
+          example: "All"
+        chargeableType:
+          type: string
+          nullable: true
+          description: >
+            Defines which time entries to include based on chargeability.
+            Defaults to Both if omitted or null.
+            Both = include all entries regardless of chargeability (TimeTypeChargeable any value).
+            Chargeable = only entries where TimeTypeChargeable != 0.
+            NonChargeable = only entries where TimeTypeChargeable = 0.
+          enum:
+            - Both
+            - Chargeable
+            - NonChargeable
+          default: Both
+          example: "Both"
+        includeReversals:
+          type: boolean
+          description: >
+            When true, includes reversed time entries (TimeReversalId IS NOT NULL).
+            Default: false.
+          default: false
+          example: false
+
+    TimeEntrySearchResponse:
+      type: object
+      description: Paged search response containing a list of time entries, aggregate totals, and pagination metadata.
+      required:
+        - data
+        - totals
+        - pagination
+      properties:
+        data:
+          type: array
+          description: List of time entries matching the search criteria for the current page.
+          items:
+            $ref: '#/components/schemas/TimeEntrySearchItem'
+        totals:
+          $ref: '#/components/schemas/TimeEntrySearchTotals'
+        pagination:
+          $ref: '#/components/schemas/TimeEntrySearchPagination'
+
+    TimeEntrySearchTotals:
+      type: object
+      description: >
+        Aggregate totals computed across all matching time entries (the full result set,
+        not just the current page). Populated from SP OUTPUT parameters.
+      required:
+        - totalTime
+        - totalCost
+        - totalCharge
+      properties:
+        totalTime:
+          type: integer
+          format: int32
+          description: Sum of TimeElapsed (minutes) across all matching entries in the full result set.
+          example: 1800
+        totalCost:
+          type: number
+          format: double
+          multipleOf: 0.01
+          description: Sum of TimeCost across all matching entries in the full result set.
+          example: 2500.00
+        totalCharge:
+          type: number
+          format: double
+          multipleOf: 0.01
+          description: Sum of TimeCharge across all matching entries in the full result set.
+          example: 5000.00
+
+    TimeEntrySearchPagination:
+      type: object
+      description: Pagination metadata for the search response.
+      required:
+        - offset
+        - limit
+        - totalResultCount
+        - hasMore
+      properties:
+        offset:
+          type: integer
+          format: int32
+          description: Zero-based index of the first record in the current page.
+          example: 0
+        limit:
+          type: integer
+          format: int32
+          description: Maximum number of records per page that was requested.
+          example: 20
+        totalResultCount:
+          type: integer
+          format: int32
+          description: Total number of matching records across all pages.
+          example: 87
+        hasMore:
+          type: boolean
+          description: True if there are more records beyond the current page.
+          example: true
+
+    TimeEntrySearchItem:
+      type: object
+      description: A single time entry search result (allocated or unallocated).
+      required:
+        - timeId
+        - status
+        - timeDate
+        - timeElapsed
+        - units
+        - minutesPerUnit
+        - cost
+        - charge
+      properties:
+        timeId:
+          type: string
+          format: uuid
+          description: Unique identifier (GUID) of the time entry.
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        status:
+          type: string
+          description: Status of the time entry.
+          enum:
+            - Unposted
+            - Posted
+            - Unallocated
+          example: "Unposted"
+        timeDate:
+          type: string
+          format: date-time
+          description: Date the time was recorded. ISO 8601 format.
+          example: "2026-06-05T00:00:00Z"
+        timeElapsed:
+          type: integer
+          format: int32
+          description: Total time elapsed in minutes.
+          example: 90
+        units:
+          type: integer
+          format: int32
+          description: Number of billing units (timeElapsed / minutesPerUnit).
+          example: 15
+        minutesPerUnit:
+          type: integer
+          format: int32
+          description: Minutes per billing unit (e.g. 6 for 6-minute billing).
+          example: 6
+        notes:
+          type: string
+          nullable: true
+          description: Time entry notes or comments. Maximum 2000 characters.
+          example: "Client call re: contract review"
+        startTime:
+          type: string
+          format: date-time
+          nullable: true
+          description: Optional start time for detailed time tracking. ISO 8601 format.
+          example: "2026-06-05T09:00:00Z"
+        endTime:
+          type: string
+          format: date-time
+          nullable: true
+          description: Optional end time for detailed time tracking. ISO 8601 format.
+          example: "2026-06-05T10:30:00Z"
+        cost:
+          type: number
+          format: double
+          multipleOf: 0.01
+          description: Cost value of the time entry.
+          example: 125.00
+        charge:
+          type: number
+          format: double
+          multipleOf: 0.01
+          description: Charge value of the time entry.
+          example: 250.00
+        postedDate:
+          type: string
+          format: date-time
+          nullable: true
+          description: Date the time entry was posted to accounts. Null if unposted or unallocated.
+          example: "2026-06-10T00:00:00Z"
+        clientName:
+          type: string
+          nullable: true
+          description: >
+            Primary client name associated with the matter
+            (uvw_MatterPrimaryClient.ClientName). Null for unallocated entries.
+          example: "Acme Corporation"
+        workType:
+          type: string
+          nullable: true
+          description: >
+            Work type description (WorkTypes.WorkTypeDescription). Null for unallocated entries.
+          example: "Litigation"
+        feeEarner:
+          type: object
+          nullable: true
+          description: Fee earner who performed the work.
+          allOf:
+            - $ref: '#/components/schemas/FeeEarnerDto'
+        matter:
+          type: object
+          nullable: true
+          description: Matter the time is allocated to. Null for unallocated time entries.
+          allOf:
+            - $ref: '#/components/schemas/MatterDto'
+        timeType:
+          type: object
+          nullable: true
+          description: The time type (activity type) associated with the entry.
+          allOf:
+            - $ref: '#/components/schemas/TimeTypeDto'
+        chargeRate:
+          type: object
+          nullable: true
+          description: The charge rate applied to this time entry.
+          allOf:
+            - $ref: '#/components/schemas/ChargeDescriptionDto'
+        billingCode:
+          type: object
+          nullable: true
+          description: The billing code applied to this time entry.
+          allOf:
+            - $ref: '#/components/schemas/BillingCodeDto'
+        department:
+          type: object
+          nullable: true
+          description: Department associated with the time entry. Null for unallocated entries.
+          allOf:
+            - $ref: '#/components/schemas/DepartmentDto'
+        branch:
+          type: object
+          nullable: true
+          description: Branch associated with the time entry. Null for unallocated entries.
+          allOf:
+            - $ref: '#/components/schemas/BranchDto'
+        recordedBy:
+          type: object
+          nullable: true
+          description: The user who recorded the time entry.
+          allOf:
+            - $ref: '#/components/schemas/UserDto'
+        jCodePhase:
+          type: string
+          nullable: true
+          description: J-Code phase code. Populated for J-Code matters only.
+          example: "P1"
+        jCodeTask:
+          type: string
+          nullable: true
+          description: J-Code task code. Populated for J-Code matters only.
+          example: "T1"
+        jCodeActivity:
+          type: string
+          nullable: true
+          description: J-Code activity code. Populated for J-Code matters only.
+          example: "A1"
+
+    FeeEarnerDto:
+      type: object
+      description: Summary information about the fee earner who performed the work.
+      required:
+        - id
+        - reference
+        - name
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier of the fee earner (MemberId).
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        reference:
+          type: string
+          description: Fee earner reference code (feeRef from Earners table).
+          example: "JD"
+        name:
+          type: string
+          description: Full name of the fee earner (PersonName + PersonSurname).
+          example: "John Doe"
+
+    MatterDto:
+      type: object
+      description: Summary information about the matter the time is allocated to.
+      required:
+        - id
+        - reference
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier of the matter (ProjectId).
+          example: "b2c3d4e5-f6a7-8901-bcde-f12345678901"
+        reference:
+          type: string
+          description: Matter reference number (matref).
+          example: "MAT001"
+        description:
+          type: string
+          nullable: true
+          description: Matter description.
+          example: "Contract Review Matter"
+
+    TimeTypeDto:
+      type: object
+      description: The time type (activity type) associated with the entry.
+      required:
+        - id
+        - code
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier of the time type.
+          example: "c3d4e5f6-a7b8-9012-cdef-123456789012"
+        code:
+          type: string
+          description: Time type code (TimeTypeCode).
+          example: "LT"
+        description:
+          type: string
+          nullable: true
+          description: Time type description (TimeTypeDescription).
+          example: "Letter"
+
+    ChargeDescriptionDto:
+      type: object
+      description: The charge rate (ChargeDescription) applied to the time entry.
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier of the charge description (ChargeDescId).
+          example: "d4e5f6a7-b8c9-0123-defa-234567890123"
+        description:
+          type: string
+          nullable: true
+          description: Charge rate description (ChargeDesc).
+          example: "Partner Rate"
+
+    BillingCodeDto:
+      type: object
+      description: The billing code applied to the time entry.
+      required:
+        - id
+        - code
+      properties:
+        id:
+          type: integer
+          format: int32
+          description: Unique identifier of the billing code (BillingCodeId).
+          example: 5
+        code:
+          type: string
+          description: Billing code reference (BillingCodeCode).
+          example: "BCOD01"
+
+    DepartmentDto:
+      type: object
+      description: Department associated with the time entry.
+      required:
+        - id
+      properties:
+        id:
+          type: integer
+          format: int32
+          description: Unique identifier of the department (DeptId).
+          example: 3
+        name:
+          type: string
+          nullable: true
+          description: Department number or name (deptNo).
+          example: "Commercial"
+
+    BranchDto:
+      type: object
+      description: Branch associated with the time entry.
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier of the branch (OrgId).
+          example: "e5f6a7b8-c9d0-1234-efab-345678901234"
+        reference:
+          type: string
+          nullable: true
+          description: Branch reference (branchRef).
+          example: "HQ"
+
+    UserDto:
+      type: object
+      description: The user who recorded the time entry.
+      required:
+        - id
+      properties:
+        id:
+          type: integer
+          format: int32
+          description: User ID (TimeUsId).
+          example: 42
+        name:
+          type: string
+          nullable: true
+          description: Full name of the user (PersonName + PersonSurname from Users/Persons).
+          example: "Jane Smith"
+
+    ProblemDetails:
+      type: object
+      description: RFC 7807 problem details object returned for error responses.
+      required:
+        - status
+        - title
+      properties:
+        type:
+          type: string
+          description: URI reference identifying the problem type.
+          example: "https://tools.ietf.org/html/rfc7231#section-6.5.1"
+        title:
+          type: string
+          description: Short, human-readable summary of the problem type.
+          example: "Bad Request"
+        status:
+          type: integer
+          format: int32
+          description: HTTP status code.
+          example: 400
+        detail:
+          type: string
+          nullable: true
+          description: Human-readable explanation of this specific occurrence.
+          example: "Fee earner ID is required"
+        instance:
+          type: string
+          nullable: true
+          description: URI reference identifying this specific occurrence.
+          example: "/v1/time-entries/search"
+
+security:
+  - bearerAuth: []

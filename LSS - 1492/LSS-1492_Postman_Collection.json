@@ -1,0 +1,1973 @@
+{
+  "info": {
+    "name": "LSS-1492 - Transfer To Matter API Automation",
+    "description": "Comprehensive Postman collection for POST /v1/time-entries/transfer-to-matter API automation testing using Newman. Uses pre-obtained Bearer token from environment variable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "LSS-1492"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{bearerToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Valid Transfer Tests",
+      "item": [
+        {
+          "name": "TC_TTM_001 - Valid Transfer Single Time Entry",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response message is correct\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.message).to.eql(\"Time entries transferred successfully\");",
+                  "});",
+                  "",
+                  "pm.test(\"Transferred count is 1\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.transferredCount).to.eql(1);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is less than 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_002 - Valid Transfer Multiple Time Entries",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Transferred count is 3\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.transferredCount).to.eql(3);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}, {{validTimeEntryId2}}, {{validTimeEntryId3}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_061 - Valid Transfer From Multiple Source Matters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Transferred count is 3\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.transferredCount).to.eql(3);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{entryFromMatterA}}, {{entryFromMatterB}}, {{entryFromMatterC}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_084 - Valid Transfer Without Related Contact",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Transferred count is 1\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.transferredCount).to.eql(1);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{entryWithoutContact}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication & Authorization Tests",
+      "item": [
+        {
+          "name": "TC_TTM_004 - Unauthorized Missing Bearer Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response title is Unauthorized\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.title).to.eql(\"Unauthorized\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_005 - Unauthorized Invalid Bearer Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response status is 401\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "invalid_token_xyz",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_006 - Forbidden Integrator User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Response detail contains Integrators message\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.include(\"Integrators are not allowed\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{integratorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_007 - Forbidden Missing CanTransferTime Permission",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Response detail indicates missing permission\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.eql(\"Access denied - Missing required permission: CanTransferTime\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenWithoutPermission}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Not Found Tests",
+      "item": [
+        {
+          "name": "TC_TTM_008 - Not Found Target Matter Does Not Exist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Response detail contains Target matter not found\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.include(\"Target matter\");",
+                  "    pm.expect(jsonData.detail).to.include(\"not found\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"00000000-0000-0000-0000-000000000000\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_009 - Not Found Time Entry Does Not Exist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Response detail indicates time entries not found\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.eql(\"One or more time entries not found in allocated time\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [99999999]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_010 - Not Found Unallocated Time Entry",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Response detail contains not found in allocated time\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.include(\"not found in allocated time\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{unallocatedTimeId}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bad Request - Matter State Tests",
+      "item": [
+        {
+          "name": "TC_TTM_011 - Bad Request Target Matter Archived",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response detail indicates archived matter\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.eql(\"Cannot transfer — target matter is archived\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{archivedMatterId}}\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_012 - Bad Request Target Matter Completed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response detail indicates completed matter\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.eql(\"Cannot transfer — target matter is completed\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{completedMatterId}}\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_013 - Bad Request Target Matter Marked for Archiving",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response detail indicates marked for archiving\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.eql(\"Cannot transfer — target matter is marked for archiving\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{markedForArchivingMatterId}}\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bad Request - Time Entry State Tests",
+      "item": [
+        {
+          "name": "TC_TTM_014 - Bad Request Entry Already on Target Matter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response detail indicates already assigned\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.eql(\"One or more time entries are already assigned to the target matter\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{alreadyAssignedTimeEntryId}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_015 - Bad Request Time Entry is Reversed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response detail contains reversed\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.include(\"reversed and cannot be transferred\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{reversedTimeEntryId}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_016 - Bad Request Time Entry is Billed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response detail contains billed\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.include(\"billed and cannot be transferred\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{billedTimeEntryId}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_017 - Bad Request Time Entry is Written Off",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response detail contains written off\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.include(\"written off and cannot be transferred\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{writtenOffTimeEntryId}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bad Request - Business Rule Tests",
+      "item": [
+        {
+          "name": "TC_TTM_018 - Bad Request Funding Type Mismatch",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response detail indicates funding type mismatch\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.eql(\"Cannot transfer — source and target matters have different funding types (LA vs private)\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{privateFundedMatterId}}\",\n  \"timeEntryIds\": [{{laFundedTimeEntryId}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_019 - Bad Request Matter Type Mismatch",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response detail indicates matter type mismatch\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.eql(\"Cannot transfer — source and target matters have different matter types\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{differentMatterTypeMatterId}}\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_020 - Bad Request Incompatible Billing Code",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response detail contains Billing code category\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.include(\"Billing code category\");",
+                  "    pm.expect(jsonData.detail).to.include(\"not compatible\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{incompatibleBillingCodeEntryId}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_021 - Bad Request Related Contact Not Associated",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response detail contains Related contact\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.include(\"Related contact\");",
+                  "    pm.expect(jsonData.detail).to.include(\"not associated\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{entryWithUnrelatedContactId}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bad Request - Validation Tests",
+      "item": [
+        {
+          "name": "TC_TTM_022 - Bad Request Missing matterId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response status is 400\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_023 - Bad Request Missing timeEntryIds",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response status is 400\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_024 - Bad Request Empty timeEntryIds Array",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response detail indicates at least one entry required\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.eql(\"At least one time entry ID is required\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": []\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_025 - Bad Request Invalid UUID Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response status is 400\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"invalid-uuid-format\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_026 - Bad Request Null matterId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response status is 400\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": null,\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_040 - Invalid Request Malformed JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response status is 400\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"matterId\": \"{{validTargetMatterId}}\", \"timeEntryIds\": [201, 202}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_041 - Invalid Request Empty Body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response status is 400\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Atomic Transaction Tests",
+      "item": [
+        {
+          "name": "TC_TTM_032 - Atomic Transaction Partial Failure",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response indicates validation failure\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "});",
+                  "",
+                  "// Note: Should verify in database that NO entries were transferred"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}, {{billedTimeEntryId}}, {{validTimeEntryId2}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_072 - Atomic Transaction Mixed Valid and Non-Existent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Response detail indicates time entries not found\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.include(\"One or more time entries not found in allocated time\");",
+                  "});",
+                  "",
+                  "// Note: Should verify in database that NO entries were transferred"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}, 99999999]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unsupported Media Type Tests",
+      "item": [
+        {
+          "name": "TC_TTM_033 - Unsupported Missing Content-Type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 415\", function () {",
+                  "    pm.response.to.have.status(415);",
+                  "});",
+                  "",
+                  "pm.test(\"Response status is 415\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql(415);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_034 - Unsupported Content-Type application/xml",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 415\", function () {",
+                  "    pm.response.to.have.status(415);",
+                  "});",
+                  "",
+                  "pm.test(\"Response status is 415\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql(415);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/xml"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unsupported HTTP Method Tests",
+      "item": [
+        {
+          "name": "TC_TTM_036 - Unsupported Method GET",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 405 or 404\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([405, 404]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_037 - Unsupported Method PUT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 405 or 404\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([405, 404]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_039 - Unsupported Method DELETE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 405 or 404\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([405, 404]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Response Validation Tests",
+      "item": [
+        {
+          "name": "TC_TTM_055 - Response Content-Type for Success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Content-Type header is application/json\", function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "",
+                  "pm.test(\"Response has message field\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('transferredCount');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_059 - Response Schema Validation Success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response matches TransferToMatterResponse schema\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData.message).to.be.a('string');",
+                  "    pm.expect(jsonData).to.have.property('transferredCount');",
+                  "    pm.expect(jsonData.transferredCount).to.be.a('number');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_060 - Response Schema Validation Error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response matches ProblemDetailsModel schema\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('type');",
+                  "    pm.expect(jsonData).to.have.property('title');",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData).to.have.property('detail');",
+                  "    pm.expect(jsonData.status).to.be.a('number');",
+                  "    pm.expect(jsonData.status).to.eql(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{archivedMatterId}}\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Performance Tests",
+      "item": [
+        {
+          "name": "TC_TTM_088 - Performance Single Entry Transfer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is less than 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test(\"Transfer completed successfully\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.transferredCount).to.eql(1);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Boundary Tests",
+      "item": [
+        {
+          "name": "TC_TTM_076 - Boundary UUID with All Zeros",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Response detail contains Target matter not found\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.detail).to.include(\"Target matter\");",
+                  "    pm.expect(jsonData.detail).to.include(\"not found\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"00000000-0000-0000-0000-000000000000\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_077 - Boundary UUID with All Fs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"No crashes or 500 errors\", function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(500);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"ffffffff-ffff-ffff-ffff-ffffffffffff\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        },
+        {
+          "name": "TC_TTM_043 - Boundary Maximum Integer Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 or 404\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+                  "});",
+                  "",
+                  "pm.test(\"No crashes or 500 errors\", function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(500);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [2147483647]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Idempotency Tests",
+      "item": [
+        {
+          "name": "TC_TTM_091 - Idempotency Non-Idempotent Behavior",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// This test should be run twice manually:",
+                  "// First run: Expected 200",
+                  "// Second run: Expected 400 (already assigned)",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test(\"First request: Status code is 200\", function () {",
+                  "        pm.response.to.have.status(200);",
+                  "    });",
+                  "    pm.test(\"Transfer successful\", function () {",
+                  "        var jsonData = pm.response.json();",
+                  "        pm.expect(jsonData.transferredCount).to.be.greaterThan(0);",
+                  "    });",
+                  "} else if (pm.response.code === 400) {",
+                  "    pm.test(\"Second request: Status code is 400\", function () {",
+                  "        pm.response.to.have.status(400);",
+                  "    });",
+                  "    pm.test(\"Already assigned error\", function () {",
+                  "        var jsonData = pm.response.json();",
+                  "        pm.expect(jsonData.detail).to.include(\"already assigned\");",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matterId\": \"{{validTargetMatterId}}\",\n  \"timeEntryIds\": [{{validTimeEntryId1}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/time-entries/transfer-to-matter",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "time-entries", "transfer-to-matter"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:7186",
+      "type": "string"
+    },
+    {
+      "key": "bearerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "validTargetMatterId",
+      "value": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "type": "string"
+    },
+    {
+      "key": "validTimeEntryId1",
+      "value": "201",
+      "type": "string"
+    },
+    {
+      "key": "validTimeEntryId2",
+      "value": "202",
+      "type": "string"
+    },
+    {
+      "key": "validTimeEntryId3",
+      "value": "203",
+      "type": "string"
+    },
+    {
+      "key": "archivedMatterId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "completedMatterId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "markedForArchivingMatterId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reversedTimeEntryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "billedTimeEntryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "writtenOffTimeEntryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "alreadyAssignedTimeEntryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "unallocatedTimeId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "privateFundedMatterId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "laFundedTimeEntryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "differentMatterTypeMatterId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "incompatibleBillingCodeEntryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "entryWithUnrelatedContactId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "integratorToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenWithoutPermission",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "entryFromMatterA",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "entryFromMatterB",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "entryFromMatterC",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "entryWithoutContact",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

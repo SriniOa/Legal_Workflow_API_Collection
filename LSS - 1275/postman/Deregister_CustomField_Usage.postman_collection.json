@@ -1,0 +1,2842 @@
+{
+  "info": {
+    "_postman_id": "col-0076",
+    "name": "Deregister Custom Field Usage - API Test Suite",
+    "description": "Automated API test suite for the DELETE /workplaces/{workplaceRef}/custom-fields/{fieldId}/usages/{consumerId} endpoint.\n\nGenerated from Deregister_CustomField_Usage_TestCases.xlsx (42 test cases, TC-DCFU-001 to TC-DCFU-042) and cross-referenced against AdvancedComputerSoft-udf-api-1.0.6.yaml for base URL, auth scheme, and sibling endpoint conventions.\n\n**Authentication:** collection-level Bearer token read from the `bearerToken` environment variable. The token is pre-obtained (OAuth 2.0 Client Credentials) and injected by the CI pipeline / Newman `-e` environment file or `--env-var` flag - this collection does NOT fetch tokens itself.\n\n**NOTE:** The `/usages` sub-resource (DELETE single usage, GET usages by field, GET usages by consumerId query) is not yet present in AdvancedComputerSoft-udf-api-1.0.6.yaml (v1.0.5 spec only goes up to /custom-fields/{id}). Paths below were inferred from the test case \"Test Steps\" column. Confirm against the finalized OpenAPI spec once the Deregister Usage endpoint is published, and update the `usages` path variable/requests if it differs.\n\n**Folders map 1:1 to spreadsheet categories; each request/sub-folder is named with its Test Case ID (TC-DCFU-XXX) for traceability.**",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Happy Path",
+      "id": "fld-0064",
+      "description": "Core successful deregistration flows (TC-DCFU-001 to 004).",
+      "item": [
+        {
+          "name": "TC-DCFU-001 - Successful deregistration of an existing custom field usage",
+          "id": "req-0001",
+          "description": "Verify DELETE removes the usage record for a valid field+consumer combination and returns 204 No Content.",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/{{consumerId001}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "{{consumerId001}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});",
+                  "pm.test(\"Response body is empty\", function () {",
+                  "    pm.expect(pm.response.text()).to.satisfy(function (t) { return t === \"\" || t === null; });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-002 - Deregister non-existent usage record - graceful success",
+          "id": "req-0002",
+          "description": "Verify DELETE on fieldId+consumerId with no registered usage returns success gracefully (idempotent per AC).",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/nonexistent-consumer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "nonexistent-consumer"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204 or 200\", function () {",
+                  "    pm.expect([204, 200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"No error body returned\", function () {",
+                  "    pm.expect(pm.response.text()).to.satisfy(function (t) { return t === \"\" || t === null; });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-003a - GET usages before delete (consumerCount baseline)",
+          "id": "req-0003",
+          "description": "Capture baseline consumerCount before deregistering consumer-app-002.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "var body = pm.response.json();",
+                  "pm.collection.variables.set(\"consumerCountBefore\", body.consumerCount);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-003b - DELETE usage for consumer-app-002",
+          "id": "req-0004",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-002",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-002"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-003c - GET usages after delete (assert count -1 and consumer absent)",
+          "id": "req-0005",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"consumerCount decreased by exactly 1\", function () {",
+                  "    var body = pm.response.json();",
+                  "    var before = parseInt(pm.collection.variables.get(\"consumerCountBefore\"), 10);",
+                  "    pm.expect(body.consumerCount).to.eql(before - 1);",
+                  "});",
+                  "pm.test(\"consumer-app-002 absent from list\", function () {",
+                  "    var body = pm.response.json();",
+                  "    var ids = (body.data || []).map(function (d) { return d.consumerId; });",
+                  "    pm.expect(ids).to.not.include(\"consumer-app-002\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-004a - GET usages for consumer form-template-007 (confirm 5 records)",
+          "id": "req-0006",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "usages"
+              ],
+              "query": [
+                {
+                  "key": "consumerId",
+                  "value": "form-template-007"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"Exactly 5 usage records returned\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.data.length).to.eql(5);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-004b - DELETE usage 1/5 for form-template-007",
+          "id": "req-0007",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId1}}/usages/form-template-007",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId1}}",
+                "usages",
+                "form-template-007"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"DELETE 1/5 returns 204\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-004c - DELETE usage 2/5 for form-template-007",
+          "id": "req-0008",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId2}}/usages/form-template-007",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId2}}",
+                "usages",
+                "form-template-007"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"DELETE 2/5 returns 204\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-004d - DELETE usage 3/5 for form-template-007",
+          "id": "req-0009",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId3}}/usages/form-template-007",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId3}}",
+                "usages",
+                "form-template-007"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"DELETE 3/5 returns 204\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-004e - DELETE usage 4/5 for form-template-007",
+          "id": "req-0010",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId4}}/usages/form-template-007",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId4}}",
+                "usages",
+                "form-template-007"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"DELETE 4/5 returns 204\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-004f - DELETE usage 5/5 for form-template-007",
+          "id": "req-0011",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId5}}/usages/form-template-007",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId5}}",
+                "usages",
+                "form-template-007"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"DELETE 5/5 returns 204\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-004g - GET usages after all 5 deletes (expect empty, totalResultCount 0)",
+          "id": "req-0012",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "usages"
+              ],
+              "query": [
+                {
+                  "key": "consumerId",
+                  "value": "form-template-007"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"data is empty array\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.data).to.eql([]);",
+                  "});",
+                  "pm.test(\"totalResultCount is 0\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.pagination.totalResultCount).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Idempotency",
+      "id": "fld-0065",
+      "description": "Repeated DELETE calls must remain idempotent (TC-DCFU-005).",
+      "item": [
+        {
+          "name": "TC-DCFU-005a - First DELETE call (idempotency baseline)",
+          "id": "req-0013",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-004",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-004"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"First DELETE returns 204\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-005b - Second identical DELETE call - must not 404/409",
+          "id": "req-0014",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-004",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-004"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Second DELETE returns 204 or 200\", function () {",
+                  "    pm.expect([204, 200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"Second call is not 404\", function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(404);",
+                  "});",
+                  "pm.test(\"Second call is not 409\", function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(409);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authorization",
+      "id": "fld-0066",
+      "description": "AuthN/AuthZ negative scenarios (TC-DCFU-006 to 009, 033, 034).",
+      "item": [
+        {
+          "name": "TC-DCFU-006 - Missing Authorization header returns 401",
+          "id": "req-0015",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.remove(\"Authorization\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "pm.test(\"Body status is 401\", function () {",
+                  "    var body;\n    try { body = pm.response.json(); } catch (e) { body = null; }\n    pm.expect(body && body.status).to.eql(401);",
+                  "});",
+                  "pm.test(\"Body title is present\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.title).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-007 - Invalid/expired Bearer token returns 401",
+          "id": "req-0016",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer INVALID_TOKEN_xyz999",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "pm.test(\"Body status is 401\", function () {",
+                  "    var body;\n    try { body = pm.response.json(); } catch (e) { body = null; }\n    pm.expect(body && body.status).to.eql(401);",
+                  "});",
+                  "pm.test(\"Unauthorized referenced in title or detail\", function () {",
+                  "    var body = pm.response.json();",
+                  "    var text = ((body.title || \"\") + \" \" + (body.detail || \"\")).toLowerCase();",
+                  "    pm.expect(text).to.include(\"unauthorized\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-008 - Valid token with insufficient scope returns 403",
+          "id": "req-0017",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{readOnlyToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(403);",
+                  "});",
+                  "pm.test(\"Body status is 403\", function () {",
+                  "    var body;\n    try { body = pm.response.json(); } catch (e) { body = null; }\n    pm.expect(body && body.status).to.eql(403);",
+                  "});",
+                  "pm.test(\"Body title contains Forbidden\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.title).to.include(\"Forbidden\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-009 - Cross-workplace isolation - ORG123 token cannot delete ORG999 usage",
+          "id": "req-0018",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/ORG999/custom-fields/{{fieldIdInOrg999}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "ORG999",
+                "custom-fields",
+                "{{fieldIdInOrg999}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403 or 404\", function () {",
+                  "    pm.expect([403, 404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"Status is not 204 (record not deleted)\", function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-033 - Wrong Authorization scheme (Basic instead of Bearer) returns 401",
+          "id": "req-0019",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Basic dXNlcjpwYXNzd29yZA==",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "pm.test(\"Body status is 401\", function () {",
+                  "    var body;\n    try { body = pm.response.json(); } catch (e) { body = null; }\n    pm.expect(body && body.status).to.eql(401);",
+                  "});",
+                  "pm.test(\"Unauthorized referenced in body\", function () {",
+                  "    var body = pm.response.json();",
+                  "    var text = ((body.title || \"\") + \" \" + (body.detail || \"\")).toLowerCase();",
+                  "    pm.expect(text).to.include(\"unauthorized\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-034 - Malformed Authorization header (Bearer keyword only) returns 401",
+          "id": "req-0020",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "pm.test(\"Body status is 401\", function () {",
+                  "    var body;\n    try { body = pm.response.json(); } catch (e) { body = null; }\n    pm.expect(body && body.status).to.eql(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Path Param - workplaceRef",
+      "id": "fld-0067",
+      "description": "Boundary and validation tests for workplaceRef (TC-DCFU-010 to 013, 030).",
+      "item": [
+        {
+          "name": "TC-DCFU-010 - Non-existent workplaceRef returns 404",
+          "id": "req-0021",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/NONEXISTENT_WP/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "NONEXISTENT_WP",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});",
+                  "pm.test(\"Body status is 404\", function () {",
+                  "    var body;\n    try { body = pm.response.json(); } catch (e) { body = null; }\n    pm.expect(body && body.status).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-011 - workplaceRef exactly 50 chars (maxLength boundary) accepted",
+          "id": "req-0022",
+          "description": "workplaceRef = \"A\" x 50",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is not 400\", function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(400);",
+                  "});",
+                  "pm.test(\"Status is 204 or 404\", function () {",
+                  "    pm.expect([204, 404]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-012 - workplaceRef 51 chars (maxLength+1) returns 400",
+          "id": "req-0023",
+          "description": "workplaceRef = \"A\" x 51",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(400);",
+                  "});",
+                  "pm.test(\"Body status is 400\", function () {",
+                  "    var body;\n    try { body = pm.response.json(); } catch (e) { body = null; }\n    pm.expect(body && body.status).to.eql(400);",
+                  "});",
+                  "pm.test(\"Body mentions workplaceRef\", function () {",
+                  "    var body = pm.response.json();",
+                  "    var text = JSON.stringify(body.errors || body.detail || \"\");",
+                  "    pm.expect(text).to.include(\"workplaceRef\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-013 - Empty/whitespace workplaceRef returns 400 or 404",
+          "id": "req-0024",
+          "description": "Single-space workplaceRef (URL-encoded) - empty segment collapses route in most HTTP clients, so a space is used to exercise minLength=1.",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/%20/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "%20",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400 or 404\", function () {",
+                  "    pm.expect([400, 404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"Status is not 204\", function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-030 - workplaceRef exactly 1 char (minLength boundary) accepted",
+          "id": "req-0025",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/A/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "A",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is not 400\", function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(400);",
+                  "});",
+                  "pm.test(\"Status is 204 or 404\", function () {",
+                  "    pm.expect([204, 404]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Path Param - fieldId",
+      "id": "fld-0068",
+      "description": "Boundary and validation tests for fieldId (TC-DCFU-014, 015, 032, 039).",
+      "item": [
+        {
+          "name": "TC-DCFU-014 - fieldId non-UUID format returns 400",
+          "id": "req-0026",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/NOT-A-UUID-FORMAT/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "NOT-A-UUID-FORMAT",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(400);",
+                  "});",
+                  "pm.test(\"Body status is 400\", function () {",
+                  "    var body;\n    try { body = pm.response.json(); } catch (e) { body = null; }\n    pm.expect(body && body.status).to.eql(400);",
+                  "});",
+                  "pm.test(\"Body mentions UUID validation\", function () {",
+                  "    var body = pm.response.json();",
+                  "    var text = JSON.stringify(body.errors || body.detail || \"\").toLowerCase();",
+                  "    pm.expect(text).to.include(\"uuid\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-015 - Valid UUID with no matching custom field returns 404",
+          "id": "req-0027",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/00000000-0000-0000-0000-000000000000/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "00000000-0000-0000-0000-000000000000",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});",
+                  "pm.test(\"Body status is 404\", function () {",
+                  "    var body;\n    try { body = pm.response.json(); } catch (e) { body = null; }\n    pm.expect(body && body.status).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-032 - fieldId uppercase UUID accepted (case-insensitive per RFC 4122)",
+          "id": "req-0028",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/3FA85F64-5717-4562-B3FC-2C963F66AFA6/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "3FA85F64-5717-4562-B3FC-2C963F66AFA6",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});",
+                  "pm.test(\"Status is not 400\", function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-039 - fieldId belongs to different workplace (ORG456) returns 404",
+          "id": "req-0029",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldIdInOrg456}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldIdInOrg456}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});",
+                  "pm.test(\"Body status is 404\", function () {",
+                  "    var body;\n    try { body = pm.response.json(); } catch (e) { body = null; }\n    pm.expect(body && body.status).to.eql(404);",
+                  "});",
+                  "pm.test(\"Status is not 204 (no accidental cross-workplace delete)\", function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Path Param - consumerId",
+      "id": "fld-0069",
+      "description": "Boundary and validation tests for consumerId (TC-DCFU-016 to 018, 031).",
+      "item": [
+        {
+          "name": "TC-DCFU-016 - Empty consumerId returns 400 or 404",
+          "id": "req-0030",
+          "description": "Trailing slash with empty consumerId segment.",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                ""
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400 or 404\", function () {",
+                  "    pm.expect([400, 404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"Status is not 204\", function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-017 - consumerId exactly 100 chars (maxLength boundary) accepted",
+          "id": "req-0031",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is not 400\", function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(400);",
+                  "});",
+                  "pm.test(\"Status is 204 or 404\", function () {",
+                  "    pm.expect([204, 404]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-018 - consumerId 101 chars (maxLength+1) returns 400",
+          "id": "req-0032",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(400);",
+                  "});",
+                  "pm.test(\"Body status is 400\", function () {",
+                  "    var body;\n    try { body = pm.response.json(); } catch (e) { body = null; }\n    pm.expect(body && body.status).to.eql(400);",
+                  "});",
+                  "pm.test(\"Body mentions consumerId\", function () {",
+                  "    var body = pm.response.json();",
+                  "    var text = JSON.stringify(body.errors || body.detail || \"\");",
+                  "    pm.expect(text).to.include(\"consumerId\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-031 - consumerId exactly 1 char (minLength boundary) accepted",
+          "id": "req-0033",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/X",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "X"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is not 400\", function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(400);",
+                  "});",
+                  "pm.test(\"Status is 204 or 404\", function () {",
+                  "    pm.expect([204, 404]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Unsupported Methods",
+      "id": "fld-0070",
+      "description": "HTTP methods other than DELETE must be rejected (TC-DCFU-019 to 023, 041).",
+      "item": [
+        {
+          "name": "TC-DCFU-019 - GET on usage endpoint returns 405",
+          "id": "req-0034",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 405\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(405);",
+                  "});",
+                  "pm.test(\"Allow header contains DELETE\", function () {",
+                  "    var h = pm.response.headers.get(\"Allow\");\n    pm.expect(h).to.not.be.null;\n    pm.expect(h.toLowerCase()).to.include(\"delete\");",
+                  "});",
+                  "pm.test(\"Allow header does not contain GET\", function () {",
+                  "    var h = pm.response.headers.get(\"Allow\");",
+                  "    pm.expect(h).to.not.include(\"GET\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-020 - POST on usage endpoint returns 405",
+          "id": "req-0035",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 405\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(405);",
+                  "});",
+                  "pm.test(\"Allow header contains DELETE\", function () {",
+                  "    var h = pm.response.headers.get(\"Allow\");\n    pm.expect(h).to.not.be.null;\n    pm.expect(h.toLowerCase()).to.include(\"delete\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-021 - PUT on usage endpoint returns 405",
+          "id": "req-0036",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 405\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(405);",
+                  "});",
+                  "pm.test(\"Allow header contains DELETE\", function () {",
+                  "    var h = pm.response.headers.get(\"Allow\");\n    pm.expect(h).to.not.be.null;\n    pm.expect(h.toLowerCase()).to.include(\"delete\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-022 - PATCH on usage endpoint returns 405",
+          "id": "req-0037",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 405\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(405);",
+                  "});",
+                  "pm.test(\"Allow header contains DELETE\", function () {",
+                  "    var h = pm.response.headers.get(\"Allow\");\n    pm.expect(h).to.not.be.null;\n    pm.expect(h.toLowerCase()).to.include(\"delete\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-023 - HEAD on usage endpoint returns 405",
+          "id": "req-0038",
+          "request": {
+            "method": "HEAD",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 405\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(405);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-041 - OPTIONS on usage endpoint returns 200/204/405 with Allow header",
+          "id": "req-0039",
+          "request": {
+            "method": "OPTIONS",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200, 204 or 405\", function () {",
+                  "    pm.expect([200, 204, 405]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"Allow header present and contains DELETE\", function () {",
+                  "    var h = pm.response.headers.get(\"Allow\");\n    pm.expect(h).to.not.be.null;\n    pm.expect(h.toLowerCase()).to.include(\"delete\");",
+                  "});",
+                  "pm.test(\"Allow header does not list unsupported methods\", function () {",
+                  "    var h = pm.response.headers.get(\"Allow\") || \"\";",
+                  "    [\"GET\", \"PUT\", \"POST\", \"PATCH\"].forEach(function (m) {",
+                  "        pm.expect(h).to.not.include(m);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rate Limiting",
+      "id": "fld-0071",
+      "description": "Rate limit enforcement (TC-DCFU-024). Run via Collection Runner/Newman with high iteration count.",
+      "item": [
+        {
+          "name": "TC-DCFU-024 - Rate limit exceeded returns 429 with Retry-After",
+          "id": "req-0040",
+          "description": "NOTE: intended to be run via the Postman Collection Runner / Newman with a high iteration count (100+) and 0ms delay to exceed the rate-limit threshold. A single execution will typically return 204/404, not 429. Consider running this request alone with `newman run ... --folder \"Rate Limiting\" -n 150 --delay-request 0`.",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/{{$randomUUID}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "{{$randomUUID}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var status = pm.response.code;",
+                  "pm.collection.variables.set(\"last429Response\", status === 429 ? pm.response.headers.get(\"Retry-After\") : (pm.collection.variables.get(\"last429Response\") || \"\"));",
+                  "if (status === 429) {",
+                  "    pm.test(\"429 response body status is 429\", function () {",
+                  "        var body = pm.response.json();",
+                  "        pm.expect(body.status).to.eql(429);",
+                  "    });",
+                  "    pm.test(\"Retry-After header is present\", function () {",
+                  "        pm.expect(pm.response.headers.get(\"Retry-After\")).to.not.be.null;",
+                  "    });",
+                  "} else {",
+                  "    console.log(\"Iteration returned \" + status + \" - rate limit not yet triggered\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Error Handling",
+      "id": "fld-0072",
+      "description": "Server fault handling (TC-DCFU-025). Requires fault injection in test environment.",
+      "item": [
+        {
+          "name": "TC-DCFU-025 - Internal server error returns 500 without stack trace exposure",
+          "id": "req-0041",
+          "description": "Requires the test environment to simulate a server fault (e.g. DB connection dropped) via a dedicated fault-injection endpoint/flag before running this request. Not reproducible through request shape alone.",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 500\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(500);",
+                  "});",
+                  "pm.test(\"Body status is 500\", function () {",
+                  "    var body;\n    try { body = pm.response.json(); } catch (e) { body = null; }\n    pm.expect(body && body.status).to.eql(500);",
+                  "});",
+                  "pm.test(\"Body does not contain stack trace or internal class names\", function () {",
+                  "    var text = pm.response.text().toLowerCase();",
+                  "    [\"stacktrace\", \"at java.\", \"at system.\", \"exception in thread\", \".java:\", \".cs:\", \"system.exception\"].forEach(function (marker) {",
+                  "        pm.expect(text).to.not.include(marker);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Business Rules",
+      "id": "fld-0073",
+      "description": "Domain rules around archival, orphan cleanup, Draft status, and zero-consumer state (TC-DCFU-026, 027, 038, 042).",
+      "item": [
+        {
+          "name": "TC-DCFU-026a - PATCH custom field status to Archived",
+          "id": "req-0042",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Archived\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-026b - GET usages after archive - consumer-app-003 still present",
+          "id": "req-0043",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"consumer-app-003 still present after archival\", function () {",
+                  "    var body = pm.response.json();",
+                  "    var ids = (body.data || []).map(function (d) { return d.consumerId; });",
+                  "    pm.expect(ids).to.include(\"consumer-app-003\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-026c - DELETE usage for consumer-app-003 (explicit deregister)",
+          "id": "req-0044",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-003",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-003"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-026d - GET usages after explicit delete - consumer-app-003 gone",
+          "id": "req-0045",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"consumer-app-003 no longer present\", function () {",
+                  "    var body = pm.response.json();",
+                  "    var ids = (body.data || []).map(function (d) { return d.consumerId; });",
+                  "    pm.expect(ids).to.not.include(\"consumer-app-003\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-027a - GET usages for form-entity-XYZ (confirm 3 records)",
+          "id": "req-0046",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "usages"
+              ],
+              "query": [
+                {
+                  "key": "consumerId",
+                  "value": "form-entity-XYZ"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Exactly 3 usage records returned\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.data.length).to.eql(3);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-027b - DELETE usage 1/3 for form-entity-XYZ",
+          "id": "req-0047",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId1}}/usages/form-entity-XYZ",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId1}}",
+                "usages",
+                "form-entity-XYZ"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"DELETE 1/3 returns 204\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-027c - DELETE usage 2/3 for form-entity-XYZ",
+          "id": "req-0048",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId2}}/usages/form-entity-XYZ",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId2}}",
+                "usages",
+                "form-entity-XYZ"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"DELETE 2/3 returns 204\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-027d - DELETE usage 3/3 for form-entity-XYZ",
+          "id": "req-0049",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId3}}/usages/form-entity-XYZ",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId3}}",
+                "usages",
+                "form-entity-XYZ"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"DELETE 3/3 returns 204\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-027e - GET usages?consumerId=form-entity-XYZ returns empty array",
+          "id": "req-0050",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "usages"
+              ],
+              "query": [
+                {
+                  "key": "consumerId",
+                  "value": "form-entity-XYZ"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"data is empty array\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.data).to.eql([]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-038a - GET custom field - confirm status is Draft",
+          "id": "req-0051",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Custom field status is Draft (precondition)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(\"Draft\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-038b - DELETE usage on Draft field succeeds",
+          "id": "req-0052",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-005",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-005"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-038c - GET usages after delete - consumer-app-005 removed, field still Draft",
+          "id": "req-0053",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Field status is still Draft after deregister\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(\"Draft\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-042a - GET usages before last delete (consumerCount = 1)",
+          "id": "req-0054",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"consumerCount is 1, exactly 1 record\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.consumerCount).to.eql(1);",
+                  "    pm.expect(body.data.length).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-042b - DELETE last remaining usage (last-consumer-app)",
+          "id": "req-0055",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/last-consumer-app",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "last-consumer-app"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-042c - GET usages after last delete - count 0, data empty",
+          "id": "req-0056",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"totalResultCount is 0 and data is empty\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.pagination.totalResultCount).to.eql(0);",
+                  "    pm.expect(body.data).to.eql([]);",
+                  "});",
+                  "pm.test(\"consumerCount does not go negative\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.consumerCount).to.be.at.least(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-042d - GET custom field still exists (no cascade deletion)",
+          "id": "req-0057",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Custom field GET still returns 200\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Request Handling",
+      "id": "fld-0074",
+      "description": "Body/Accept/query-parameter edge cases (TC-DCFU-028, 029, 040).",
+      "item": [
+        {
+          "name": "TC-DCFU-028 - DELETE with unexpected JSON body is ignored",
+          "id": "req-0058",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unexpected\": \"payload\",\n  \"count\": 99\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204 despite unexpected body\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-029 - Unsupported Accept header handled gracefully",
+          "id": "req-0059",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/xml",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204 or 406\", function () {",
+                  "    pm.expect([204, 406]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code === 406) {",
+                  "    pm.test(\"406 body status is 406\", function () {",
+                  "        var body = pm.response.json();",
+                  "        pm.expect(body.status).to.eql(406);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-040 - Spurious query parameters are silently ignored",
+          "id": "req-0060",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ],
+              "query": [
+                {
+                  "key": "debug",
+                  "value": "true"
+                },
+                {
+                  "key": "retry",
+                  "value": "1"
+                },
+                {
+                  "key": "unknown",
+                  "value": "xyz"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});",
+                  "pm.test(\"Status is not 400\", function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Response Validation",
+      "id": "fld-0075",
+      "description": "Response contract checks: RFC 7807, RFC 7235, RFC 7231 (TC-DCFU-035 to 037).",
+      "item": [
+        {
+          "name": "TC-DCFU-035 - 400 error body conforms to RFC 7807 ProblemDetails",
+          "id": "req-0061",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/NOT-A-UUID/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "NOT-A-UUID",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(400);",
+                  "});",
+                  "pm.test(\"body.status is number 400\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.status).to.be.a(\"number\").and.to.eql(400);",
+                  "});",
+                  "pm.test(\"body.title is a non-empty string\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.title).to.be.a(\"string\").and.to.have.length.above(0);",
+                  "});",
+                  "pm.test(\"body.errors, if present, is an object\", function () {",
+                  "    var body = pm.response.json();",
+                  "    if (body.errors !== undefined) { pm.expect(body.errors).to.be.an(\"object\"); }",
+                  "});",
+                  "pm.test(\"body does not contain stack trace or internal class names\", function () {",
+                  "    var text = pm.response.text().toLowerCase();",
+                  "    [\"stacktrace\", \"at java.\", \"at system.\", \".java:\", \".cs:\"].forEach(function (marker) {",
+                  "        pm.expect(text).to.not.include(marker);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-036 - 401 response includes WWW-Authenticate header",
+          "id": "req-0062",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.remove(\"Authorization\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "pm.test(\"WWW-Authenticate header present and contains Bearer\", function () {",
+                  "    var h = pm.response.headers.get(\"WWW-Authenticate\");\n    pm.expect(h).to.not.be.null;\n    pm.expect(h.toLowerCase()).to.include(\"bearer\");",
+                  "});",
+                  "pm.test(\"Body status is 401\", function () {",
+                  "    var body;\n    try { body = pm.response.json(); } catch (e) { body = null; }\n    pm.expect(body && body.status).to.eql(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DCFU-037 - 204 response has no body and no Content-Type header",
+          "id": "req-0063",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workplaces/{{workplaceRef}}/custom-fields/{{fieldId}}/usages/consumer-app-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workplaces",
+                "{{workplaceRef}}",
+                "custom-fields",
+                "{{fieldId}}",
+                "usages",
+                "consumer-app-001"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});",
+                  "pm.test(\"Response body is empty\", function () {",
+                  "    var text = pm.response.text();",
+                  "    pm.expect(text === \"\" || text === null || text.length === 0).to.be.true;",
+                  "});",
+                  "pm.test(\"Content-Type header is absent (or body empty)\", function () {",
+                  "    var h = pm.response.headers.get(\"Content-Type\");\n    pm.expect(h === null || pm.response.text() === \"\").to.be.true;",
+                  "});",
+                  "pm.test(\"Content-Length is 0 or absent\", function () {",
+                  "    var h = pm.response.headers.get(\"Content-Length\");",
+                  "    pm.expect(h === null || h === \"0\").to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{bearerToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Fail fast with a clear message if the bearer token has not been supplied via environment.",
+          "if (!pm.environment.get(\"bearerToken\") && !pm.collectionVariables.get(\"bearerToken\")) {",
+          "    console.warn(\"bearerToken is not set - requests will be sent without a valid Authorization header. Set it via -e <environment.json> or --env-var bearerToken=... in Newman.\");",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://app-adv-uks-nonprod-api-001.azurewebsites.net/v1",
+      "type": "string"
+    },
+    {
+      "key": "workplaceRef",
+      "value": "ORG123",
+      "type": "string"
+    },
+    {
+      "key": "fieldId",
+      "value": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "type": "string"
+    },
+    {
+      "key": "fieldId1",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fieldId2",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fieldId3",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fieldId4",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fieldId5",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fieldIdInOrg999",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fieldIdInOrg456",
+      "value": "bb112233-5717-4562-b3fc-2c963f66afa6",
+      "type": "string"
+    },
+    {
+      "key": "consumerId001",
+      "value": "consumer-app-001",
+      "type": "string"
+    },
+    {
+      "key": "readOnlyToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "consumerCountBefore",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "last429Response",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

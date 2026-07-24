@@ -1,0 +1,1935 @@
+{
+	"info": {
+		"_postman_id": "allocate-post-time-entries-api",
+		"name": "POST Time Entries - Allocate and Post API Tests",
+		"description": "Comprehensive API test collection for POST /time-entries/allocate-and-post endpoint with 85 test scenarios",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{bearerToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "01 - Positive Test Cases",
+			"item": [
+				{
+					"name": "TC_AP_001 - Allocate and Post Single Time Entry",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Response has required fields\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('message');",
+									"    pm.expect(jsonData).to.have.property('allocatedCount');",
+									"    pm.expect(jsonData).to.have.property('skippedCount');",
+									"    pm.expect(jsonData).to.have.property('skipped');",
+									"});",
+									"",
+									"pm.test(\"Allocated count is 1\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.allocatedCount).to.eql(1);",
+									"});",
+									"",
+									"pm.test(\"Skipped count is 0\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.skippedCount).to.eql(0);",
+									"});",
+									"",
+									"pm.test(\"Skipped is null\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.skipped).to.be.null;",
+									"});",
+									"",
+									"pm.test(\"Message contains 'successfully'\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message.toLowerCase()).to.include('successfully');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [{{validTimeEntryId1}}],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_002 - Allocate and Post Multiple Time Entries",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Allocated count is 3\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.allocatedCount).to.eql(3);",
+									"});",
+									"",
+									"pm.test(\"Skipped count is 0\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.skippedCount).to.eql(0);",
+									"});",
+									"",
+									"pm.test(\"Skipped is null\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.skipped).to.be.null;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [{{validTimeEntryId1}}, {{validTimeEntryId2}}, {{validTimeEntryId3}}],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_003 - Partial Success - Some Entries Not Found",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Allocated count is 1\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.allocatedCount).to.eql(1);",
+									"});",
+									"",
+									"pm.test(\"Skipped count is 1\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.skippedCount).to.eql(1);",
+									"});",
+									"",
+									"pm.test(\"Skipped is not null\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.skipped).to.not.be.null;",
+									"});",
+									"",
+									"pm.test(\"Skipped entry has correct timeId\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.skipped[0].timeId).to.eql(999);",
+									"});",
+									"",
+									"pm.test(\"Skipped reason is 'Time entry not found'\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.skipped[0].reason).to.eql('Time entry not found');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [{{validTimeEntryId1}}, 999],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_005 - All Entries Skipped - No Valid Entries",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Allocated count is 0\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.allocatedCount).to.eql(0);",
+									"});",
+									"",
+									"pm.test(\"Skipped count is 2\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.skippedCount).to.eql(2);",
+									"});",
+									"",
+									"pm.test(\"Skipped array length is 2\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.skipped).to.have.lengthOf(2);",
+									"});",
+									"",
+									"pm.test(\"Message contains 'No valid entries'\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message.toLowerCase()).to.include('no valid entries');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [999, 998],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "02 - Invalid Request Validation",
+			"item": [
+				{
+					"name": "TC_AP_006 - Missing unallocatedTimeEntryIds",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response contains error about missing field\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var bodyText = JSON.stringify(jsonData).toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('required') || text.includes('missing') || text.includes('unallocatedtimeentryids');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_007 - Missing matterId",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response contains error about missing matterId\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var bodyText = JSON.stringify(jsonData).toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('matterid') || text.includes('required') || text.includes('missing');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [101],\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_008 - Missing postingDate",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response contains error about missing postingDate\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var bodyText = JSON.stringify(jsonData).toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('postingdate') || text.includes('required') || text.includes('missing');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [101],\n  \"matterId\": \"{{validMatterId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_009 - Empty unallocatedTimeEntryIds Array",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response contains error about minimum array items\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var bodyText = JSON.stringify(jsonData).toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('minimum') || text.includes('empty') || text.includes('array');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_010 - Invalid Data Type for unallocatedTimeEntryIds (String)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response indicates type validation error\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var bodyText = JSON.stringify(jsonData).toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('type') || text.includes('array') || text.includes('invalid');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": \"101\",\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_011 - Invalid Data Type for Array Elements (String)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response indicates type validation error\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var bodyText = JSON.stringify(jsonData).toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('type') || text.includes('integer') || text.includes('invalid');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [\"101\", \"102\"],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_012 - Invalid matterId Format (Not UUID)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response indicates UUID format validation error\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var bodyText = JSON.stringify(jsonData).toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('uuid') || text.includes('format') || text.includes('invalid');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [101],\n  \"matterId\": \"invalid-uuid-format\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_013 - Invalid postingDate Format (Not ISO 8601)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response indicates date-time format validation error\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var bodyText = JSON.stringify(jsonData).toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('date') || text.includes('format') || text.includes('iso') || text.includes('invalid');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [101],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"2026-06-11\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_017 - Value Exceeding Maximum int32",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response indicates value exceeds int32 range\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var bodyText = JSON.stringify(jsonData).toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('range') || text.includes('maximum') || text.includes('exceed');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [2147483648],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_032 - Malformed JSON",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response indicates JSON parsing error\", function () {",
+									"    var bodyText = pm.response.text().toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('json') || text.includes('parse') || text.includes('syntax');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [101],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\""
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_034 - Empty Request Body",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response indicates empty request body error\", function () {",
+									"    var bodyText = pm.response.text().toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('empty') || text.includes('required') || text.includes('body');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": ""
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_039 - Null Value in Array",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response indicates invalid null value in array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var bodyText = JSON.stringify(jsonData).toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('null') || text.includes('invalid') || text.includes('type');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [101, null, 102],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_063 - Floating Point Number in Array",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response indicates type validation error\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var bodyText = JSON.stringify(jsonData).toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('integer') || text.includes('type') || text.includes('invalid');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [101.5, 102.7],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "03 - Business Rule Validation",
+			"item": [
+				{
+					"name": "TC_AP_018 - Matter Not Found",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"pm.test(\"Response indicates matter not found\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var bodyText = JSON.stringify(jsonData).toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('not found') || text.includes('matter');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [101],\n  \"matterId\": \"00000000-0000-0000-0000-000000000000\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_019 - Matter is Archived",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response indicates matter is archived\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var bodyText = JSON.stringify(jsonData).toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('archived') || text.includes('inactive');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [101],\n  \"matterId\": \"{{archivedMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_024 - PostingDate Outside Open Accounting Period",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response indicates posting date issue\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var bodyText = JSON.stringify(jsonData).toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('accounting period') || text.includes('posting date') || text.includes('period');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [101],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"2020-01-01T00:00:00Z\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "04 - Authentication & Authorization",
+			"item": [
+				{
+					"name": "TC_AP_025 - Missing Authorization Header",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test(\"Response indicates authentication required\", function () {",
+									"    var bodyText = pm.response.text().toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('unauthorized') || text.includes('authentication') || text.includes('token');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [101],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_026 - Invalid OAuth Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test(\"Response indicates invalid token\", function () {",
+									"    var bodyText = pm.response.text().toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('invalid') || text.includes('expired') || text.includes('token');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "invalid_token_12345",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [101],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_028 - Insufficient Permissions",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"",
+									"pm.test(\"Response indicates insufficient permissions\", function () {",
+									"    var bodyText = pm.response.text().toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('forbidden') || text.includes('permission') || text.includes('access denied');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{limitedPermissionToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [101],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "05 - Content-Type Validation",
+			"item": [
+				{
+					"name": "TC_AP_029 - Missing Content-Type Header",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 415\", function () {",
+									"    pm.response.to.have.status(415);",
+									"});",
+									"",
+									"pm.test(\"Response indicates unsupported media type\", function () {",
+									"    var bodyText = pm.response.text().toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('media type') || text.includes('content-type') || text.includes('415');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [101],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_030 - Invalid Content-Type (application/xml)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 415\", function () {",
+									"    pm.response.to.have.status(415);",
+									"});",
+									"",
+									"pm.test(\"Response indicates unsupported media type\", function () {",
+									"    var bodyText = pm.response.text().toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('media type') || text.includes('unsupported') || text.includes('json');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/xml"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [101],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_078 - Content-Type with Charset Parameter",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Content-Type with charset is accepted\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('allocatedCount');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json; charset=utf-8"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [{{validTimeEntryId1}}],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "06 - HTTP Method Validation",
+			"item": [
+				{
+					"name": "TC_AP_051 - Unsupported Method GET",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 405\", function () {",
+									"    pm.response.to.have.status(405);",
+									"});",
+									"",
+									"pm.test(\"Response indicates method not allowed\", function () {",
+									"    var bodyText = pm.response.text().toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('method') || text.includes('not allowed') || text.includes('405');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_052 - Unsupported Method PUT",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 405\", function () {",
+									"    pm.response.to.have.status(405);",
+									"});",
+									"",
+									"pm.test(\"Response indicates method not allowed\", function () {",
+									"    var bodyText = pm.response.text().toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('method') || text.includes('not allowed') || text.includes('405');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [101],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_053 - Unsupported Method PATCH",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 405\", function () {",
+									"    pm.response.to.have.status(405);",
+									"});",
+									"",
+									"pm.test(\"Response indicates method not allowed\", function () {",
+									"    var bodyText = pm.response.text().toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('method') || text.includes('not allowed') || text.includes('405');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [101],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_054 - Unsupported Method DELETE",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 405\", function () {",
+									"    pm.response.to.have.status(405);",
+									"});",
+									"",
+									"pm.test(\"Response indicates method not allowed\", function () {",
+									"    var bodyText = pm.response.text().toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('method') || text.includes('not allowed') || text.includes('405');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "07 - Edge Cases & Boundary Tests",
+			"item": [
+				{
+					"name": "TC_AP_016 - Maximum Integer Value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"API processes maximum int32 value\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.skippedCount).to.eql(1);",
+									"    pm.expect(jsonData.skipped[0].timeId).to.eql(2147483647);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [2147483647],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_038 - Duplicate Time Entry IDs",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201 or 400\", function () {",
+									"    pm.expect([201, 400]).to.include(pm.response.code);",
+									"});",
+									"",
+									"if (pm.response.code === 201) {",
+									"    pm.test(\"Entry allocated only once if 201\", function () {",
+									"        var jsonData = pm.response.json();",
+									"        pm.expect(jsonData.allocatedCount).to.be.at.most(1);",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [{{validTimeEntryId1}}, {{validTimeEntryId1}}, {{validTimeEntryId1}}],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_044 - Future PostingDate",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Future posting date accepted\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.allocatedCount).to.be.at.least(0);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [{{validTimeEntryId1}}],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"2027-12-31T00:00:00Z\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_046 - PostingDate with Positive Timezone Offset",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Timezone offset accepted\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('allocatedCount');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [{{validTimeEntryId1}}],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"2026-06-11T14:30:00+05:30\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_048 - PostingDate with Milliseconds",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Milliseconds precision accepted\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('allocatedCount');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [{{validTimeEntryId1}}],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"2026-06-11T00:00:00.123Z\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_068 - UUID with Uppercase Letters",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201 or 404\", function () {",
+									"    pm.expect([201, 404]).to.include(pm.response.code);",
+									"});",
+									"",
+									"pm.test(\"Uppercase UUID accepted\", function () {",
+									"    pm.expect(pm.response.code).to.not.eql(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [{{validTimeEntryId1}}],\n  \"matterId\": \"3FA85F64-5717-4562-B3FC-2C963F66AFA6\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_070 - UUID Without Hyphens",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response indicates invalid UUID format\", function () {",
+									"    var bodyText = pm.response.text().toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('uuid') || text.includes('format') || text.includes('invalid');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [101],\n  \"matterId\": \"3fa85f6457174562b3fc2c963f66afa6\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "08 - Response Validation",
+			"item": [
+				{
+					"name": "TC_AP_076 - Verify Response Schema",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Response has all required fields\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('message');",
+									"    pm.expect(jsonData).to.have.property('allocatedCount');",
+									"    pm.expect(jsonData).to.have.property('skippedCount');",
+									"    pm.expect(jsonData).to.have.property('skipped');",
+									"});",
+									"",
+									"pm.test(\"Response field types are correct\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message).to.be.a('string');",
+									"    pm.expect(jsonData.allocatedCount).to.be.a('number');",
+									"    pm.expect(jsonData.skippedCount).to.be.a('number');",
+									"    pm.expect(jsonData.skipped === null || Array.isArray(jsonData.skipped)).to.be.true;",
+									"});",
+									"",
+									"pm.test(\"Content-Type is application/json\", function () {",
+									"    pm.response.to.have.header('Content-Type');",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [{{validTimeEntryId1}}, {{validTimeEntryId2}}],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_077 - Verify Skipped Array Structure",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Skipped array is not null\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.skipped).to.not.be.null;",
+									"    pm.expect(Array.isArray(jsonData.skipped)).to.be.true;",
+									"});",
+									"",
+									"pm.test(\"Skipped array length matches skippedCount\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.skipped.length).to.eql(jsonData.skippedCount);",
+									"});",
+									"",
+									"pm.test(\"Each skipped entry has required properties\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    jsonData.skipped.forEach(function(entry) {",
+									"        pm.expect(entry).to.have.property('timeId');",
+									"        pm.expect(entry).to.have.property('reason');",
+									"        pm.expect(entry.timeId).to.be.a('number');",
+									"        pm.expect(entry.reason).to.be.a('string');",
+									"    });",
+									"});",
+									"",
+									"pm.test(\"Reason values are from allowed set\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var allowedReasons = ['Time entry not found', 'Already allocated and posted'];",
+									"    jsonData.skipped.forEach(function(entry) {",
+									"        pm.expect(allowedReasons).to.include(entry.reason);",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [999],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "09 - Error Handling",
+			"item": [
+				{
+					"name": "TC_AP_049 - Rate Limiting",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 429\", function () {",
+									"    pm.response.to.have.status(429);",
+									"});",
+									"",
+									"pm.test(\"Response contains rate limiting information\", function () {",
+									"    var bodyText = pm.response.text().toLowerCase();",
+									"    pm.expect(bodyText).to.satisfy(function(text) {",
+									"        return text.includes('rate') || text.includes('limit') || text.includes('too many');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// This test requires multiple rapid requests to trigger rate limiting",
+									"// Run this test separately or adjust based on your rate limit configuration"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [101],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "10 - Integration Tests",
+			"item": [
+				{
+					"name": "TC_AP_061 - Mixed Valid and Invalid Time Entry IDs",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Allocated count is 1\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.allocatedCount).to.eql(1);",
+									"});",
+									"",
+									"pm.test(\"Skipped count is 2\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.skippedCount).to.eql(2);",
+									"});",
+									"",
+									"pm.test(\"Skipped array has 2 entries with different reasons\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.skipped).to.have.lengthOf(2);",
+									"    var reasons = jsonData.skipped.map(s => s.reason);",
+									"    pm.expect(reasons).to.satisfy(function(r) {",
+									"        return r.includes('Time entry not found') || r.includes('Already allocated and posted');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": [{{validTimeEntryId1}}, 999, {{alreadyPostedEntryId}}],\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				},
+				{
+					"name": "TC_AP_037 - Large Array (100 entries)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Generate array of 100 IDs",
+									"var ids = [];",
+									"for (var i = 1; i <= 100; i++) {",
+									"    ids.push(i);",
+									"}",
+									"pm.environment.set('largeArrayIds', JSON.stringify(ids));"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Total count equals 100\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.allocatedCount + jsonData.skippedCount).to.eql(100);",
+									"});",
+									"",
+									"pm.test(\"Response received within acceptable timeout\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(30000);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unallocatedTimeEntryIds\": {{largeArrayIds}},\n  \"matterId\": \"{{validMatterId}}\",\n  \"postingDate\": \"{{validPostingDate}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/time-entries/allocate-and-post",
+							"host": ["{{baseUrl}}"],
+							"path": ["time-entries", "allocate-and-post"]
+						}
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://api.example.com",
+			"type": "string"
+		}
+	]
+}
